@@ -13,7 +13,7 @@ describe("testes de acerto nas cartas", () => {
     expect(requiresAttackRoll("kai-tung", "Punhos de ferro")).toBe(true);
     expect(requiresAttackRoll("cedric", "Ataque Preciso · ação bônus · 2x por sala")).toBe(false);
     expect(requiresAttackRoll("lysenda", "Instinto predador · reação · 1x por sala")).toBe(false);
-    expect(requiresAttackRoll("kai-tung", "Golpe Atordoante · 1 Ki")).toBe(true);
+    expect(requiresAttackRoll("kai-tung", "Golpe Atordoante · ação bônus · 1 Ki")).toBe(false);
     expect(requiresAttackRoll("cedric", "Manobra de Combate · ação bônus · 2x por sala")).toBe(false);
     expect(requiresAttackRoll("theia", "Arma espiritual · 2x por sala")).toBe(true);
   });
@@ -32,11 +32,10 @@ describe("testes de acerto nas cartas", () => {
   });
 });
 
-it("não permite atordoamento como ação bônus de herói", () => {
-  for (const group of Object.values(heroAbilities).flat()) {
-    for (const ability of group.abilities) {
-      if (/atordoado/i.test(ability.text)) expect(ability.name).not.toMatch(/ação bônus/i);
-    }
-  }
+it("mantém o Golpe Atordoante de Kai Tung como único atordoamento rápido", () => {
+  const quickStuns = Object.values(heroAbilities).flat().flatMap(group => group.abilities)
+    .filter(ability => /atordoado/i.test(ability.text) && /ação bônus/i.test(ability.name));
+  expect(quickStuns.map(ability => ability.name)).toEqual(["Golpe Atordoante · ação bônus · 1 Ki"]);
+  expect(quickStuns[0].text).toContain("Após acertar Punhos de Ferro");
   expect(heroAbilities.echo[1].abilities.find(a => a.name.startsWith("Solo Final"))?.text).toContain("1d12 + bônus");
 });

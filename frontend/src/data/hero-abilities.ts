@@ -122,7 +122,7 @@ export const heroAbilities: Record<string, AbilityGroup[]> = {
       ["Desviar Golpe · reação · 1 Ki", "Quando um inimigo acertar um ataque contra Kai Tung, reduza o dano recebido em 1d6."],
     ]),
     level("Nível 2 · Mestre da Evasão", [
-      ["Golpe Atordoante · 1 Ki", "Faça um ataque com Punhos de Ferro (1d8 + bônus). Se acertar, o alvo fica Atordoado até o fim do próximo turno do alvo."],
+      ["Golpe Atordoante · ação bônus · 1 Ki", "Após acertar Punhos de Ferro, o alvo fica Atordoado até o fim do próximo turno do alvo."],
       ["Passo do Vento · ação bônus · 1 Ki", "Receba +5 CA até o início do seu próximo turno."],
       ["Meditação · ação bônus · 1x por sala", "Recupera 2 Ki."],
     ]),

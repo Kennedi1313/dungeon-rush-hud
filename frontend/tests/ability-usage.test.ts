@@ -8,7 +8,7 @@ describe("contadores de habilidades", () => {
   it("limita usos por sala e reconhece a reserva de Ki", () => {
     expect(abilityUseLimit("Eldrin", "Amarras mágicas · 2x por sala")).toBe(2);
     expect(abilityUseLimit("Kai Tung", "Ki · passiva · 4 por sala")).toBe(4);
-    expect(abilityUseLimit("Kai Tung", "Golpe Atordoante · 1 Ki")).toBeUndefined();
+    expect(abilityUseLimit("Kai Tung", "Golpe Atordoante · ação bônus · 1 Ki")).toBeUndefined();
     expect(changeAbilityUse(2, 1, 2)).toBe(2);
     expect(changeAbilityUse(0, -1, 2)).toBe(0);
   });

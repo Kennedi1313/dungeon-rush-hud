@@ -10,7 +10,7 @@ const attackNames: Record<string, readonly string[]> = {
   "kael-thyr": ["Tiro ao alvo"],
   lysenda: ["Patada de urso", "Patada de tigre"],
   lysara: ["Onda Cortante"],
-  "kai-tung": ["Punhos de ferro", "Golpe Atordoante"],
+  "kai-tung": ["Punhos de ferro"],
   echo: ["Adaga Elegante", "Solo Final"],
   thorgar: ["Martelo da Justiça"],
   morghena: ["Rajada Sombria", "Rajada Profana"],
