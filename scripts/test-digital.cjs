@@ -152,8 +152,10 @@ async function run() {
   await click(first, /Fechar carta/i);
   const before = frames.get(host).presentation;
   await click(first, /Abrir dados/);
-  assert.equal(await first.getByLabel("Bônus").inputValue(), "2");
+  assert.equal(await first.getByLabel("Bônus", {exact:true}).inputValue(), "2");
   await click(first, /^d6$/);
+  await click(first, /Zerar bônus/);
+  assert.equal(await first.getByLabel("Bônus", {exact:true}).inputValue(), "0");
   await click(first, /Rolar 1d6/);
   await first.locator(".dice-flash canvas").waitFor();
   await first.waitForTimeout(1660);
@@ -165,7 +167,7 @@ async function run() {
   await click(first, /Abrir dados/);
   await click(first, /^d8$/);
   await first.getByLabel("Quantidade").fill("2");
-  await first.getByLabel("Bônus").fill("3");
+  await first.getByLabel("Bônus", {exact:true}).fill("3");
   await click(first, /Rolar 2d8/);
   await host.waitForTimeout(700);
   const state = frames.get(host);
@@ -221,7 +223,7 @@ async function run() {
   if (battle.digital.saves.brok < 12) await click(host, /^OK$/);
   await second.locator('.dice-fab[data-ready="true"]').waitFor();
   await click(second, /Abrir dados/);
-  assert.equal(await second.getByLabel("Bônus").inputValue(), "3");
+  assert.equal(await second.getByLabel("Bônus", {exact:true}).inputValue(), "3");
   await click(second, /Rolar 1d20/);
   await host.waitForTimeout(700);
   assert.equal(frames.get(host).digital.rolls.at(-1).who, "eldrin");

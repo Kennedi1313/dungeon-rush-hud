@@ -295,6 +295,8 @@ export function TrapRoll({ dc }: { dc: number }) {
   );
 }
 function Tray({ room, d, master, play, canAct, connected }: Table) {
+  const heroBonus = master ? 0 : Number(heroCatalog.find(hero => hero.id === d.mine)?.bonus ?? 0);
+  const bonusInput = useRef<HTMLInputElement>(null);
   const [cooling, setCooling] = useState(false);
   useEffect(() => {
     if (!cooling) return;
@@ -324,7 +326,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
         title={free ? "Rolar dados" : "Histórico de rolagens"}
         aria-label="Abrir dados"
         onClick={() => {
-          setMod(master ? 0 : Number(heroCatalog.find(hero => hero.id === d.mine)?.bonus ?? 0));
+          setMod(heroBonus);
           if (!Number.isFinite(count)) setCount(1);
           setOpen(true);
         }}
@@ -394,6 +396,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
                         key={i === 0 && paired ? "pair" : "normal"}
                         disabled={i === 0 && paired}
                         type="number"
+                        ref={i ? bonusInput : undefined}
                         min={i ? -99 : 1}
                         max={i ? 99 : 12}
                         defaultValue={i ? mod || 0 : quantity || 1}
@@ -401,6 +404,15 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
                       />
                     </label>
                   ))}
+                  {heroBonus > 0 && (
+                    <button type="button" style={{ alignSelf: "end" }}
+                      aria-label={mod ? "Zerar bônus" : "Restaurar bônus do herói"}
+                      onClick={() => {
+                        const next = mod ? 0 : heroBonus;
+                        if (bonusInput.current) bonusInput.current.value = String(next);
+                        setMod(next);
+                      }}>{mod ? "Zerar" : "+" + heroBonus}</button>
+                  )}
                 </div>
                 {master && (
                   <label>
