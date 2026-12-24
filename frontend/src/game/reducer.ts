@@ -392,7 +392,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
         const statuses = [...new Set([...unit.statuses, ...trap.statuses])];
         const statusExpiry = { ...unit.statusExpiry };
         for (const status of trap.statuses) {
-          if (statusExpiry[status] !== null) statusExpiry[status] = nextTargetTurnRound(game.turn, state.combatants, unit.id, true);
+          if (statusExpiry[status] !== null) statusExpiry[status] = nextTargetTurnRound(game.turn, state.combatants, unit.id);
         }
         heroProgress[unit.id] = { hp, maxHp: unit.maxHp, statuses };
         return { ...unit, hp, statuses, statusExpiry };
@@ -501,7 +501,7 @@ function commitModalDraft(state: AppState, close = true): AppState {
           statusExpiry: Object.fromEntries(draft.statuses.map((status) => [status,
             draft.timedStatuses?.includes(status)
               ? (!draft.renewedStatuses?.includes(status) && combatant.statuses.includes(status) && typeof combatant.statusExpiry?.[status] === "number"
-                ? combatant.statusExpiry[status] : nextTargetTurnRound(state.game?.turn, state.combatants, combatant.id, state.game?.digitalAck !== undefined))
+                ? combatant.statusExpiry[status] : nextTargetTurnRound(state.game?.turn, state.combatants, combatant.id))
               : null,
           ])),
           markers: draft.markers ?? [] }

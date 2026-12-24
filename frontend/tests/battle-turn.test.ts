@@ -42,7 +42,7 @@ describe("turnos de batalha", () => {
     const units = [unit("a", 10), unit("b", 10), unit("c", 10)];
     const turn = { combatantId: "b", round: 2 };
     expect(nextTargetTurnRound(turn, units, "a")).toBe(3);
-    expect(nextTargetTurnRound(turn, units, "b")).toBe(3);
+    expect(nextTargetTurnRound(turn, units, "b")).toBe(2);
     expect(nextTargetTurnRound(turn, units, "c")).toBe(2);
     units[0].statuses = ["Atordoado", "Restrito", "Desvantagem"];
     units[0].statusExpiry = { Atordoado: 3, Restrito: null, Desvantagem: 3 };
@@ -122,3 +122,25 @@ it("libera Ataque Extra na sala 3", () => {
   const third = {...state, game:{...state.game!, currentRoom:3}};
   expect(gameReducer(third,action).game?.abilityUses?.cedric?.[action.abilityName]).toBe(1);
 });
+
+it.each(["Vantagem", "Desvantagem", "Restrito", "Atordoado"] as const)(
+  "expira %s no turno atual em partidas locais e com dados físicos", status => {
+    let state = createInitialState();
+    for (const heroId of ["brok", "eldrin"]) state = gameReducer(state, { type: "TOGGLE_HERO", heroId });
+    state = gameReducer(state, { type: "START_DUNGEON" });
+    state = gameReducer(state, { type: "SET_DOOR_ROLL", roll: 10 });
+    state = gameReducer(state, { type: "CONTINUE_DOOR" });
+    state = gameReducer(state, { type: "TOGGLE_MONSTER", monsterId: "goblin" });
+    state = gameReducer(state, { type: "START_COMBAT" });
+    expect(state.game?.turn?.combatantId).toBe("brok");
+    expect(state.game?.digitalAck).toBeUndefined();
+    state = gameReducer(state, { type: "SELECT_COMBATANT", combatantId: "brok" });
+    state = gameReducer(state, { type: "TOGGLE_STATUS", status });
+    state = gameReducer(state, { type: "CONFIRM_COMBATANT" });
+    expect(state.combatants[0].statuses).toContain(status);
+    state = gameReducer(state, { type: status === "Atordoado" ? "ACK_TURN_NOTICE" : "ADVANCE_TURN" });
+    expect(state.game?.turn?.combatantId).toBe("eldrin");
+    expect(state.combatants[0].statuses).toEqual([]);
+    expect(state.game?.heroProgress?.brok.statuses).toEqual([]);
+  },
+);

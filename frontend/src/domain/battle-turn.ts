@@ -47,13 +47,13 @@ export function potionUser(turn: BattleTurn | undefined, units: Combatant[]): Co
   return unit?.type === "hero" && unit.hp > 0 && !unit.statuses.includes("Atordoado") ? unit : undefined;
 }
 
-// O próximo turno do alvo pode estar na rodada atual ou na seguinte.
-export function nextTargetTurnRound(turn: BattleTurn | undefined, units: Combatant[], targetId: string, includeCurrent = false): number {
+// Só quem já encerrou o turno espera a rodada seguinte.
+export function nextTargetTurnRound(turn: BattleTurn | undefined, units: Combatant[], targetId: string): number {
   const current = currentBattleTurn(turn, units);
   if (!current) return 1;
   const currentIndex = units.findIndex((unit) => unit.id === current.combatantId);
   const targetIndex = units.findIndex((unit) => unit.id === targetId);
-  return current.round + (targetIndex < currentIndex || (!includeCurrent && targetIndex === currentIndex) ? 1 : 0);
+  return current.round + (targetIndex < currentIndex ? 1 : 0);
 }
 
 function finishStatuses(unit: Combatant, round: number): Combatant {
