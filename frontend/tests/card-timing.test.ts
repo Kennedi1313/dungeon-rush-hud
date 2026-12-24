@@ -19,6 +19,7 @@ describe("metadados das habilidades", () => {
       const ability = getCardDetails(boss.name)!.groups[0].abilities.find((entry) => entry.name.startsWith("Profanidade"))!;
       expect(abilityMarkers(ability.name).timing).toContain("passive");
       expect(ability.attackRoll).toBe(false);
+      expect(ability.text).toBe("Imune a Atordoado.");
     }
   });
 

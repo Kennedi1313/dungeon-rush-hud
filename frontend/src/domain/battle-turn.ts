@@ -6,7 +6,8 @@ import { markerIconLabels, type MarkerIcon } from "./combat-markers";
 
 export type BattleTurn = { combatantId: string; round: number };
 export type TurnNoticeEntry = {
-  combatantId: string; name: string; kind: "expired" | "stunned" | "marker";
+  combatantId: string; name: string; kind: "expired" | "stunned" | "marker" | "potion";
+  rewardId?: string;
   status?: StatusName; markerLabel?: string; markerIcon?: MarkerIcon; remaining?: number;
 };
 export type TurnNotice = { id: string; entries: TurnNoticeEntry[] };

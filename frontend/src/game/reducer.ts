@@ -7,6 +7,7 @@ import { advanceBattleTurn, nextTargetTurnRound, potionUser, turnChangeNotice } 
 import { expiresByDefault } from "../domain/statuses";
 import { trapById } from "../data/traps";
 import { trapReady } from "../domain/room-traps";
+import { rewardCatalog } from "../data/rewards";
 import { heroCatalog } from "../data/heroes";
 import { monsterCatalog } from "../data/monsters";
 import { bossCatalog } from "../data/bosses";
@@ -71,6 +72,22 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       }
       if(!state.game || state.game.currentRoom!==event.room || (state.game.digitalAck??0)>=event.id)return state;
       const next = { ...state, game: { ...state.game, digitalAck: event.id } };
+      if (event.kind === "potion") {
+        const turn = state.game.turn;
+        const hero = potionUser(turn, state.combatants);
+        // A late request must never spend a potion on the next turn.
+        if (!hero || hero.id !== event.hero || turn?.round !== event.round ||
+            !rewardCatalog.some(item => item.id === event.rewardId)) return next;
+        const ready = state.ui.modalDraft ? commitModalDraft(next) : next;
+        const used = gameReducer(ready, { type: "USE_REWARD", rewardId: event.rewardId });
+        if (used === ready || !used.game) return ready;
+        const notice = used.game.turnNotice;
+        return { ...used, game: { ...used.game, turnNotice: {
+          id: "potion-" + event.id,
+          entries: [{ kind: "potion", combatantId: hero.id, name: hero.name, rewardId: event.rewardId },
+            ...(notice?.entries ?? [])],
+        } } };
+      }
       return gameReducer(next, { type: "SET_DOOR_ROLL", roll: event.roll! });
     }
     case "HYDRATE": {

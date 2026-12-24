@@ -7,7 +7,13 @@ import { HudIcon } from "../../components/ui/HudIcon";
 import { CombatMarkerSymbol } from "./CombatMarkerSymbol";
 import { HudDialog, HudDialogButton } from "./HudDialog";
 
+import { rewardCatalog } from "../../data/rewards";
+
 function noticeText(entry: TurnNoticeEntry) {
+  if (entry.kind === "potion") {
+    const potion = rewardCatalog.find(item => item.id === entry.rewardId);
+    return { title: "Usou " + potion?.name, detail: potion?.effect };
+  }
   if (entry.kind === "stunned") return { title: "Turno perdido", detail: "Atordoado impede ações. Ao confirmar, a iniciativa avança." };
   if (entry.kind === "expired") return { title: `Fim de ${entry.status}`, detail: "A condição foi removida." };
   return { title: entry.markerLabel ?? "Marcador", detail: entry.remaining

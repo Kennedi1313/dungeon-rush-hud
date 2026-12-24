@@ -158,6 +158,18 @@ final class DigitalTable {
         var unit=units.stream().filter(u->actor().equals(u.id())).findFirst().orElse(null);
         if(!master && (unit==null || unit.hp()<=0 || unit.statuses().contains("Atordoado")))return;
         boolean controls=!mine.isEmpty() && mine.equals(actor());
+        if ("potion".equals(op) && !master && controls && living(mine)) {
+            String reward = p.path("rewardId").asText("");
+            if (reward.isBlank()) return;
+            for (var item : view.path("heldRewardIds")) {
+                if (reward.equals(item.textValue())) {
+                    command("potion").put("hero", mine).put("rewardId", reward)
+                        .put("round", view.path("turn").path("round").asInt());
+                    break;
+                }
+            }
+            return;
+        }
         if("free".equals(op) && (master || controls)){
             int sides=p.path("sides").asInt(),count=p.path("count").asInt(),mod=p.path("mod").asInt();
             if(!DICE.contains(sides)||count<1||count>12||mod< -99||mod>99)return;

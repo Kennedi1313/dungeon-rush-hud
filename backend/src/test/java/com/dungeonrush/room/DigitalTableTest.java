@@ -96,4 +96,27 @@ class DigitalTableTest {
             else assertEquals(expected,values.get(roll.path("kept").asInt()).asInt());
         }
     }
+
+    @Test void onlyActiveOwnerCanSpendHeldPotionOnce() {
+        var view = mapper.createObjectNode().put("screen","battle");
+        view.putObject("turn").put("combatantId","brok").put("round",1);
+        view.putArray("heldRewardIds").add("pocao-cura").add("sorte-liquida");
+        table.sync(1,view,party);
+        play("a","resume","eldrin");
+        play("b","resume","brok");
+        var request = mapper.createObjectNode().put("op","potion").put("room",1)
+            .put("turn","1/1/brok").put("rewardId","pocao-cura").put("hero","brok");
+        table.play("a",false,request,online);
+        table.play("b",false,request.put("turn","1/2/brok"),online);
+        table.play("b",false,request.put("turn","1/1/brok").put("rewardId","pocao-vida"),online);
+        assertFalse(frame("gm").has("pending"));
+        table.play("b",false,request.put("rewardId","pocao-cura"),online);
+        table.play("b",false,request.put("rewardId","sorte-liquida"),online);
+        var pending = frame("gm").path("pending");
+        assertEquals("potion",pending.path("kind").asText());
+        assertEquals("pocao-cura",pending.path("rewardId").asText());
+        assertEquals("brok",pending.path("hero").asText());
+        assertEquals(1,pending.path("round").asInt());
+        assertFalse(frame("a").has("pending"));
+    }
 }

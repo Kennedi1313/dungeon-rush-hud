@@ -92,7 +92,7 @@ export function BattleScreen({
           roomOutcomes={state.game?.roomOutcomes ?? {}}
         />
         <div className="battle-decks">
-        <PotionHand heldIds={state.game?.heldRewardIds} drawnIds={state.game?.spentRewardIds}
+        <PotionHand key={turn?.round + "/" + turn?.combatantId} heldIds={state.game?.heldRewardIds} drawnIds={state.game?.spentRewardIds}
           canUse={!!potionHero && !state.game?.turnNotice && !state.game?.pendingTrapNotice}
           activeHeroName={potionHero?.name} onUse={onUsePotion} onUseMana={onUseMana}
           manaOptions={manaRecoveryOptions(state.combatants, state.game?.abilityUses)} />

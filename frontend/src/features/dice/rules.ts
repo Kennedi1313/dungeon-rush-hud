@@ -1,5 +1,12 @@
 export type Command = {
   id: number;
+  kind: "potion";
+  room: number;
+  hero: string;
+  round: number;
+  rewardId: string;
+} | {
+  id: number;
   kind: "start" | "door";
   room: number;
   heroes?: string[];

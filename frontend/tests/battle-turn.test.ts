@@ -145,3 +145,21 @@ it.each(["Vantagem", "Desvantagem", "Restrito", "Atordoado"] as const)(
     expect(state.game?.heroProgress?.brok.statuses).toEqual([]);
   },
 );
+
+it("consome uma poção digital uma única vez no turno do dono, inclusive no chefe", () => {
+  const battle = digitalBattle();
+  const state = { ...battle, game: { ...battle.game!, currentRoom: 5, heldRewardIds: ["pocao-cura", "sorte-liquida"] } };
+  const event = { kind: "potion", room: 5, id: 8, hero: "cedric", round: 1, rewardId: "pocao-cura" } as const;
+  for (const invalid of [{hero:"eldrin"}, {round:2}, {rewardId:"pocao-vida"}]) {
+    const rejected = gameReducer(state, {type:"DIGITAL", event: {...event, ...invalid}});
+    expect(rejected.game?.heldRewardIds).toEqual(state.game.heldRewardIds);
+    expect(rejected.game?.turn).toEqual(state.game.turn);
+  }
+  const used = gameReducer(state, {type:"DIGITAL", event});
+  expect(used.game?.heldRewardIds).toEqual(["sorte-liquida"]);
+  expect(used.game?.turn?.combatantId).toBe("goblin");
+  expect(used.game?.turnNotice?.entries[0].rewardId).toBe("pocao-cura");
+  expect(gameReducer(used, {type:"DIGITAL",event})).toBe(used);
+  const raced = gameReducer(state, {type:"USE_REWARD", rewardId:"sorte-liquida"});
+  expect(gameReducer(raced, {type:"DIGITAL",event}).game?.heldRewardIds).toEqual(["pocao-cura"]);
+});

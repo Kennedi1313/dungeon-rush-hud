@@ -2,6 +2,7 @@
 
 import { OutcomeScene } from "../outcome/OutcomeScreen";
 import { useState } from "react";
+import { useTable } from "../dice/Table";
 import { PotionHand } from "../battle/PotionHand";
 import { BattleTurnBar } from "../battle/BattleTurnBar";
 import { TurnNoticeDialog } from "../battle/TurnNoticeDialog";
@@ -37,6 +38,7 @@ export function ViewerBattleScreen({
   connection: string;
   onBack: () => void;
 }) {
+  const table = useTable();
   const [viewedCard, setViewedCard] = useState<{ name: string; id: string } | null>(null);
   const [dismissedNotice, setDismissedNotice] = useState<string | null>(null);
   const [dismissedTrap, setDismissedTrap] = useState<string | null>(null);
@@ -98,6 +100,10 @@ export function ViewerBattleScreen({
         </div>
         <div className="battle-decks">
           <PotionHand
+            key={table?.d.turn}
+            canUse={phase === "BATTLE" && !!table?.canAct && !table.master}
+            activeHeroName={units.find(unit => unit.id === table?.d.mine)?.name}
+            onUse={rewardId => table?.play("potion", { rewardId })}
             heldIds={presentation?.heldRewardIds}
             drawnIds={presentation?.drawnRewardIds}
           />

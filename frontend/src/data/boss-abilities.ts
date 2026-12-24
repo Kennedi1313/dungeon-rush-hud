@@ -2,7 +2,7 @@ import type { AbilityGroup } from "./hero-abilities";
 
 const profanidade = {
   name: "Profanidade · passiva",
-  text: "Imune a Atordoado. No início da sala, cada herói testa 1d20 (CD 10). Na falha, seus ataques têm Desvantagem durante os próximos 4 turnos dele.",
+  text: "Imune a Atordoado.",
 };
 
 const assinatura = "Cada herói testa 1d20 (CD 10). Na falha, sofre 2d12 + bônus de dano e recebe Desvantagem nos ataques durante os próximos 4 turnos dele. Disponível a partir do quarto turno do boss, com recarga de 4 turnos.";
