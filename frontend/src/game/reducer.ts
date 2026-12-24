@@ -73,8 +73,22 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       const next = { ...state, game: { ...state.game, digitalAck: event.id } };
       return gameReducer(next, { type: "SET_DOOR_ROLL", roll: event.roll! });
     }
-    case "HYDRATE":
-      return action.state;
+    case "HYDRATE": {
+      const saved = action.state;
+      const uses = saved.game?.abilityUses;
+      if (!saved.game || !uses?.echo) return saved;
+      // Os contadores de partidas salvas usam o título completo da habilidade.
+      const echo = { ...uses.echo };
+      for (const [oldTitle, title] of [
+        ["Riso Descontrolado · ação bônus · 2x por sala", "Riso Descontrolado · 2x por sala"],
+        ["Solo Final · 1x por sala", "Solo Final · 2x por sala"],
+      ]) {
+        if (echo[oldTitle] === undefined) continue;
+        echo[title] = Math.max(echo[title] ?? 0, echo[oldTitle]);
+        delete echo[oldTitle];
+      }
+      return { ...saved, game: { ...saved.game, abilityUses: { ...uses, echo } } };
+    }
     case "NEW_GAME":
       return {
         ...state,
@@ -191,7 +205,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
     case "CHANGE_ABILITY_USE": {
       if (state.ui.screen !== "battle" || !state.game || (action.delta !== 1 && action.delta !== -1)) return state;
       const unit = state.combatants.find((entry) => entry.id === action.combatantId);
-      if (unit?.type === "hero" && state.game.digitalAck !== undefined && roomLevel(state.game.currentRoom) === 1 &&
+      if (unit?.type === "hero" && roomLevel(state.game.currentRoom) === 1 &&
           getCardDetails(unit.name)?.groups.some(group => group.title.startsWith("Nível 2") &&
             group.abilities.some(ability => ability.name === action.abilityName))) return state;
       const limit = unit && abilityUseLimit(unit.name, action.abilityName);

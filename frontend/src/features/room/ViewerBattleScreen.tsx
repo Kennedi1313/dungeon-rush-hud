@@ -151,7 +151,7 @@ export function ViewerBattleScreen({
         </div>
         {viewedCard && (
           <CardViewer
-            cardName={viewedCard.name}
+            cardName={viewedCard.name} room={room}
             usage={{ used: presentation?.abilityUses?.[viewedCard.id] ?? {} }}
             onClose={() => setViewedCard(null)}
           />

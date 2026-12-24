@@ -122,7 +122,7 @@ export const heroAbilities: Record<string, AbilityGroup[]> = {
       ["Desviar Golpe · reação · 1 Ki", "Quando um inimigo acertar um ataque contra Kai Tung, reduza o dano recebido em 1d6."],
     ]),
     level("Nível 2 · Mestre da Evasão", [
-      ["Golpe Atordoante · ação bônus · 1 Ki", "Após acertar Punhos de Ferro, o alvo fica Atordoado até o fim do próximo turno do alvo."],
+      ["Golpe Atordoante · 1 Ki", "Faça um ataque com Punhos de Ferro (1d8 + bônus). Se acertar, o alvo fica Atordoado até o fim do próximo turno do alvo."],
       ["Passo do Vento · ação bônus · 1 Ki", "Receba +5 CA até o início do seu próximo turno."],
       ["Meditação · ação bônus · 1x por sala", "Recupera 2 Ki."],
     ]),
@@ -131,12 +131,12 @@ export const heroAbilities: Record<string, AbilityGroup[]> = {
     level("Nível 1 · Canções do Caos", [
       ["Adaga Elegante", "Causa 1d6 + bônus."],
       ["Inspiração Bárdica · ação bônus · 2x por sala", "Escolha um aliado. O próximo ataque dele tem Vantagem."],
-      ["Riso Descontrolado · ação bônus · 2x por sala", "Escolha um inimigo. O alvo fica Atordoado até o fim do próximo turno do alvo."],
+      ["Riso Descontrolado · 2x por sala", "Escolha um inimigo. O alvo fica Atordoado até o fim do próximo turno do alvo."],
       ["Palavras cortantes · reação · 2x por sala", "Quando um inimigo declarar um ataque, ele é realizado com Desvantagem."],
     ]),
     level("Nível 2 · Maestro da Confusão", [
       ["Dança Caótica · reação · 2x por sala", "Quando um aliado causar dano a um inimigo, cause 1d6 de dano ao mesmo inimigo."],
-      ["Solo Final · 1x por sala", "Causa 1d8 + bônus de dano a um inimigo. O alvo fica Restrito até o fim do próximo turno do alvo."],
+      ["Solo Final · 2x por sala", "Causa 1d12 + bônus de dano a um inimigo. O alvo fica Restrito até o fim do próximo turno do alvo."],
     ]),
   ],
   thorgar: [

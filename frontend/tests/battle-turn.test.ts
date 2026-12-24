@@ -115,8 +115,9 @@ it.each(["gargula", "vinhas", "blackout", "pitfall"] as const)("resolve %s uma v
   expect(state.combatants[0].statuses).toEqual([]);
 });
 
-it("libera Ataque Extra na sala 3", () => {
+it.each([true, false])("libera Ataque Extra na sala 3 (digital %s)", digital => {
   const state = digitalBattle();
+  if (!digital) delete state.game!.digitalAck;
   const action = {type:"CHANGE_ABILITY_USE", combatantId:"cedric", abilityName:"Ataque Extra · ação bônus · 2x por sala", delta:1} as const;
   expect(gameReducer(state,action)).toBe(state);
   const third = {...state, game:{...state.game!, currentRoom:3}};

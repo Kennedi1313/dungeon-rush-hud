@@ -136,7 +136,7 @@ export default function ManualPage() {
               <Section title="7. Estados de Status">
                 <ul>
                   <li>
-                    As condições terminam no fim do próximo turno do alvo. Na edição, marque ∞ para mantê-las até a remoção manual.
+                    As condições expiram quando o alvo encerra o turno. Se for a vez dele, o turno atual já conta. Na edição, marque ∞ para mantê-las até a remoção manual.
                   </li>
                   <li>
                     <strong>Atordoado:</strong> não age; ataques contra ele têm Vantagem.

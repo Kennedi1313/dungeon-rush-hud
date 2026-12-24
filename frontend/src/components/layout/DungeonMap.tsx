@@ -1,4 +1,3 @@
-import { useTable } from "../../features/dice/Table";
 import Image from "next/image";
 import { BOSS_ROOM, ROOM_COUNT } from "../../domain/dungeon";
 import type { RoomOutcome } from "../../domain/types";
@@ -22,7 +21,6 @@ export function DungeonMap({ currentRoom, completedRooms = [], roomOutcomes = {}
   completedRooms?: number[];
   roomOutcomes?: Record<number, RoomOutcome>;
 }) {
-  const table = useTable();
   return (
     <section className="room-route" aria-label="Mapa da masmorra">
       <div className="room-route-heading">Percurso</div>
@@ -41,7 +39,7 @@ export function DungeonMap({ currentRoom, completedRooms = [], roomOutcomes = {}
                 <Image src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${roomArt(room).path}`} alt="" width={1672} height={941} unoptimized />
                 <span className="room-route-symbol"><RoomSymbol kind={symbol} /></span>
               </div>
-              {table && room === 3 && <span className="level-stop">Nv. 2</span>}
+              {room === 3 && <span className="level-stop">Nv. 2</span>}
             </div>
           );
         })}

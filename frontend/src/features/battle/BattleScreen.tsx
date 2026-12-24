@@ -143,7 +143,7 @@ export function BattleScreen({
             onConfirm={onConfirmEndDungeon}
           />
         )}
-        {viewedCard && <CardViewer cardName={viewedCard.name}
+        {viewedCard && <CardViewer cardName={viewedCard.name} room={state.game?.currentRoom}
           usage={{ used: state.game?.abilityUses?.[viewedCard.id] ?? {},
             onChange: (abilityName, delta) => onChangeAbilityUsage(viewedCard.id, abilityName, delta) }}
           onClose={() => setViewedCard(null)} />}

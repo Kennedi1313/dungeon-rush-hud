@@ -8,7 +8,7 @@ describe("contadores de habilidades", () => {
   it("limita usos por sala e reconhece a reserva de Ki", () => {
     expect(abilityUseLimit("Eldrin", "Amarras mágicas · 2x por sala")).toBe(2);
     expect(abilityUseLimit("Kai Tung", "Ki · passiva · 4 por sala")).toBe(4);
-    expect(abilityUseLimit("Kai Tung", "Golpe Atordoante · ação bônus · 1 Ki")).toBeUndefined();
+    expect(abilityUseLimit("Kai Tung", "Golpe Atordoante · 1 Ki")).toBeUndefined();
     expect(changeAbilityUse(2, 1, 2)).toBe(2);
     expect(changeAbilityUse(0, -1, 2)).toBe(0);
   });
@@ -33,4 +33,16 @@ describe("contadores de habilidades", () => {
     state = gameReducer(state, { type: "ADVANCE_ROOM" });
     expect(state.game?.abilityUses).toEqual({});
   });
+});
+
+it("mantém usos do Echo ao retomar uma sala anterior à mudança das cartas", () => {
+  let state = gameReducer(createInitialState(), { type: "TOGGLE_HERO", heroId: "echo" });
+  state = gameReducer(state, { type: "START_DUNGEON" });
+  const echo = { "Riso Descontrolado · ação bônus · 2x por sala": 1, "Solo Final · 1x por sala": 1 };
+  const saved = { ...state, game: { ...state.game!, currentRoom: 3, abilityUses: { echo } } };
+  const restored = gameReducer(state, { type: "HYDRATE", state: saved });
+  expect(restored.game?.abilityUses?.echo).toEqual({
+    "Riso Descontrolado · 2x por sala": 1, "Solo Final · 2x por sala": 1,
+  });
+  expect(abilityUseLimit("Echo", "Solo Final · 2x por sala")).toBe(2);
 });

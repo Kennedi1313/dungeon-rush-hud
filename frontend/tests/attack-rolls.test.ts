@@ -13,7 +13,7 @@ describe("testes de acerto nas cartas", () => {
     expect(requiresAttackRoll("kai-tung", "Punhos de ferro")).toBe(true);
     expect(requiresAttackRoll("cedric", "Ataque Preciso · ação bônus · 2x por sala")).toBe(false);
     expect(requiresAttackRoll("lysenda", "Instinto predador · reação · 1x por sala")).toBe(false);
-    expect(requiresAttackRoll("kai-tung", "Golpe Atordoante · ação bônus · 1 Ki")).toBe(false);
+    expect(requiresAttackRoll("kai-tung", "Golpe Atordoante · 1 Ki")).toBe(true);
     expect(requiresAttackRoll("cedric", "Manobra de Combate · ação bônus · 2x por sala")).toBe(false);
     expect(requiresAttackRoll("theia", "Arma espiritual · 2x por sala")).toBe(true);
   });
@@ -30,4 +30,13 @@ describe("testes de acerto nas cartas", () => {
     expect(beholder.find(a => a.name.startsWith("Raios Aleatórios"))?.attackRoll).toBe(false);
     expect(beholder.find(a => a.name.startsWith("Profanidade"))?.attackRoll).toBe(false);
   });
+});
+
+it("não permite atordoamento como ação bônus de herói", () => {
+  for (const group of Object.values(heroAbilities).flat()) {
+    for (const ability of group.abilities) {
+      if (/atordoado/i.test(ability.text)) expect(ability.name).not.toMatch(/ação bônus/i);
+    }
+  }
+  expect(heroAbilities.echo[1].abilities.find(a => a.name.startsWith("Solo Final"))?.text).toContain("1d12 + bônus");
 });

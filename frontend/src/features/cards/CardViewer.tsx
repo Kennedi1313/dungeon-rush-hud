@@ -12,7 +12,9 @@ export function CardViewer({
   cardName,
   onClose,
   usage,
+  room,
 }: {
+  room?: number;
   cardName: string;
   onClose: () => void;
   usage?: CardUsage;
@@ -63,7 +65,7 @@ export function CardViewer({
           <div className="card-rotor" data-side={side}>
             {(["back", "front"] as const).map((face) => (
               <div key={face} className={`card-plane card-plane-${face}`} inert={face !== side}>
-                <GameCardFace name={cardName} side={face} usage={usage} />
+                <GameCardFace name={cardName} side={face} usage={usage} room={room} />
               </div>
             ))}
           </div>
