@@ -1,32 +1,9 @@
 {
-  "name": "dungeon-rush-companion",
-  "version": "0.1.0",
-  "private": false,
+  "name": "dungeon-rush-local",
+  "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "format": "prettier --write app src *.ts *.mjs",
-    "format:check": "prettier --check app src *.ts *.mjs",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "next": "latest",
-    "react": "latest",
-    "react-dom": "latest"
-  },
-  "devDependencies": {
-    "@emnapi/core": "^1.11.3",
-    "@emnapi/runtime": "^1.11.3",
-    "@types/node": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "eslint": "latest",
-    "eslint-config-next": "latest",
-    "prettier": "latest",
-    "typescript": "latest",
-    "vitest": "latest"
+    "build:online": "node scripts/online.mjs build",
+    "start:online": "node scripts/online.mjs start",
+    "start:local": "node scripts/start-local.mjs"
   }
 }

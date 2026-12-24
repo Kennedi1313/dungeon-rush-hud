@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { advanceBattleTurn, nextTargetTurnRound } from "../src/domain/battle-turn";
+import type { Combatant } from "../src/domain/types";
+import { createInitialState } from "../src/domain/initial-state";
+import { gameReducer } from "../src/game/reducer";
+
+function unit(id: string, hp: number): Combatant {
+  return { id, name: id, type: "hero", hp, maxHp: 10, ac: 10, baseAc: 10,
+    initiative: 1, statuses: [], markers: [
+      { id: "duration", kind: "duration", icon: "flame", color: "#e7a36c", value: 2 },
+      { id: "counter", kind: "counter", icon: "star", color: "#e5cb81", value: 3 },
+      { id: "marker", kind: "marker", icon: "shield", color: "#a9d391" },
+    ] };
+}
+
+describe("turnos de batalha", () => {
+  it("salva a duração escolhida no editor e a respeita ao avançar", () => {
+    let state = createInitialState();
+    state = gameReducer(state, { type: "TOGGLE_HERO", heroId: "eldrin" });
+    state = gameReducer(state, { type: "START_DUNGEON" });
+    state = gameReducer(state, { type: "SET_DOOR_ROLL", roll: 10 });
+    state = gameReducer(state, { type: "CONTINUE_DOOR" });
+    state = gameReducer(state, { type: "TOGGLE_MONSTER", monsterId: "goblin" });
+    state = gameReducer(state, { type: "START_COMBAT" });
+    state = gameReducer(state, { type: "SELECT_COMBATANT", combatantId: "goblin" });
+    state = gameReducer(state, { type: "TOGGLE_STATUS", status: "Restrito" });
+    expect(state.ui.modalDraft?.timedStatuses).toContain("Restrito");
+    state = gameReducer(state, { type: "SET_STATUS_TIMED", status: "Restrito", timed: false });
+    state = gameReducer(state, { type: "TOGGLE_STATUS", status: "Atordoado" });
+    state = gameReducer(state, { type: "CONFIRM_COMBATANT" });
+    expect(state.combatants.find((unit) => unit.id === "goblin")?.statusExpiry?.Restrito).toBeNull();
+    state = gameReducer(state, { type: "ADVANCE_TURN" });
+    expect(state.game?.turnNotice?.entries).toContainEqual(expect.objectContaining({ kind: "stunned", combatantId: "goblin" }));
+    expect(gameReducer(state, { type: "ADVANCE_TURN" })).toBe(state);
+    state = gameReducer(state, { type: "ACK_TURN_NOTICE" });
+    expect(state.combatants.find((unit) => unit.id === "goblin")?.statuses).toEqual(["Restrito"]);
+    expect(state.game?.turn?.combatantId).toBe("eldrin");
+    expect(state.game?.turnNotice).toBeUndefined();
+  });
+
+  it("expira condições no fim do próximo turno do alvo, mesmo após ele já ter jogado", () => {
+    const units = [unit("a", 10), unit("b", 10), unit("c", 10)];
+    const turn = { combatantId: "b", round: 2 };
+    expect(nextTargetTurnRound(turn, units, "a")).toBe(3);
+    expect(nextTargetTurnRound(turn, units, "b")).toBe(3);
+    expect(nextTargetTurnRound(turn, units, "c")).toBe(2);
+    units[0].statuses = ["Atordoado", "Restrito", "Desvantagem"];
+    units[0].statusExpiry = { Atordoado: 3, Restrito: null, Desvantagem: 3 };
+    let result = advanceBattleTurn(turn, units);
+    result = advanceBattleTurn(result.turn, result.units);
+    expect(result.turn).toEqual({ combatantId: "a", round: 3 });
+    expect(result.units[0].statuses).toEqual(["Atordoado", "Restrito", "Desvantagem"]);
+    result = advanceBattleTurn(result.turn, result.units);
+    expect(result.units[0].statuses).toEqual(["Restrito"]);
+  });
+
+  it("mantém a condição até o alvo terminar o turno da rodada atual", () => {
+    const units = [unit("a", 10), unit("b", 10)];
+    units[1].statuses = ["Restrito"];
+    units[1].statusExpiry = { Restrito: 1 };
+    const first = advanceBattleTurn({ combatantId: "a", round: 1 }, units);
+    expect(first.units[1].statuses).toEqual(["Restrito"]);
+    expect(advanceBattleTurn(first.turn, first.units).units[1].statuses).toEqual([]);
+  });
+
+  it("reduz durações apenas do combatente que encerrou o turno e pula derrotados", () => {
+    const result = advanceBattleTurn({ combatantId: "a", round: 1 }, [unit("a", 10), unit("b", 0), unit("c", 10)]);
+    expect(result.turn).toEqual({ combatantId: "c", round: 1 });
+    expect(result.units[0].markers?.map((marker) => marker.value)).toEqual([1, 3, undefined]);
+    expect(result.units[2].markers?.[0].value).toBe(2);
+  });
+
+  it("inicia a próxima rodada e remove durações encerradas", () => {
+    const first = unit("a", 10);
+    const last = unit("b", 10);
+    last.markers = [{ id: "last", kind: "duration", icon: "moon", color: "#c5a3ec", value: 1 }];
+    const result = advanceBattleTurn({ combatantId: "b", round: 2 }, [first, last]);
+    expect(result.turn).toEqual({ combatantId: "a", round: 3 });
+    expect(result.units[1].markers).toEqual([]);
+  });
+});

@@ -1,0 +1,696 @@
+.tavern {
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #090910;
+  color: #fff2d9;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.tavern::before,
+.tavern::after,
+.champion {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.tavern::before {
+  background: url("../public/art/sala-de-tortura.webp") center/cover;
+  opacity: 0.26;
+}
+.champion {
+  left: 36%;
+  background-size: cover;
+  background-position: 50% 18%;
+  mask-image: linear-gradient(90deg, transparent, #000 39%);
+  animation: summon 0.5s ease-out;
+}
+@keyframes summon {
+  from {
+    opacity: 0.4;
+    transform: scale(1.015);
+  }
+}
+.tavern::after {
+  background:
+    linear-gradient(180deg, #060611e6, transparent 21%, transparent 65%, #070610e8),
+    linear-gradient(90deg, #07071088, #09081355 39%, transparent 63%);
+}
+.tavern header,
+.crest,
+.tavern nav,
+.tavern button,
+.hero-switch,
+.filigree,
+.quest span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tavern header {
+  justify-content: space-between;
+  padding: 0 5%;
+  height: clamp(76px, 11vh, 106px);
+  border-bottom: 1px solid #edd29933;
+  background: #09091542;
+}
+.crest {
+  gap: 12px;
+  text-transform: uppercase;
+  font:
+    bold 16px Georgia,
+    serif;
+  letter-spacing: 0.19em;
+  color: #f2cf90;
+}
+.tavern button {
+  background: none;
+  color: inherit;
+  gap: 10px;
+  padding: 0;
+  min-height: 44px;
+  transition:
+    color 0.18s,
+    filter 0.18s,
+    transform 0.18s;
+}
+.tavern nav {
+  gap: 36px;
+  font-weight: 550;
+}
+.tavern button svg {
+  width: 22px;
+  height: 22px;
+  color: #f0c483;
+}
+.tavern button:hover {
+  color: #ffd187;
+  transform: translateY(-2px);
+}
+.quest {
+  width: 54%;
+  padding: 55px 0 10vh;
+  text-align: center;
+  align-self: center;
+}
+.quest h1 {
+  font:
+    bold min(8.45vw, 14vh) / 0.91 "Times New Roman",
+    serif;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  margin: 0;
+  filter: drop-shadow(0 5px 2px #0009);
+}
+.quest h1,
+.quest span {
+  background: linear-gradient(
+    #fff9dd 8%,
+    #edd199 34%,
+    #ba8242 48%,
+    #ffdfa0 51%,
+    #b57a38 89%,
+    #ffe7b2
+  );
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px #ffde9c;
+}
+.quest h1 {
+  background-size: 100% 50%;
+  background-repeat: no-repeat;
+}
+.quest span {
+  font-size: 1.07em;
+  letter-spacing: 0.03em;
+}
+.filigree {
+  gap: 12px;
+  margin: clamp(24px, 4vh, 50px) auto;
+  width: 70%;
+}
+.filigree:before,
+.filigree:after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e5bc76);
+  flex: 1;
+}
+.filigree:after {
+  transform: rotate(180deg);
+}
+.filigree i {
+  width: 13px;
+  height: 13px;
+  transform: rotate(45deg);
+  border: 1px solid #ffda96;
+  background: #deb16d;
+  box-shadow:
+    inset 0 0 0 3px #160f1d,
+    0 0 18px #efb94b80;
+}
+.quest button {
+  width: min(70%, 390px);
+  height: clamp(58px, 8vh, 76px);
+  margin: 16px auto 0;
+  border: 1px solid #bc965e;
+  background: linear-gradient(#231e2cec, #100f19ef);
+  box-shadow:
+    inset 0 0 0 3px #100c16,
+    inset 0 0 0 4px #deb57942,
+    0 8px 24px #0006;
+  font:
+    bold 18px Georgia,
+    serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  gap: 16px;
+  border-radius: 5px;
+}
+.quest button:first-of-type {
+  background: linear-gradient(105deg, #ce9148, #ffda91 48%, #d69d51);
+  color: #251609;
+  box-shadow:
+    inset 0 0 0 3px #a76e32,
+    inset 0 0 0 4px #ffe59a,
+    0 5px 30px #d68f3026;
+  border-color: #ffe2a3;
+}
+.quest button:first-of-type svg {
+  color: inherit;
+}
+.quest button:hover {
+  filter: brightness(1.16);
+}
+.hero-switch {
+  position: absolute;
+  bottom: 6%;
+  left: 74%;
+  transform: translateX(-50%);
+  text-shadow: 0 2px 5px black;
+}
+.hero-switch button:not(:nth-child(2)) {
+  width: 44px;
+  border: 1px solid #dabc8280;
+  border-radius: 50%;
+  background: #09081588;
+  font: 30px/1 Georgia;
+  color: #efcd8f;
+  padding-bottom: 5px;
+}
+.hero-switch button:nth-child(2) {
+  flex-direction: column;
+  width: 205px;
+  gap: 6px;
+  text-shadow: inherit;
+}
+.hero-switch strong {
+  font: normal 32px Georgia;
+  letter-spacing: 0.03em;
+}
+.hero-switch small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #ffda98;
+  font-weight: 650;
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 600px) {
+  .tavern {
+    grid-template-rows: auto 1fr auto;
+  }
+  .tavern header {
+    height: 64px;
+  }
+  .crest {
+    font-size: 11px;
+    gap: 6px;
+    letter-spacing: 0.1em;
+  }
+  .crest svg {
+    width: 28px;
+  }
+  .tavern nav {
+    gap: 15px;
+    font-size: 13px;
+  }
+  .tavern nav button {
+    gap: 4px;
+  }
+  .tavern nav button svg {
+    width: 17px;
+  }
+  .champion {
+    inset: 38px 0 auto;
+    height: max(54svh, 350px);
+    mask-image: linear-gradient(black 55%, transparent);
+    background-position: 50% 8%;
+  }
+  .tavern::after {
+    background: linear-gradient(
+      #080710 0%,
+      transparent 18%,
+      transparent 32%,
+      #090812a6 51%,
+      #09081255
+    );
+  }
+  .quest {
+    grid-row: 3;
+    width: 100%;
+    padding: 0 0 max(5svh, 25px);
+  }
+  .quest h1 {
+    font-size: min(15.5vw, 8.6svh);
+  }
+  .filigree {
+    margin: 20px auto;
+  }
+  .quest button {
+    width: 82%;
+    font-size: 16px;
+    height: 56px;
+    margin-top: 12px;
+  }
+  .hero-switch {
+    position: static;
+    transform: none;
+    align-self: end;
+    margin: 230px auto 25px;
+  }
+  .hero-switch strong {
+    font-size: 24px;
+  }
+  .hero-switch button:nth-child(2) {
+    width: 166px;
+  }
+}
+@media (max-width: 370px) {
+  .tavern nav button svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .champion {
+    animation: none;
+  }
+}
+body:has(.selection-screen, .cards-screen, .multiplayer-entry),
+.manual-page {
+  background:
+    linear-gradient(#0b0914a6, #080710ee),
+    url("../public/art/sala-de-tortura.webp") center/cover fixed;
+}
+.app-shell :is(.selection-screen, .cards-screen).panel,
+.app-shell .multiplayer-entry {
+  background: #121019f5;
+  border: 1px solid #d5aa6844;
+  box-shadow: 0 18px 70px #0007;
+}
+:is(.selection-screen, .cards-screen) .page-header .page-title,
+.manual-page .header-banner h1 {
+  font:
+    bold clamp(25px, 3vw, 40px)/1.2 Georgia,
+    serif;
+  letter-spacing: 0;
+  color: #ffdda2;
+}
+:is(.selection-screen, .cards-screen)
+  :is(.selection-grid, .cards-grid)
+  button.character-select-card {
+  background: linear-gradient(110deg, #292437, #1a1722);
+  border-color: #c7a87440;
+  border-radius: 8px;
+}
+:is(.selection-screen, .cards-screen)
+  :is(.selection-grid, .cards-grid)
+  button.character-select-card:is(:hover:not(:disabled), .selected) {
+  border-color: #ffce7e;
+  background: #382c24;
+}
+.selection-screen .compact-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: #13101afa;
+  z-index: 2;
+  border-top: 1px solid #a9875055;
+}
+.party-progress {
+  margin-right: auto;
+  color: #ffdb98;
+  font-weight: 600;
+}
+.catalog-search {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  color: #dfc294;
+}
+.catalog-search input {
+  background: #0d0a13;
+  color: #fff3e3;
+  border: 1px solid #76654e;
+  border-radius: 8px;
+  padding: 13px 16px;
+  flex: 1;
+  min-width: 0;
+  font: 16px system-ui;
+}
+.catalog-search input::placeholder {
+  color: #c5bccc;
+}
+.no-cards {
+  text-align: center;
+  padding: 28px;
+}
+.manual-page .header-banner,
+.rule-top {
+  background: #181420;
+}
+.manual-page .manual-body {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.manual-body .columns,
+.manual-body .intro {
+  text-align: left;
+}
+.rule-index {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 26px;
+}
+.rule-index a,
+.rule-top {
+  display: block;
+  text-decoration: none;
+  font: 600 14px system-ui;
+  padding: 12px;
+  color: #492d18;
+  background: #eadcbc;
+  border-radius: 6px;
+}
+.rule-index a:hover,
+.rule-top {
+  background: #231b2a;
+  color: #ffe0a2;
+}
+.rule-top {
+  text-align: center;
+}
+.manual-section:target,
+.variant-section:target {
+  scroll-margin: 20px;
+  outline: 2px solid #bd8c44;
+  outline-offset: 6px;
+}
+:focus-visible {
+  outline: 3px solid #ffce80;
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .selection-screen .compact-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8px;
+  }
+  .selection-screen .compact-actions > button {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
+  }
+  .party-progress {
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+  .quest:has(button:nth-of-type(3)) button {
+    font-size: 14px;
+    height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.multiplayer-entry .multiplayer-entry-heading h1 {
+  color: #ffdda2;
+}
+.multiplayer-entry .multiplayer-entry-option {
+  background: #201b29;
+  border-color: #bb915c55;
+}
+.multiplayer-entry .room-code-input {
+  background: #0c0912;
+  color: #ffe2b1;
+}
+.multiplayer-entry .room-code-input:focus-visible {
+  outline: 2px solid #ffd495;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .tavern header {
+    height: 56px;
+  }
+  .crest svg {
+    width: 30px;
+  }
+  .quest {
+    padding: 22px 0;
+  }
+  .quest button {
+    height: 46px;
+    font-size: 14px;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .filigree {
+    margin: 14px auto;
+  }
+  .hero-switch button:nth-child(2) {
+    width: 150px;
+  }
+  .hero-switch strong {
+    font-size: 22px;
+  }
+}
+.app-shell .door-screen,
+.app-shell .room-screen.panel {
+  background: #17141df5;
+  border-color: #85653d;
+}
+.door-screen .door-art:after {
+  background: linear-gradient(transparent, #17141d);
+}
+.door-content .door-destination {
+  background: #28222e;
+}
+.door-screen .door-content h1,
+.battle-screen .battle-section-heading h2 {
+  font:
+    bold clamp(1.7rem, 3vw, 2.5rem)/1.1 Georgia,
+    serif;
+  text-transform: none;
+  color: #ffdda2;
+  letter-spacing: 0;
+}
+.battle-screen .battle-section-heading h2 {
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+}
+.battle-screen .battle-turn-bar {
+  background: linear-gradient(120deg, #30243d, #181420);
+  box-shadow: 0 5px 18px #0005;
+}
+.battle-turn-info .turn-jump {
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  min-height: 30px;
+  width: fit-content;
+}
+.battle-turn-info .turn-jump:hover strong {
+  text-decoration: underline;
+}
+.battle-turn-bar .battle-turn-next {
+  background: #eac181;
+  color: #211321;
+}
+.battle-screen .combatant-card {
+  scroll-margin-top: 105px;
+}
+.room-screen .selection-grid button.character-select-card:not(.selected, :hover) {
+  background: #211d29;
+}
+@media (min-height: 600px) {
+  .battle-screen .battle-turn-bar,
+  .room-screen .budget-summary {
+    position: sticky;
+    top: 8px;
+    z-index: 4;
+  }
+  .room-screen .budget-summary {
+    background: #17141d;
+    border-radius: 10px;
+    padding: 8px 0;
+  }
+  .room-screen .selection-grid button {
+    scroll-margin-top: 150px;
+  }
+}
+@media (min-width: 1024px) {
+  .door-shell .door-screen:not(:has(.door-choice)) {
+    display: grid;
+    grid-template-columns: 45% 1fr;
+    max-width: 1060px;
+    min-height: 540px;
+  }
+  .door-screen:not(:has(.door-choice)) .door-art {
+    height: 100%;
+  }
+  .door-screen:not(:has(.door-choice)) .door-art img {
+    position: absolute;
+    inset: 0;
+  }
+  .door-screen .door-content {
+    align-content: center;
+  }
+}
+.battle-decks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.deck-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 4px;
+  color: #f4deb5;
+  background: #231e28;
+  border: 1px solid #866641;
+  border-radius: 9px;
+  min-height: 48px;
+  font: 600 clamp(13px, 2vw, 16px) system-ui;
+}
+.deck-shortcut:hover {
+  background: #392c36;
+}
+.deck-shortcut svg {
+  width: 22px;
+  height: 22px;
+  color: #ecc383;
+}
+.deck-shortcut span {
+  background: #eac487;
+  color: #271812;
+  border-radius: 50%;
+  min-width: 21px;
+  line-height: 21px;
+  font-size: 13px;
+}
+@media (max-width: 360px) {
+  .deck-shortcut {
+    gap: 4px;
+  }
+  .deck-shortcut svg {
+    width: 17px;
+  }
+}
+.master-room-indicator {
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  background: #191520;
+  padding: 9px;
+}
+.master-room-indicator button {
+  color: #281702;
+  background: #f3c67b;
+  border-radius: 6px;
+  padding: 8px;
+  font-weight: 650;
+}
+body:has(.master-room-indicator) :is(.battle-turn-bar, .room-screen .budget-summary) {
+  top: 48px;
+}
+.room-invite {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 14px;
+}
+.room-invite p {
+  margin: 0;
+  line-height: 1.5;
+  color: #f5e4c7;
+}
+.room-invite svg {
+  border-radius: 10px;
+  max-width: 100%;
+  height: auto;
+}
+.room-invite input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: #100e13;
+  color: #f5d894;
+  border: 1px solid #94734c;
+  border-radius: 6px;
+}
+.room-invite button {
+  padding: 12px 22px;
+  background: #ecc17a;
+  color: #271910;
+  border-radius: 6px;
+}
+.master-room-indicator button {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+@media (max-width: 560px) {
+  .master-room-indicator {
+    font-size: 13px;
+    padding: 6px;
+    gap: 5px 8px;
+  }
+  .master-room-indicator span {
+    font-size: 11px;
+  }
+}
+
+.room-warning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #502415;
+  color: #ffebc5;
+  font-size: 14px;
+  padding: 8px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
+.room-warning button {
+  background: #ffdb96;
+  color: #211523;
+  font-weight: 650;
+  padding: 8px 14px;
+  border-radius: 5px;
+}
+body:has(.room-warning) :is(.battle-turn-bar, .budget-summary) {
+  top: 66px;
+}
