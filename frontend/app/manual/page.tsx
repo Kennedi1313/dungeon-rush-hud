@@ -129,6 +129,8 @@ export default function ManualPage() {
               <Section title="6. Recompensas (Poções)">
                 <ul>
                   <li>Uma poção só pode ser usada no turno de um herói apto a agir. Confirmar o uso consome o turno inteiro e avança a iniciativa.</li>
+                  <li>Com dados virtuais, a Cura usa uma só rolagem de 2d8 para todos os heróis vivos. Na Poção da Vida, escolha quem volta com 1 PV.</li>
+                  <li>Sorte Líquida concede Vantagem. Ao gastar a proteção de Força de Vontade, o mestre ajusta a vida para 1 PV e remove o escudo dourado.</li>
                   <li>Poções guardadas podem ser usadas contra o chefe da Sala 5.</li>
                   <li>As poções são consumidas uma vez. Efeitos pendentes terminam ao fim da sala.</li>
                 </ul>

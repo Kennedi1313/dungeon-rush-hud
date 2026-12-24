@@ -106,6 +106,11 @@ async function run() {
     );
   }
   console.log("Simultaneous claims, door OK");
+  if (process.argv.includes("--potions")) {
+    await testPotions(host, first, second);
+    assert.deepEqual(errors, []);
+    return;
+  }
   // Fixture in the isolated master's storage to exercise a trap regardless of the random door.
   await host.evaluate(() => {
     const k = "dungeon-rush-state-v2",
@@ -127,8 +132,11 @@ async function run() {
   await host.waitForTimeout(550);
   assert.equal(Object.keys(frames.get(host).digital.saves).length, 2);
   const battle = frames.get(host);
-  for (const hero of battle.combatants.filter(h=>h.type === "hero")) {
-    assert.equal(hero.statuses.includes("Restrito"), battle.digital.saves[hero.id] < 12);
+  for (const hero of battle.combatants.filter((h) => h.type === "hero")) {
+    assert.equal(
+      hero.statuses.includes("Restrito"),
+      battle.digital.saves[hero.id] < 12,
+    );
   }
   console.log("Trap OK");
   await second.reload();
@@ -152,10 +160,16 @@ async function run() {
   await click(first, /Fechar carta/i);
   const before = frames.get(host).presentation;
   await click(first, /Abrir dados/);
-  assert.equal(await first.getByLabel("Bônus", {exact:true}).inputValue(), "2");
+  assert.equal(
+    await first.getByLabel("Bônus", { exact: true }).inputValue(),
+    "2",
+  );
   await click(first, /^d6$/);
   await click(first, /Zerar bônus/);
-  assert.equal(await first.getByLabel("Bônus", {exact:true}).inputValue(), "0");
+  assert.equal(
+    await first.getByLabel("Bônus", { exact: true }).inputValue(),
+    "0",
+  );
   await click(first, /Rolar 1d6/);
   await first.locator(".dice-flash canvas").waitFor();
   await first.waitForTimeout(1660);
@@ -167,7 +181,7 @@ async function run() {
   await click(first, /Abrir dados/);
   await click(first, /^d8$/);
   await first.getByLabel("Quantidade").fill("2");
-  await first.getByLabel("Bônus", {exact:true}).fill("3");
+  await first.getByLabel("Bônus", { exact: true }).fill("3");
   await click(first, /Rolar 2d8/);
   await host.waitForTimeout(700);
   const state = frames.get(host);
@@ -223,12 +237,130 @@ async function run() {
   if (battle.digital.saves.brok < 12) await click(host, /^OK$/);
   await second.locator('.dice-fab[data-ready="true"]').waitFor();
   await click(second, /Abrir dados/);
-  assert.equal(await second.getByLabel("Bônus", {exact:true}).inputValue(), "3");
+  assert.equal(
+    await second.getByLabel("Bônus", { exact: true }).inputValue(),
+    "3",
+  );
   await click(second, /Rolar 1d20/);
   await host.waitForTimeout(700);
   assert.equal(frames.get(host).digital.rolls.at(-1).who, "eldrin");
   console.log("Secret roll, reconnect, ownership, 2d8+3 and manual turn OK");
   assert.deepEqual(errors, []);
+}
+async function testPotions(host, first, second) {
+  await host.evaluate(() => {
+    const k = "dungeon-rush-state-v2",
+      s = JSON.parse(localStorage.getItem(k));
+
+    s.game.currentRoom = 5;
+    s.game.doorChallenge = {};
+    s.game.heroProgress.brok.hp = 5;
+    s.game.heroProgress.eldrin.hp = 0;
+    s.game.heldRewardIds = [
+      "pocao-cura",
+      "sorte-liquida",
+      "pocao-vida",
+      "forca-de-vontade",
+    ];
+    s.game.spentRewardIds = [...s.game.heldRewardIds];
+    localStorage.setItem(k, JSON.stringify(s));
+  });
+  await host.reload();
+  await click(host, /Preparar batalha do chefe/i);
+  await click(host, /Beholder/);
+  await click(host, /Iniciar Combate/);
+  await Promise.all(pages.map((p) => visible(p, /Ordem de iniciativa/i)));
+  await click(host, /Ver carta de Beholder/);
+  const passive = host
+    .locator(".game-card-ability")
+    .filter({ hasText: "Profanidade" })
+    .first();
+  assert.equal(await passive.locator("p").innerText(), "Imune a Atordoado.");
+  await click(host, /Fechar carta/);
+  console.log("Boss passive OK");
+  await click(second, /Abrir Poções/);
+  assert.equal(await second.locator(".deck-entry-action").count(), 0);
+  await click(second, /Fechar Poções/);
+
+  async function until(check) {
+    for (let i = 0; i < 120; i++) {
+      if (pages.every((p) => check(frames.get(p)))) return;
+      await host.waitForTimeout(140);
+    }
+    throw Error("timeout " + check);
+  }
+  const hero = (r, id) => r.combatants.find((u) => u.id === id);
+  async function drink(page, name, n) {
+    await click(page, /Abrir Poções/);
+    await page
+      .locator(".deck-entry")
+      .filter({ hasText: name })
+      .locator(".deck-entry-action")
+      .click();
+    if (n === 3) {
+      await page.locator(".revive-list button").waitFor();
+      assert.equal(await page.locator(".revive-list button").count(), 1);
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: "/tmp/dr-revive.png" });
+      await click(page, /Cancelar/);
+      if (!(await page.locator(".deck-entry-action").count()))
+        await click(page, /Abrir Poções/);
+      await page
+        .locator(".deck-entry")
+        .filter({ hasText: name })
+        .locator(".deck-entry-action")
+        .click();
+    }
+    await click(page, /^Usar poção$/i);
+    await until(
+      (r) =>
+        r.presentation.heldRewardIds.length === n &&
+        !r.digital.busy &&
+        r.digital.rolls.length === 5 - n,
+    );
+  }
+  await drink(first, "Poção da Vida", 3);
+  await until(
+    (r) =>
+      hero(r, "eldrin").hp === 1 &&
+      r.presentation.turn.combatantId === "eldrin",
+  );
+  console.log("Revive OK");
+  await drink(host, "Poção de Cura", 2);
+  const heal = frames.get(host).digital.rolls.at(-1);
+  assert.equal(heal.sides, 8);
+  assert.equal(heal.values.length, 2);
+  for (const page of pages) {
+    const r = frames.get(page);
+    assert.equal(hero(r, "eldrin").hp, 1 + heal.total);
+    assert.equal(hero(r, "brok").hp, 5 + heal.total);
+    assert.equal(hero(r, "beholder").hp, 65);
+  }
+  await first.locator(".dice-flash canvas").waitFor();
+  await first.locator(".dice-flash").waitFor({ state: "hidden" });
+  console.log("Heal OK", heal.total);
+  await click(host, /Próximo turno/i);
+  await first.locator('.dice-fab[data-ready="true"]').waitFor();
+  await drink(first, "Sorte Líquida", 1);
+  await until((r) =>
+    ["brok", "eldrin"].every((id) => hero(r, id).statuses.includes("Vantagem")),
+  );
+  console.log("Luck OK");
+  await drink(second, "Força de Vontade", 0);
+  await until((r) =>
+    ["brok", "eldrin"].every((id) =>
+      r.presentation.combatMarkers[id]?.some(
+        (m) => m.name === "Força de Vontade",
+      ),
+    ),
+  );
+  await click(host, /^OK$/);
+  await host.reload();
+  await visible(host, /Ordem de iniciativa/i);
+  await host.waitForTimeout(1400);
+  assert.equal(frames.get(host).presentation.heldRewardIds.length, 0);
+  assert.equal(frames.get(host).digital.rolls.length, 5);
+  console.log("Will + reload OK");
 }
 run()
   .catch(async (e) => {

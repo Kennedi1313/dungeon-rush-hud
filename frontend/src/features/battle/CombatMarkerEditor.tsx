@@ -55,7 +55,7 @@ export function CombatMarkerEditor({
                 <CombatMarkerSymbol icon={marker.icon} />
               </span>
               <span className="combat-marker-edit-name">
-                <strong>{markerIconLabels[marker.icon]}</strong>
+                <strong>{marker.name || markerIconLabels[marker.icon]}</strong>
               </span>
               <span
                 className="combat-marker-duration-value"
@@ -72,7 +72,7 @@ export function CombatMarkerEditor({
               <button
                 type="button"
                 className="combat-marker-remove"
-                aria-label={`Remover marcador ${markerIconLabels[marker.icon]}`}
+                aria-label={`Remover marcador ${marker.name || markerIconLabels[marker.icon]}`}
                 onClick={() => onChange(markers.filter((entry) => entry.id !== marker.id))}
               >
                 ×

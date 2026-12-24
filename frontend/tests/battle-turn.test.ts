@@ -149,7 +149,8 @@ it.each(["Vantagem", "Desvantagem", "Restrito", "Atordoado"] as const)(
 it("consome uma poção digital uma única vez no turno do dono, inclusive no chefe", () => {
   const battle = digitalBattle();
   const state = { ...battle, game: { ...battle.game!, currentRoom: 5, heldRewardIds: ["pocao-cura", "sorte-liquida"] } };
-  const event = { kind: "potion", room: 5, id: 8, hero: "cedric", round: 1, rewardId: "pocao-cura" } as const;
+  const event = { kind: "potion" as const, room: 5, id: 8, hero: "cedric", round: 1, rewardId: "pocao-cura",
+    result: { id: 7, room: 5, who: "cedric", label: "Poção de Cura", sides: 8, values: [2, 5], mod: 0, total: 7, secret: false } };
   for (const invalid of [{hero:"eldrin"}, {round:2}, {rewardId:"pocao-vida"}]) {
     const rejected = gameReducer(state, {type:"DIGITAL", event: {...event, ...invalid}});
     expect(rejected.game?.heldRewardIds).toEqual(state.game.heldRewardIds);
@@ -158,8 +159,49 @@ it("consome uma poção digital uma única vez no turno do dono, inclusive no ch
   const used = gameReducer(state, {type:"DIGITAL", event});
   expect(used.game?.heldRewardIds).toEqual(["sorte-liquida"]);
   expect(used.game?.turn?.combatantId).toBe("goblin");
-  expect(used.game?.turnNotice?.entries[0].rewardId).toBe("pocao-cura");
+  expect(used.game?.turnNotice).toBeUndefined();
   expect(gameReducer(used, {type:"DIGITAL",event})).toBe(used);
   const raced = gameReducer(state, {type:"USE_REWARD", rewardId:"sorte-liquida"});
   expect(gameReducer(raced, {type:"DIGITAL",event}).game?.heldRewardIds).toEqual(["pocao-cura"]);
+});
+
+function potionBattle(rewardId: string, targetId?: string) {
+  const battle = digitalBattle();
+  const units = [unit("cedric", 4), unit("brok", 9), unit("eldrin", 0), unit("echo", 0),
+    { ...unit("goblin", 4), type: "monster" as const }];
+  const state = { ...battle, combatants: units, game: { ...battle.game!, combatants: units, heldRewardIds: [rewardId] } };
+  return gameReducer(state, { type: "DIGITAL", event: { kind: "potion", room: 1, id: 9, round: 1, hero: "cedric",
+    rewardId, targetId, result: { id:8, room:1, who:"cedric", label:"Cura", values:[3,2], sides:8, mod:0, total:5, secret:false } } });
+}
+
+it("cura vivos com os mesmos dados e limita a vida ao máximo", () => {
+  const state = potionBattle("pocao-cura");
+  expect(state.combatants.map(u => u.hp)).toEqual([9, 10, 0, 0, 4]);
+  expect(state.game?.heroProgress.cedric.hp).toBe(9);
+});
+
+it("Sorte Líquida permanece para o próximo turno de quem bebeu", () => {
+  const state = potionBattle("sorte-liquida");
+  expect(state.combatants.map(u => u.statuses)).toEqual([["Vantagem"], ["Vantagem"], [], [], []]);
+  expect(state.combatants[0].statusExpiry?.Vantagem).toBe(2);
+  expect(state.combatants[1].statusExpiry?.Vantagem).toBe(1);
+});
+
+it("Força de Vontade preserva os marcadores existentes e fica sem prazo", () => {
+  const state = potionBattle("forca-de-vontade");
+  expect(state.combatants[0].markers).toHaveLength(4);
+  expect(state.combatants[0].markers?.at(-1)?.value).toBeUndefined();
+  expect(state.combatants.map(u => u.markers?.some(m => m.id === "forca-de-vontade"))).toEqual([true,true,false,false,false]);
+});
+
+it("só revive o escolhido e não consome a poção com alvo inválido", () => {
+  for (const id of [undefined,"cedric","goblin","unknown"]) {
+    const state = potionBattle("pocao-vida",id);
+    expect(state.game?.heldRewardIds).toEqual(["pocao-vida"]);
+    expect(state.game?.turn?.combatantId).toBe("cedric");
+  }
+  const state = potionBattle("pocao-vida","echo");
+  expect(state.combatants.map(u => u.hp)).toEqual([4,9,0,1,4]);
+  expect(state.game?.heroProgress.echo.hp).toBe(1);
+  expect(advanceBattleTurn(state.game?.turn,state.combatants).turn?.combatantId).toBe("echo");
 });

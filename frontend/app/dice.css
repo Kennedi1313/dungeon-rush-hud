@@ -374,3 +374,9 @@
   .level-rise { animation:level-in .65s ease-out both; }
   @keyframes level-in { from { opacity:0; transform:translateY(8px); letter-spacing:1px; } }
 }
+.dice-flash[data-message="true"] {
+  justify-content: flex-start;
+  padding-top: max(18px, env(safe-area-inset-top));
+  background: none;
+  animation-delay: 1.92s;
+}

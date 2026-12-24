@@ -122,7 +122,7 @@ export function CombatantCard({
                 </>
               );
               const label =
-                markerIconLabels[marker.icon] +
+                (marker.name || markerIconLabels[marker.icon]) +
                 (marker.kind === "duration"
                   ? marker.value === undefined
                     ? ", sem prazo"

@@ -53,7 +53,14 @@ final class DigitalTable {
 
     synchronized void sync(int number, JsonNode next, List<PublicCombatant> roster) {
         if (next==null) return;
-        if (pending!=null && next.path("ack").asInt()==pending.path("id").asInt()) pending=null;
+        if (pending != null && next.path("ack").asInt() == pending.path("id").asInt()) {
+            // Show the result only after the host has committed the use for this turn.
+            if (number == room && pending.get("result") instanceof ObjectNode result
+                    && next.path("heldRewardIds").isArray() && !holds(next, pending.path("rewardId").asText())) {
+                remember(result);
+            }
+            pending = null;
+        }
         if (room!=number || ("lobby".equals(next.path("screen").asText()) && !"lobby".equals(screen()) && room!=0)) {
             saves.clear(); roller=""; pending=null;
             if ("lobby".equals(next.path("screen").asText())) {
@@ -88,6 +95,12 @@ final class DigitalTable {
     }
 
     private ObjectNode roll(String who, String label, int sides, int count, int mod, boolean secret, String mode) {
+        var event = draw(who,label,sides,count,mod,secret,mode);
+        remember(event);
+        return event;
+    }
+
+    private ObjectNode draw(String who, String label, int sides, int count, int mod, boolean secret, String mode) {
         var event=json.objectNode().put("id",++seq).put("who",who).put("label",label)
                 .put("sides",sides).put("mod",mod).put("secret",secret).put("room",room);
         int total=0;
@@ -104,9 +117,42 @@ final class DigitalTable {
             total = keepSecond ? second : first;
         }
         event.put("total",total+mod);
-        history.add(event);
-        if(history.size()>100)history.remove(0);
         return event;
+    }
+
+    private void remember(ObjectNode event) {
+        history.add(event);
+        if (history.size() > 100) history.remove(0);
+    }
+
+    private boolean holds(JsonNode state, String id) {
+        for (var item : state.path("heldRewardIds")) if (id.equals(item.textValue())) return true;
+        return false;
+    }
+
+    private void potion(JsonNode request) {
+        String id = request.path("rewardId").asText("");
+        String target = request.path("targetId").asText("");
+        if (!living(actor()) || !holds(view, id)) return;
+        String label;
+        switch (id) {
+            case "pocao-cura" -> label = "Poção de Cura";
+            case "sorte-liquida" -> label = "Sorte Líquida";
+            case "forca-de-vontade" -> label = "Força de Vontade";
+            case "pocao-vida" -> {
+                var dead = units.stream().filter(u -> target.equals(u.id()) && "hero".equals(u.type()) && u.hp() == 0)
+                    .findFirst().orElse(null);
+                if (dead == null) return;
+                label = "Reviveu " + dead.name() + " · 1 PV";
+            }
+            default -> { return; }
+        }
+        boolean heal = "pocao-cura".equals(id);
+        var result = draw(actor(), label, heal ? 8 : 0, heal ? 2 : 0, 0, false, "normal");
+        var event = command("potion").put("hero", actor()).put("rewardId", id)
+            .put("round", view.path("turn").path("round").asInt());
+        if ("pocao-vida".equals(id)) event.put("targetId", target);
+        event.set("result", result);
     }
     private ObjectNode command(String kind) {
         pending=json.objectNode().put("id",++seq).put("kind",kind).put("room",room);
@@ -158,16 +204,8 @@ final class DigitalTable {
         var unit=units.stream().filter(u->actor().equals(u.id())).findFirst().orElse(null);
         if(!master && (unit==null || unit.hp()<=0 || unit.statuses().contains("Atordoado")))return;
         boolean controls=!mine.isEmpty() && mine.equals(actor());
-        if ("potion".equals(op) && !master && controls && living(mine)) {
-            String reward = p.path("rewardId").asText("");
-            if (reward.isBlank()) return;
-            for (var item : view.path("heldRewardIds")) {
-                if (reward.equals(item.textValue())) {
-                    command("potion").put("hero", mine).put("rewardId", reward)
-                        .put("round", view.path("turn").path("round").asInt());
-                    break;
-                }
-            }
+        if ("potion".equals(op) && (master || controls)) {
+            if (unit != null && !unit.statuses().contains("Atordoado")) potion(p);
             return;
         }
         if("free".equals(op) && (master || controls)){

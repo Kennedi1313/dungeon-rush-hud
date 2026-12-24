@@ -73,7 +73,7 @@ function Animation({ roll, room }: { roll: Roll; room: RoomState }) {
         ? 2
         : (heroCatalog.findIndex((h) => h.id === roll.who) * 137 + 630) % 360;
   return createPortal(
-    <div className="dice-flash" data-natural={natural} role="status">
+    <div className="dice-flash" data-message={!roll.sides} data-natural={natural} role="status">
       {roll.sides > 0 && <Polyhedra roll={roll} hue={hue} />}
       <div className="dice-score">
         {summary(room, roll)}
@@ -95,7 +95,7 @@ function Effects({ room, d }: Table) {
   const current = queue[0];
   useEffect(() => {
     if (!current) return;
-    const timer = setTimeout(() => setQueue((q) => q.slice(1)), current.sides ? 3900 : 1350);
+    const timer = setTimeout(() => setQueue((q) => q.slice(1)), current.sides ? 3900 : 2200);
     return () => clearTimeout(timer);
   }, [current]);
   return current ? <Animation key={current.id} roll={current} room={room} /> : null;
@@ -139,7 +139,7 @@ export function TableProvider({
   return (
     <Context.Provider value={table}>
       {children}
-      <Effects {...table} />
+      <Effects key={room.currentRoom} {...table} />
       {d.locked && room.phase === "BATTLE" && !room.presentation?.pendingTrapNotice && (
         <Tray {...table} />
       )}

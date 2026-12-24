@@ -2004,3 +2004,23 @@ html:has(.hud-overlay) {
   from { opacity: 0; transform: translateY(-16px); letter-spacing: .12em; }
 }
 .finale button + button { margin-top: 10px; }
+
+.revive-list { display: grid; gap: 8px; }
+.revive-list button {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 0;
+  background: #191622;
+  border: 1px solid #594d67;
+  color: #f6ebdf;
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+}
+.revive-list .character-portrait { width: 52px; height: 56px; border-radius: 0; background-size: cover; }
+.revive-list button[aria-pressed="true"] { border-color: #e6be79; background: #342a21; color: #ffdf99; }
+.revive-list button > span:last-child { font: 700 13px system-ui; }
+.deck-entry-action:disabled { opacity: .4; cursor: default; }

@@ -103,7 +103,6 @@ export function ViewerBattleScreen({
             key={table?.d.turn}
             canUse={phase === "BATTLE" && !!table?.canAct && !table.master}
             activeHeroName={units.find(unit => unit.id === table?.d.mine)?.name}
-            onUse={rewardId => table?.play("potion", { rewardId })}
             heldIds={presentation?.heldRewardIds}
             drawnIds={presentation?.drawnRewardIds}
           />

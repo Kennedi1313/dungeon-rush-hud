@@ -118,5 +118,32 @@ class DigitalTableTest {
         assertEquals("brok",pending.path("hero").asText());
         assertEquals(1,pending.path("round").asInt());
         assertFalse(frame("a").has("pending"));
+        var result = pending.path("result");
+        assertEquals(8, result.path("sides").asInt());
+        assertEquals(2, result.path("values").size());
+        assertEquals(0, frame("a").path("rolls").size());
+        view.put("ack",pending.path("id").asInt());
+        view.putArray("heldRewardIds").add("sorte-liquida");
+        table.sync(1,view,party);
+        table.sync(1,view,party);
+        assertEquals(1,frame("a").path("rolls").size());
+        assertEquals(result,frame("b").path("rolls").get(0));
+    }
+
+    @Test void reviveRequiresDeadHeroAndAllowsMaster() {
+        var view = mapper.createObjectNode().put("screen","battle");
+        view.putObject("turn").put("combatantId","brok").put("round",1);
+        view.putArray("heldRewardIds").add("pocao-vida");
+        table.sync(1,view,List.of(party.get(1),
+            new PublicCombatant("eldrin", "Eldrin", "hero", 0, 25, 10, 3, List.of()),
+            new PublicCombatant("goblin", "Goblin", "monster", 0, 12, 11, 2, List.of())));
+        var request = mapper.createObjectNode().put("op","potion").put("room",1)
+            .put("turn","1/1/brok").put("rewardId","pocao-vida");
+        for (String target : List.of("", "brok","goblin","unknown")) {
+            table.play("gm",true,request.put("targetId",target),online);
+            assertFalse(frame("gm").has("pending"));
+        }
+        table.play("gm",true,request.put("targetId","eldrin"),online);
+        assertEquals("eldrin",frame("gm").path("pending").path("targetId").asText());
     }
 }
