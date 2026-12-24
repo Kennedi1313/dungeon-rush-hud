@@ -1324,8 +1324,6 @@ html:has(.hud-overlay) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 .room-screen .budget-summary {
-  display: grid;
-  grid-template-columns: auto 1fr;
   gap: 16px;
   align-items: center;
   border-radius: 12px;
@@ -1481,7 +1479,6 @@ html:has(.hud-overlay) {
 }
 @media (max-width: 760px) {
   .room-screen .budget-summary {
-    grid-template-columns: 1fr;
     gap: 6px;
     padding: 12px;
     margin-bottom: 16px;

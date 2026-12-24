@@ -70,6 +70,7 @@ export type GameEvent = {
 
 export type GameState = {
   digitalAck?: number;
+  resolvedTrapHeroes?: string[];
   dungeonName: string;
   phase: GamePhase;
   currentRoom: number;

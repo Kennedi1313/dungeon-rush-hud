@@ -1,4 +1,5 @@
-import { BOSS_ROOM, ROOM_COUNT, defaultThreatBudget, threatBudgets, doorThreatTier, hasFreeTrap } from "../domain/dungeon";
+import { getCardDetails } from "../features/cards/card-details";
+import { roomLevel, BOSS_ROOM, ROOM_COUNT, defaultThreatBudget, threatBudgets, doorThreatTier, hasFreeTrap } from "../domain/dungeon";
 import type { AppState, GamePhase, StatusName, TrapId } from "../domain/types";
 import { abilityUseLimit, changeAbilityUse, type ManaChoice } from "../domain/ability-usage";
 import type { CombatMarker } from "../domain/combat-markers";
@@ -14,6 +15,7 @@ import { availableRewards, requiredRewardCount, rewardDrawCount } from "../domai
 export const MAX_HEROES = 3;
 
 export type GameAction =
+  | { type: "TRAP_RESULTS"; room: number; trap: TrapId; saves: Record<string, number>; rolls: import("../features/dice/rules").Roll[] }
   | { type:"DIGITAL"; event:import("../features/dice/rules").Command }
   | { type: "HYDRATE"; state: AppState }
   | { type: "NEW_GAME" }
@@ -189,6 +191,9 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
     case "CHANGE_ABILITY_USE": {
       if (state.ui.screen !== "battle" || !state.game || (action.delta !== 1 && action.delta !== -1)) return state;
       const unit = state.combatants.find((entry) => entry.id === action.combatantId);
+      if (unit?.type === "hero" && state.game.digitalAck !== undefined && roomLevel(state.game.currentRoom) === 1 &&
+          getCardDetails(unit.name)?.groups.some(group => group.title.startsWith("Nível 2") &&
+            group.abilities.some(ability => ability.name === action.abilityName))) return state;
       const limit = unit && abilityUseLimit(unit.name, action.abilityName);
       if (!limit) return state;
       const uses = state.game.abilityUses ?? {};
@@ -274,7 +279,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
         ui: { ...state.ui, screen: phase },
         game: state.game
           ? { ...state.game, phase, heroProgress, monsters: enemies, combatants,
-              turn: firstTurn, turnNotice: turnChangeNotice(combatants, combatants, firstTurn),
+              resolvedTrapHeroes: [], turn: firstTurn, turnNotice: turnChangeNotice(combatants, combatants, firstTurn),
               pendingTrapNotice: !defeated && state.roomTrap ? state.roomTrap.id : undefined }
           : state.game,
         combatants,
@@ -365,6 +370,41 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       const skipsTurn = state.game.turnNotice.entries.some((entry) => entry.kind === "stunned" && entry.combatantId === currentId);
       if (skipsTurn) return advanceTurnState(state, currentId);
       return { ...state, game: { ...state.game, turnNotice: undefined } };
+    }
+    case "TRAP_RESULTS": {
+      const game = state.game;
+      const trap = trapById(action.trap);
+      if (!trap || game?.digitalAck === undefined || game.currentRoom !== action.room ||
+          game.pendingTrapNotice !== trap.id || game.phase !== "battle") return state;
+      const resolved = new Set(game.resolvedTrapHeroes);
+      const originalSize = resolved.size;
+      const heroProgress = { ...game.heroProgress };
+      const combatants = state.combatants.map(unit => {
+        const save = action.saves[unit.id];
+        if (unit.type !== "hero" || unit.hp <= 0 || !save || resolved.has(unit.id)) return unit;
+        const failed = save < trap.dc;
+        const hit = failed && trap.damageDie ? action.rolls.find(roll =>
+          roll.room === action.room && roll.who === unit.id && roll.label === "Pitfall") : undefined;
+        if (failed && trap.damageDie && !hit) return unit;
+        resolved.add(unit.id);
+        if (!failed) return unit;
+        const hp = Math.max(0, unit.hp - (hit?.total ?? 0));
+        const statuses = [...new Set([...unit.statuses, ...trap.statuses])];
+        const statusExpiry = { ...unit.statusExpiry };
+        for (const status of trap.statuses) {
+          if (statusExpiry[status] !== null) statusExpiry[status] = nextTargetTurnRound(game.turn, state.combatants, unit.id, true);
+        }
+        heroProgress[unit.id] = { hp, maxHp: unit.maxHp, statuses };
+        return { ...unit, hp, statuses, statusExpiry };
+      });
+      if (resolved.size === originalSize) return state;
+      const defeated = !combatants.some(unit => unit.type === "hero" && unit.hp > 0);
+      const phase = defeated ? "defeat" : "battle";
+      const first = combatants.find(unit => unit.hp > 0);
+      const turn = first && !defeated ? { combatantId: first.id, round: 1 } : undefined;
+      return { ...state, combatants, ui: { ...state.ui, screen: phase },
+        game: { ...game, combatants, heroProgress, phase, turn, resolvedTrapHeroes: [...resolved],
+          pendingTrapNotice: defeated ? undefined : trap.id, turnNotice: turnChangeNotice(combatants, combatants, turn) } };
     }
     case "ACK_TRAP_NOTICE":
       return state.game?.pendingTrapNotice ? { ...state, game: { ...state.game, pendingTrapNotice: undefined } } : state;
@@ -461,7 +501,7 @@ function commitModalDraft(state: AppState, close = true): AppState {
           statusExpiry: Object.fromEntries(draft.statuses.map((status) => [status,
             draft.timedStatuses?.includes(status)
               ? (!draft.renewedStatuses?.includes(status) && combatant.statuses.includes(status) && typeof combatant.statusExpiry?.[status] === "number"
-                ? combatant.statusExpiry[status] : nextTargetTurnRound(state.game?.turn, state.combatants, combatant.id))
+                ? combatant.statusExpiry[status] : nextTargetTurnRound(state.game?.turn, state.combatants, combatant.id, state.game?.digitalAck !== undefined))
               : null,
           ])),
           markers: draft.markers ?? [] }

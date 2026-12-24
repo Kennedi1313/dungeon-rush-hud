@@ -114,7 +114,7 @@ async function run() {
     localStorage.setItem(k, JSON.stringify(s));
   });
   await host.reload();
-  await click(host, /Gárgula/);
+  await click(host, /Vinhas/);
   await click(host, /^Confirmar$/);
   await visible(host, /Rato Gigante/);
   assert.equal(await host.locator(".dice-fab").count(), 0);
@@ -126,6 +126,10 @@ async function run() {
   await click(host, /^OK$/);
   await host.waitForTimeout(550);
   assert.equal(Object.keys(frames.get(host).digital.saves).length, 2);
+  const battle = frames.get(host);
+  for (const hero of battle.combatants.filter(h=>h.type === "hero")) {
+    assert.equal(hero.statuses.includes("Restrito"), battle.digital.saves[hero.id] < 12);
+  }
   console.log("Trap OK");
   await second.reload();
   await visible(second, /Ordem de iniciativa/i);
@@ -148,6 +152,7 @@ async function run() {
   await click(first, /Fechar carta/i);
   const before = frames.get(host).presentation;
   await click(first, /Abrir dados/);
+  assert.equal(await first.getByLabel("Bônus").inputValue(), "2");
   await click(first, /^d6$/);
   await click(first, /Rolar 1d6/);
   await first.locator(".dice-flash canvas").waitFor();
@@ -200,7 +205,7 @@ async function run() {
     assert.equal(pair.label, label);
     assert.equal(pair.values.length, 2);
     assert.equal(pair.values[pair.kept], pick(...pair.values));
-    assert.equal(pair.total, pick(...pair.values) + 3);
+    assert.equal(pair.total, pick(...pair.values) + 2);
     for (const p of pages)
       assert.deepEqual(frames.get(p).digital.rolls.at(-1), pair);
     await first.screenshot({ path: "/tmp/d20-" + label + ".png" });
@@ -213,7 +218,10 @@ async function run() {
   }
   console.log("d20, advantage, disadvantage and history OK");
   await click(host, /Próximo turno/);
+  if (battle.digital.saves.brok < 12) await click(host, /^OK$/);
+  await second.locator('.dice-fab[data-ready="true"]').waitFor();
   await click(second, /Abrir dados/);
+  assert.equal(await second.getByLabel("Bônus").inputValue(), "3");
   await click(second, /Rolar 1d20/);
   await host.waitForTimeout(700);
   assert.equal(frames.get(host).digital.rolls.at(-1).who, "eldrin");

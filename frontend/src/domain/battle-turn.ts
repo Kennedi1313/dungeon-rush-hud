@@ -48,12 +48,12 @@ export function potionUser(turn: BattleTurn | undefined, units: Combatant[]): Co
 }
 
 // O próximo turno do alvo pode estar na rodada atual ou na seguinte.
-export function nextTargetTurnRound(turn: BattleTurn | undefined, units: Combatant[], targetId: string): number {
+export function nextTargetTurnRound(turn: BattleTurn | undefined, units: Combatant[], targetId: string, includeCurrent = false): number {
   const current = currentBattleTurn(turn, units);
   if (!current) return 1;
   const currentIndex = units.findIndex((unit) => unit.id === current.combatantId);
   const targetIndex = units.findIndex((unit) => unit.id === targetId);
-  return current.round + (targetIndex <= currentIndex ? 1 : 0);
+  return current.round + (targetIndex < currentIndex || (!includeCurrent && targetIndex === currentIndex) ? 1 : 0);
 }
 
 function finishStatuses(unit: Combatant, round: number): Combatant {

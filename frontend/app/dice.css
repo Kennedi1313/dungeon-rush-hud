@@ -291,7 +291,7 @@
     animation: dice-land 0.28s 1.05s ease-out backwards;
   }
   .dice-flash {
-    animation: dice-out 0.26s 2.2s ease both;
+    animation: dice-out 0.26s 3.62s ease both;
   }
   .dice-flash:is([data-natural="1"], [data-natural="20"]) .dice-score {
     box-shadow: 0 0 32px var(--crest);
@@ -315,7 +315,7 @@
   gap: 8px;
 }
 .dice-party-actions.action-stack button {
-  width: auto;
+  width: 100%;
   flex: 1;
 }
 .dice-party-actions .party-progress {
@@ -323,10 +323,6 @@
   align-self: center;
 }
 @media (max-width: 760px) {
-  body:has(.dice-fab) .battle-screen .battle-actions {
-    padding-right: 58px;
-    min-height: 60px;
-  }
   body:has(.dice-fab) .battle-screen {
     padding-bottom: 68px;
   }
@@ -368,4 +364,14 @@
 }
 .dice-pair del {
   color: #b4a8bd;
+}
+
+.level-locked { opacity: .5; filter: grayscale(.85); }
+.level-locked h3::before { content: "🔒 "; font-size: .8em; }
+.room-route-stop:has(.level-stop) { position: relative; }
+.level-stop { position:absolute; left:50%; transform:translateX(-50%); bottom:0; white-space:nowrap; font:bold 10px/1.3 system-ui; background:#20140bf2; color:#ffdd8a; border:1px solid #bc924e; padding:0 4px; border-radius:4px; z-index:3; }
+.level-rise { color:#ffe198; padding:.55rem; font-weight:bold; background:linear-gradient(90deg,transparent,#bd7b2338,transparent); text-shadow:0 0 15px #ffae4180; }
+@media (prefers-reduced-motion:no-preference) {
+  .level-rise { animation:level-in .65s ease-out both; }
+  @keyframes level-in { from { opacity:0; transform:translateY(8px); letter-spacing:1px; } }
 }

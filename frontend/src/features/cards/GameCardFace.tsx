@@ -1,3 +1,5 @@
+import { useTable } from "../dice/Table";
+import { roomLevel } from "../../domain/dungeon";
 import Image from "next/image";
 import type { CardUsage } from "../../domain/ability-usage";
 import { HudIcon } from "../../components/ui/HudIcon";
@@ -14,6 +16,7 @@ export function GameCardFace({
   side: "front" | "back";
   usage?: CardUsage;
 }) {
+  const table = useTable();
   const card = getCardDetails(name);
   if (!card) return <p>Carta indisponível.</p>;
   const art = characterArtPath(name) ?? itemArtPath(name);
@@ -62,22 +65,24 @@ export function GameCardFace({
           tabIndex={0}
           aria-label="Habilidades da carta"
         >
-          {card.groups.map((group) => (
-            <section key={group.title}>
+          {card.groups.map((group) => {
+            const locked = !!table && roomLevel(table.room.currentRoom) === 1 && group.title.startsWith("Nível 2");
+            return (
+            <section key={group.title} aria-label={locked ? group.title + " bloqueado" : undefined} className={locked ? "level-locked" : undefined}>
               <h3>{group.title}</h3>
               {group.abilities.map((ability) => (
                 <div className="game-card-ability" key={ability.name}>
                   <AbilityMarkers
                     title={ability.name}
                     attackRoll={ability.attackRoll}
-                    usage={usage}
+                    usage={locked ? undefined : usage}
                     defaultAction={card.type !== "item"}
                   />
                   <p>{ability.text}</p>
                 </div>
               ))}
             </section>
-          ))}
+          );})}
         </div>
       )}
     </article>

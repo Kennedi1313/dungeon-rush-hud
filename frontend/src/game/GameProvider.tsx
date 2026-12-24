@@ -80,6 +80,10 @@ export function GameProvider({ children }: PropsWithChildren) {
         setViewers(room.viewerCount);
         if (!room.digital) return;
         setTable(room);
+        if (room.presentation?.pendingTrapNotice) {
+          dispatch({ type: "TRAP_RESULTS", room: room.currentRoom, trap: room.presentation.pendingTrapNotice,
+            saves: room.digital.saves, rolls: room.digital.rolls });
+        }
         const event = room.digital.pending;
         if (event) {
           dispatch({ type: "DIGITAL", event });

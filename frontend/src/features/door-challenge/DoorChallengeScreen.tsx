@@ -141,6 +141,7 @@ export function DoorChallengeScreen({
           <h1 className={boss ? undefined : "door-pixel-title"}>
             {boss ? details.name : "A Porta da Sorte"}
           </h1>
+          {table && room === 3 && <div className="level-rise" role="status">✦ Nível 2 desbloqueado ✦</div>}
           <p className="door-story">{boss ? details.description : details.threshold}</p>
           {!boss && (
             <div className="door-destination">

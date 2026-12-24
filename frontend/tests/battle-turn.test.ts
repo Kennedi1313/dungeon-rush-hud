@@ -79,3 +79,46 @@ describe("turnos de batalha", () => {
     expect(result.units[1].markers).toEqual([]);
   });
 });
+
+function digitalBattle() {
+  let state = gameReducer(createInitialState(), { type: "DIGITAL", event: { kind: "start", heroes: ["cedric"], room: 1, id: 1 } });
+  state = gameReducer(state, { type: "SET_DOOR_ROLL", roll: 10 });
+  state = gameReducer(state, { type: "CONTINUE_DOOR" });
+  state = gameReducer(state, { type: "TOGGLE_MONSTER", monsterId: "goblin" });
+  return gameReducer(state, { type: "START_COMBAT" });
+}
+
+it("conta o turno de Cedric ao marcar Vantagem", () => {
+  let state = digitalBattle();
+  expect(state.game?.turn?.combatantId).toBe("cedric");
+  state = gameReducer(state, { type: "SELECT_COMBATANT", combatantId: "cedric" });
+  state = gameReducer(state, { type: "TOGGLE_STATUS", status: "Vantagem" });
+  state = gameReducer(state, { type: "CONFIRM_COMBATANT" });
+  expect(state.combatants[0].statuses).toContain("Vantagem");
+  expect(gameReducer(state, {type:"ADVANCE_TURN"}).combatants[0].statuses).toEqual([]);
+});
+
+it.each(["gargula", "vinhas", "blackout", "pitfall"] as const)("resolve %s uma vez, mesmo após retomar", trap => {
+  let state = digitalBattle();
+  state = {...state, game:{...state.game!, pendingTrapNotice:trap}};
+  const action = {type:"TRAP_RESULTS" as const, room:1, trap, saves:{cedric:1},
+    rolls:[{room:1,id:3,who:"cedric",label:"Pitfall",values:[5],sides:8,total:5,secret:false,mod:0}]};
+  expect(gameReducer(state, {...action,saves:{cedric:20}}).combatants).toEqual(state.combatants);
+  state = gameReducer(state, action);
+  expect(state.combatants[0].hp).toBe(trap === "pitfall" ? 25 : 30);
+  expect(state.combatants[0].statuses).toEqual({gargula:["Atordoado"],vinhas:["Restrito"],blackout:["Desvantagem"],pitfall:[]}[trap]);
+  const copy = JSON.parse(JSON.stringify(state));
+  expect(gameReducer(copy, action)).toBe(copy);
+  state = gameReducer(state, {type:"ACK_TRAP_NOTICE"});
+  state = gameReducer(state, {type:trap === "gargula" ? "ACK_TURN_NOTICE" : "ADVANCE_TURN"});
+  expect(state.game?.turn?.combatantId).toBe("goblin");
+  expect(state.combatants[0].statuses).toEqual([]);
+});
+
+it("libera Ataque Extra na sala 3", () => {
+  const state = digitalBattle();
+  const action = {type:"CHANGE_ABILITY_USE", combatantId:"cedric", abilityName:"Ataque Extra · ação bônus · 2x por sala", delta:1} as const;
+  expect(gameReducer(state,action)).toBe(state);
+  const third = {...state, game:{...state.game!, currentRoom:3}};
+  expect(gameReducer(third,action).game?.abilityUses?.cedric?.[action.abilityName]).toBe(1);
+});

@@ -331,12 +331,10 @@ body:has(.selection-screen, .cards-screen, .multiplayer-entry),
   background: #382c24;
 }
 .selection-screen .compact-actions {
-  position: sticky;
-  bottom: 0;
   padding: 12px 0;
   background: #13101afa;
-  z-index: 2;
   border-top: 1px solid #a9875055;
+  width: 100%;
 }
 .party-progress {
   margin-right: auto;

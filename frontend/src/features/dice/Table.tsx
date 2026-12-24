@@ -95,7 +95,7 @@ function Effects({ room, d }: Table) {
   const current = queue[0];
   useEffect(() => {
     if (!current) return;
-    const timer = setTimeout(() => setQueue((q) => q.slice(1)), current.sides ? 2480 : 1350);
+    const timer = setTimeout(() => setQueue((q) => q.slice(1)), current.sides ? 3900 : 1350);
     return () => clearTimeout(timer);
   }, [current]);
   return current ? <Animation key={current.id} roll={current} room={room} /> : null;
@@ -211,18 +211,11 @@ export function Party({ leave }: { leave: () => void }) {
             >
               Iniciar Dungeon
             </Button>
-          ) : (
-            <span className="party-progress">
-              {d.mine ? nameOfHero(d.mine) : "Aguardando escolha"}
-            </span>
-          )}
+          ) : (<></>)}
         </div>
       </section>
     </main>
   );
-}
-function nameOfHero(id: string) {
-  return heroCatalog.find((h) => h.id === id)?.name;
 }
 function Vacancies() {
   const { room, d, master, connected, play } = useTable()!;
@@ -272,8 +265,9 @@ export function TrapRoll({ dc }: { dc: number }) {
   return (
     <div className="dice-saves">
       {room.combatants
-        .filter((h) => h.type === "hero" && h.hp > 0)
+        .filter((h) => h.type === "hero" && (h.hp > 0 || d.saves[h.id]))
         .map((h) => {
+          const damage = d.rolls.find(r => r.room === room.currentRoom && r.who === h.id && r.label === "Pitfall");
           const n = d.saves[h.id],
             can = d.mine === h.id || (master && !d.online.includes(h.id));
           return (
@@ -281,7 +275,7 @@ export function TrapRoll({ dc }: { dc: number }) {
               {h.name}
               {n ? (
                 <strong>
-                  {n} · {n >= dc ? "Sucesso" : "Falha"}
+                  {n} · {n >= dc ? "Sucesso" : damage ? "−" + damage.total + " PV" : "Falha"}
                 </strong>
               ) : can ? (
                 <button
@@ -330,7 +324,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
         title={free ? "Rolar dados" : "Histórico de rolagens"}
         aria-label="Abrir dados"
         onClick={() => {
-          if (!Number.isFinite(mod)) setMod(0);
+          setMod(master ? 0 : Number(heroCatalog.find(hero => hero.id === d.mine)?.bonus ?? 0));
           if (!Number.isFinite(count)) setCount(1);
           setOpen(true);
         }}
