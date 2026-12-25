@@ -30,6 +30,8 @@ class DigitalTableTest {
         table.sync(1, lobby, List.of());
         play("gm","pick","eldrin");
         play("a","pick","eldrin");
+        play("gm","release","eldrin");
+        assertEquals("eldrin",frame("a").path("mine").asText());
         play("b","pick","eldrin");
         assertEquals("", frame("gm").path("mine").asText());
         assertEquals("", frame("b").path("mine").asText());

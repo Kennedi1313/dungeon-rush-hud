@@ -79,13 +79,13 @@ async function run() {
       p.getByRole("button", { name: /Brok/ }).evaluate((x) => x.click()),
     ),
   );
-  await visible(host, /1\/3/);
+  await host.locator(".party-seats button").first().waitFor();
   await a.waitForTimeout(450);
   assert.deepEqual(frames.get(host).digital.heroes, ["brok"]);
   const first = frames.get(a).digital.mine === "brok" ? a : b,
     second = first === a ? b : a;
   await click(second, /Eldrin/);
-  await visible(host, /2\/3/);
+  await host.locator(".party-seats button").nth(1).waitFor();
   await click(host, /Iniciar Dungeon/);
   await Promise.all([a, b].map((p) => visible(p, /Testar a sorte/)));
   for (const p of pages) assert.equal(await p.locator(".dice-fab").count(), 0);

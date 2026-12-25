@@ -469,3 +469,84 @@
   border-bottom: 1px solid #ffffff14;
   margin: 0;
 }
+.campaign-party {
+  background:
+    linear-gradient(90deg, #07151ded, #101118b8, #07151ded),
+    url(/art/dungeon-hall.webp) center/cover fixed;
+}
+.party-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #e4c494;
+  font: 700 14px Georgia;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 8px 0 14px;
+}
+.party-seats {
+  --team: #a3d7ed;
+  --tint: #16364b;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.party-seats .ar-seat {
+  height: 76px;
+}
+.party-seats .empty {
+  font: 500 13px system-ui;
+  cursor: default;
+}
+.campaign-party .draft-focus {
+  height: clamp(250px, 34vh, 340px);
+}
+.campaign-party .draft-art {
+  max-width: 480px;
+  margin: auto;
+}
+.campaign-party .draft-focus {
+  margin: 8px auto;
+}
+.campaign-party .draft-actions button:only-child {
+  grid-column: 1 / -1;
+  max-width: 210px;
+  justify-self: center;
+}
+@media (max-width: 600px) {
+  .party-seats {
+    gap: 6px;
+  }
+  .party-seats .ar-seat {
+    height: 84px;
+    position: relative;
+    align-items: flex-end;
+    justify-content: center;
+    text-align: center;
+  }
+  .party-seats .ar-seat.empty {
+    align-items: center;
+    font-size: 12px;
+  }
+  .party-seats .ar-seat .character-portrait {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    mask-image: linear-gradient(black 35%, transparent 94%);
+    background-position: center top;
+  }
+  .party-seats .ar-seat span:last-child {
+    position: relative;
+    width: 100%;
+    padding: 12px 1px 5px;
+    background: linear-gradient(transparent, #10121cef 65%);
+    text-shadow: 0 1px 4px black;
+  }
+  .party-seats .ar-seat b {
+    font-size: 13px;
+  }
+  .campaign-party .draft-focus {
+    height: clamp(150px, 24vh, 220px);
+  }
+}

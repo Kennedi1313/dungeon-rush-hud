@@ -179,7 +179,7 @@ final class DigitalTable {
             if("pick".equals(op) && !master){
                 if(hero.equals(mine)) owners.remove(token);
                 else if(view.path("catalog").has(hero) && !owners.containsValue(hero) && (!mine.isEmpty() || owners.size()<3)) owners.put(token,hero);
-            } else if(master && "release".equals(op)) owners.values().remove(hero);
+            } else if(master && "release".equals(op) && !present(hero,online)) owners.values().remove(hero);
             else if(master && "start".equals(op) && !owners.isEmpty() && owners.keySet().stream().allMatch(online::contains)){
                 locked=true;
                 command("start").set("heroes",json.pojoNode(List.copyOf(owners.values())));

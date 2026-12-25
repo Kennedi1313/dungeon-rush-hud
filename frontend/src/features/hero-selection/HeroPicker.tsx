@@ -5,6 +5,7 @@ import { CharacterPortrait } from "../../components/ui/CharacterPortrait";
 import { CardViewer, characterArtPath } from "../cards/CardViewer";
 export function HeroPicker({
   ids,
+  focus = ids.at(-1),
   title,
   eyebrow = "Aventura",
   disabled,
@@ -12,13 +13,14 @@ export function HeroPicker({
   onPick,
 }: {
   ids: string[];
+  focus?: string;
   title: string;
   eyebrow?: string;
   disabled?: boolean;
   isBlocked: (id: string) => boolean;
   onPick: (id: string) => void;
 }) {
-  const selected = heroCatalog.find((h) => h.id === ids.at(-1));
+  const selected = heroCatalog.find((h) => h.id === focus);
   const [card, show] = useState("");
   return (
     <>

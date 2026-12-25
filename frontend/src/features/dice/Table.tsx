@@ -2,8 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { heroCatalog } from "../../data/heroes";
-import { HeroPicker } from "../hero-selection/HeroPicker";
-import { CharacterSelectCard } from "../../components/ui/CharacterSelectCard";
+import { CampaignParty } from "../hero-selection/CampaignParty";
 import { Button } from "../../components/ui/Button";
 import { HudOverlay } from "../../components/ui/HudOverlay";
 import type { RoomState } from "../room/room-client";
@@ -154,50 +153,11 @@ export function TableProvider({
 export function Party({ leave }: { leave: () => void }) {
   const { d, master, play, connected } = useTable()!;
   return (
-    <main className="app-shell">
-      <section className="screen selection-screen panel">
-        <header className="dice-party">
-          <small>
-            {master ? "Mestre" : "Jogador"} · {d.heroes.length}/3
-          </small>
-          <h1>{master ? "Grupo da aventura" : "Escolha seu herói"}</h1>
-        </header>
-        {!master?<div className="campaign-picker"><HeroPicker ids={d.mine?[d.mine]:[]} title="Escolha seu herói" disabled={!connected||d.locked} isBlocked={id=>id!==d.mine&&(d.heroes.includes(id)||(!d.mine&&d.heroes.length>=3))} onPick={hero=>play("pick",{hero})}/></div>:<div className="selection-grid">
-          {heroCatalog.map((h) => {
-            const picked = d.heroes.includes(h.id),
-              mine = d.mine === h.id;
-            return (
-              <CharacterSelectCard
-                key={h.id}
-                name={h.name}
-                subtitle={
-                  picked
-                    ? mine
-                      ? "Seu herói"
-                      : d.online.includes(h.id)
-                        ? "Reservado"
-                        : master
-                          ? "Liberar vaga"
-                          : "Desconectado"
-                    : h.className
-                }
-                hp={h.hp}
-                ac={h.ac}
-                initiative={h.initiative}
-                selected={mine || (master && picked)}
-                disabled={
-                  !connected ||
-                  d.locked ||
-                  (master
-                    ? !picked || d.online.includes(h.id)
-                    : !mine && (picked || (!d.mine && d.heroes.length >= 3)))
-                }
-                onClick={() => play(master ? "release" : "pick", { hero: h.id })}
-              />
-            );
-          })}
-        </div>}
-        <div className="action-stack compact-actions dice-party-actions">
+    <CampaignParty title={master?"Grupo da aventura":"Sua equipe"}
+      heroes={d.heroes} online={d.online} mine={master?undefined:d.mine}
+      disabled={!connected||d.locked}
+      pick={master?undefined:hero=>play("pick",{hero})}
+      release={master?hero=>play("release",{hero}):undefined}>
           <Button
             variant="secondary"
             onClick={() => {
@@ -216,10 +176,8 @@ export function Party({ leave }: { leave: () => void }) {
             >
               Iniciar Dungeon
             </Button>
-          ) : (<></>)}
-        </div>
-      </section>
-    </main>
+          ) : null}
+    </CampaignParty>
   );
 }
 function Vacancies() {

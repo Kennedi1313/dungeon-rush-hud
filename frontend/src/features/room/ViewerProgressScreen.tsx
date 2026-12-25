@@ -1,7 +1,7 @@
 "use client";
 
 import { useTable } from "../dice/Table";
-import { online } from "./room-client";
+import { CampaignParty } from "../hero-selection/CampaignParty";
 
 import { DungeonInventory } from "../../components/layout/DungeonInventory";
 import { BossRoomBanner } from "../../components/layout/BossRoomBanner";
@@ -34,6 +34,14 @@ export function ViewerProgressScreen({
   );
   const spent = selectedEnemies.reduce((total, enemy) => total + (enemy.threat ?? 0), 0);
 
+  if (view?.screen === "lobby")
+    return (
+      <CampaignParty title="Lobby da aventura" heroes={heroes.map((h) => h.id)}>
+        <Button variant="secondary" onClick={onBack}>
+          Sair da sala
+        </Button>
+      </CampaignParty>
+    );
   return (
     <>
       {view?.screen === "door" ? (
@@ -56,29 +64,18 @@ export function ViewerProgressScreen({
             className="screen room-screen panel viewer-progress"
             data-boss-room={room === BOSS_ROOM}
           >
-            {view?.screen === "lobby" ? (
-              <header className="viewer-lobby-heading">
-                <p className="hud-kicker">{online ? "Multiplayer online" : "Multiplayer local"}</p>
-                <h1>Lobby da aventura</h1>
-                <p>O mestre está montando o grupo.</p>
-              </header>
+            {room === BOSS_ROOM ? (
+              <BossRoomBanner />
             ) : (
-              <>
-                {room === BOSS_ROOM ? (
-                  <BossRoomBanner />
-                ) : (
-                  <RoomArtBanner room={room} caption={`Preparação · Sala ${room}`} />
-                )}
-                <DungeonMap
-                  currentRoom={room}
-                  completedRooms={view?.completedRooms ?? []}
-                  roomOutcomes={view?.roomOutcomes}
-                />
-              </>
+              <RoomArtBanner room={room} caption={`Preparação · Sala ${room}`} />
             )}
+            <DungeonMap
+              currentRoom={room}
+              completedRooms={view?.completedRooms ?? []}
+              roomOutcomes={view?.roomOutcomes}
+            />
             <div className="battle-status success" role="status">
-              {view?.screen === "lobby" ? "Seleção de heróis" : "O mestre está preparando a sala"} ·{" "}
-              {connection}
+              O mestre está preparando a sala · {connection}
             </div>
             <div className="room-section">
               <SectionHeading>Heróis</SectionHeading>
@@ -134,7 +131,10 @@ export function ViewerProgressScreen({
         </main>
       )}
       <footer className="viewer-progress-footer">
-        <span role="status">{connection}{!table && " · Somente leitura"}</span>
+        <span role="status">
+          {connection}
+          {!table && " · Somente leitura"}
+        </span>
         <Button variant="secondary" onClick={onBack}>
           Sair da sala
         </Button>
