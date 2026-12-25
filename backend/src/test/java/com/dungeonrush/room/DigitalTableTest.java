@@ -24,6 +24,38 @@ class DigitalTableTest {
             .put("op", op).put("hero", hero).put("room", 1).put("turn", "1/1/brok"), online);
     }
 
+    void ready(String player,String hero,boolean value) {
+        table.play(player,false,mapper.createObjectNode().put("op","ready").put("hero",hero)
+                .put("room",1).put("ready",value),online);
+    }
+
+    @Test void readyLocksOnlyMyCurrentHeroAndRequiresEveryone() throws Exception {
+        var lobby=mapper.createObjectNode().put("screen","lobby");
+        lobby.putObject("catalog").put("eldrin","Eldrin").put("brok","Brok");
+        table.sync(1,lobby,List.of());
+        play("a","pick","eldrin");
+        ready("a","eldrin",true);
+        play("gm","start","");
+        assertFalse(frame("gm").path("locked").asBoolean());
+        play("a","pick","brok");
+        assertEquals("eldrin",frame("a").path("mine").asText());
+        play("b","pick","brok");
+        ready("b","eldrin",true);
+        play("gm","start","");
+        assertFalse(frame("gm").path("canStart").asBoolean());
+        ready("b","brok",true);
+        assertTrue(frame("gm").path("canStart").asBoolean());
+        assertFalse(table.snapshot("gm",true,Set.of("gm","a")).path("canStart").asBoolean());
+        var saved=mapper.readValue(mapper.writeValueAsBytes(table.save()),DigitalTable.Save.class);
+        assertEquals(Set.of("eldrin","brok"),saved.ready());
+        ready("a","eldrin",false);
+        play("gm","start","");
+        assertFalse(frame("gm").path("locked").asBoolean());
+        play("a","leave","");
+        play("b","leave","");
+        assertTrue(frame("gm").path("readyHeroes").isEmpty());
+    }
+
     @Test void claimsAndDoorAreExclusive() {
         var lobby = mapper.createObjectNode().put("screen", "lobby");
         lobby.putObject("catalog").put("eldrin","Eldrin").put("brok","Brok");
@@ -36,6 +68,8 @@ class DigitalTableTest {
         assertEquals("", frame("gm").path("mine").asText());
         assertEquals("", frame("b").path("mine").asText());
         play("b","pick","brok");
+        ready("a","eldrin",true);
+        ready("b","brok",true);
         play("gm","start","");
         var door=mapper.createObjectNode().put("screen","door")
             .put("ack",frame("gm").path("pending").path("id").asInt());

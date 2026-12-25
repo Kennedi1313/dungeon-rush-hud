@@ -1,6 +1,9 @@
 package com.dungeonrush;
 
 import java.util.List;
+import java.time.Duration;
+import org.springframework.http.CacheControl;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +18,18 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 @Profile("online")
 public class OnlineWebConfig implements WebMvcConfigurer {
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        for (String dir : List.of("art", "assets")) {
+            registry.addResourceHandler("/" + dir + "/**")
+                    .addResourceLocations("classpath:/static/" + dir + "/")
+                    .setCacheControl(CacheControl.maxAge(Duration.ofDays(7)).cachePublic());
+        }
+        registry.addResourceHandler("/_next/static/**")
+                .addResourceLocations("classpath:/static/_next/static/")
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
+    }
+
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         for (String path : List.of("/room", "/manual", "/cards", "/new-game", "/new-game/heroes",

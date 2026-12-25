@@ -29,6 +29,8 @@ export type Roll = {
   secret: boolean;
 };
 export type Digital = {
+  readyHeroes?: string[];
+  canStart?: boolean;
   mine: string;
   heroes: string[];
   online: string[];

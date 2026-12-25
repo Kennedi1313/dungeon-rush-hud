@@ -1,13 +1,5 @@
 @import "../styles.css";
 
-@font-face {
-  font-family: "Dungeon Pixel";
-  src: url("../public/fonts/press-start-2p.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 button {
   border: 0;
 }
@@ -1069,7 +1061,7 @@ body { zoom: 1; }
 }
 .door-content h1 { font: 600 clamp(2rem, 5vw, 3.5rem)/1.1 Georgia, serif; color: #f4e1bd; }
 .door-content h1.door-pixel-title {
-  font: 400 clamp(1.25rem, 3vw, 2.25rem)/1.55 "Dungeon Pixel", monospace;
+  font: 700 clamp(1.25rem, 3vw, 2.25rem)/1.55 Georgia, serif;
   text-transform: uppercase;
 }
 .door-story { font: 400 clamp(1.05rem, 2vw, 1.3rem)/1.55 Georgia, serif; color: #dfcdb3; }
@@ -1096,14 +1088,14 @@ body { zoom: 1; }
   .door-input-row .primary-button, .door-actions button { flex: 1 1 150px; }
 }
 
-/* Pixel lettering for names and the game title */
+/* Names and game headings */
 .battle-screen .combatant-identity .combatant-name,
 .room-screen .select-card h3, .selection-screen .hero-card h3,
 .catalog-card > span, .roster-entry > span:not(.character-portrait), .home-art-caption strong,
 .pixel-brand, .home-intro h1, .manual-header h1, .header-banner h1,
 .battle-screen .battle-section-heading h2 {
-  font-family: "Dungeon Pixel", monospace;
-  font-weight: 400;
+  font-family: Georgia, serif;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0;
   line-height: 1.55;
@@ -1427,7 +1419,7 @@ body:has(.battle-screen, .room-screen, .door-screen, .room-entry-screen) {
 .cards-screen .catalog-card-info strong {
   margin: 0;
   color: var(--ink);
-  font: 400 clamp(.75rem, 1.1vw, .95rem)/1.55 "Dungeon Pixel", monospace;
+  font: 700 clamp(.75rem, 1.1vw, .95rem)/1.55 Georgia, serif;
   text-transform: uppercase;
   letter-spacing: 0;
   overflow-wrap: anywhere;
@@ -1809,7 +1801,7 @@ body:has(.battle-screen, .room-screen, .door-screen, .room-entry-screen) {
 }
 .game-card-heading h2 {
   margin: 4px 0 0;
-  font: 400 clamp(.85rem, 2.4vw, 1.3rem)/1.55 "Dungeon Pixel", monospace;
+  font: 700 clamp(.85rem, 2.4vw, 1.3rem)/1.55 Georgia, serif;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -2304,7 +2296,7 @@ button.combatant-marker-chip { cursor: pointer; }
 .turn-notice-header { position: relative; padding: 19px 24px 0; text-align: center; }
 .turn-notice-ornament { display: block; color: #e4bc74; font-size: 1.25rem; line-height: 1; text-shadow: 0 0 18px #d8a44c; }
 .turn-notice-header p { margin: 7px 0 3px; color: #c9aa78; font: 700 .7rem/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .18em; }
-.turn-notice-header h2 { margin: 0; color: #ffe3aa; font: 400 clamp(1rem, 4vw, 1.35rem)/1.6 "Dungeon Pixel", monospace; text-transform: uppercase; }
+.turn-notice-header h2 { margin: 0; color: #ffe3aa; font: 700 clamp(1rem, 4vw, 1.35rem)/1.6 Georgia, serif; text-transform: uppercase; }
 .turn-notice-rule { display: flex; align-items: center; gap: 9px; margin-top: 8px; color: #c79d57; font-size: .65rem; }
 .turn-notice-rule::before, .turn-notice-rule::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, #b78a47); }
 .turn-notice-rule::after { transform: rotate(180deg); }
@@ -2376,7 +2368,7 @@ button.combatant-marker-chip { cursor: pointer; }
 .potion-confirm-header { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid #896c3d; }
 .potion-confirm-header img { width: 64px; height: 64px; object-fit: contain; }
 .potion-confirm-header p { margin: 0 0 3px; color: #d0ae79; font: 700 .72rem/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .12em; }
-.potion-confirm-header h2 { margin: 0; color: #ffe0a3; font: 400 1rem/1.6 "Dungeon Pixel", monospace; }
+.potion-confirm-header h2 { margin: 0; color: #ffe0a3; font: 700 1rem/1.6 Georgia, serif; }
 .potion-confirm-body { display: grid; gap: 12px; padding: 16px 18px; }
 .potion-confirm-body p { margin: 0; color: #dfcfb6; font: 400 .95rem/1.45 system-ui, sans-serif; }
 .potion-confirm-cost { padding: 10px; border: 1px solid #84633c; border-radius: 8px; background: #573c224d; color: #f4d29a; font: 500 .9rem/1.4 system-ui, sans-serif; }
@@ -2432,7 +2424,7 @@ button.combatant-marker-chip { cursor: pointer; }
 .trap-notice-symbol { display: grid; place-items: center; width: 46px; height: 46px; margin: 0 auto 7px; border: 1px solid #b7794b; border-radius: 10px; color: #ffbe85; background: #59311e; }
 .trap-notice-symbol svg { width: 27px; height: 27px; }
 .trap-notice header p { margin: 0 0 4px; color: #e2aa81; font: 700 .72rem/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .16em; }
-.trap-notice h2 { margin: 0; color: #ffd6a9; font: 400 clamp(.95rem, 4vw, 1.25rem)/1.6 "Dungeon Pixel", monospace; text-transform: uppercase; }
+.trap-notice h2 { margin: 0; color: #ffd6a9; font: 700 clamp(.95rem, 4vw, 1.25rem)/1.6 Georgia, serif; text-transform: uppercase; }
 .trap-notice-body { display: grid; gap: 10px; padding: 16px 18px; }
 .trap-notice-check, .trap-notice-effect { padding: 10px 12px; border: 1px solid #76513a; border-radius: 8px; background: #42291c88; }
 .trap-notice-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2473,7 +2465,7 @@ button.combatant-marker-chip { cursor: pointer; }
 .hud-dialog-icon svg { width: 25px; height: 25px; }
 .hud-dialog-icon img { width: 44px; height: 44px; object-fit: contain; }
 .hud-dialog-header p { margin: 0 0 3px; color: #c9aa78; font: 700 .7rem/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .15em; }
-.hud-dialog-header h2 { margin: 0; color: #ffe3aa; font: 400 clamp(.9rem, 4vw, 1.2rem)/1.6 "Dungeon Pixel", monospace; text-transform: uppercase; }
+.hud-dialog-header h2 { margin: 0; color: #ffe3aa; font: 700 clamp(.9rem, 4vw, 1.2rem)/1.6 Georgia, serif; text-transform: uppercase; }
 .hud-dialog-body { display: grid; gap: 10px; overflow-y: auto; padding: 14px 18px; }
 .hud-dialog-fact, .hud-dialog-detail, .hud-dialog-unit { padding: 10px; border: 1px solid #765b38; border-radius: 8px; background: #38291b88; }
 .hud-dialog-fact { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2562,7 +2554,7 @@ button.combatant-marker-chip { cursor: pointer; }
 .battle-screen .combatant-meta-right strong { font-size: 1.45rem; line-height: 1; }
 .section-heading, .budget-heading .section-heading {
   display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
-  color: #e8c68b; font: 400 .95rem/1.6 "Dungeon Pixel", monospace;
+  color: #e8c68b; font: 700 .95rem/1.6 Georgia, serif;
   text-transform: uppercase; letter-spacing: 0;
 }
 .section-heading-count {
@@ -2584,7 +2576,7 @@ button.combatant-marker-chip { cursor: pointer; }
 /* Keep the preparation headings consistent across both current and cached screens. */
 .room-screen .room-section-label, .budget-heading > h3:not(.section-heading) {
   display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
-  color: #e8c68b; font: 400 .95rem/1.6 "Dungeon Pixel", monospace;
+  color: #e8c68b; font: 700 .95rem/1.6 Georgia, serif;
   text-transform: uppercase; letter-spacing: 0;
 }
 .budget-heading > h3:not(.section-heading) { margin: 0; }

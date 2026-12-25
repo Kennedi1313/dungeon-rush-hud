@@ -11,6 +11,7 @@ final class DigitalTable {
     private static final Set<Integer> DICE = Set.of(4,6,8,10,12,20,100);
     private static final SecureRandom RANDOM = new SecureRandom();
     private final Map<String,String> owners = new LinkedHashMap<>();
+    private final Set<String> ready = new HashSet<>();
     private final Map<String,Integer> saves = new HashMap<>();
     private final List<ObjectNode> history = new ArrayList<>();
     private final Map<String,Long> cooldown = new HashMap<>();
@@ -22,17 +23,18 @@ final class DigitalTable {
     private int room, seq;
     private String turn = "", roller = "";
     record Save(Map<String,String> owners, Map<String,Integer> saves, List<ObjectNode> history,
-                ObjectNode pending, boolean locked, int seq, String roller) {}
+                ObjectNode pending, boolean locked, int seq, String roller, Set<String> ready) {}
 
     synchronized Save save() {
         return new Save(new LinkedHashMap<>(owners), Map.copyOf(saves), List.copyOf(history),
-                pending, locked, seq, roller);
+                pending, locked, seq, roller,Set.copyOf(ready));
     }
 
     static DigitalTable restore(Save save, Room room, JsonNode view) {
         var table = new DigitalTable();
         table.sync(room.currentRoom(), view, room.combatants());
         table.owners.putAll(save.owners());
+        if(save.ready()!=null) table.ready.addAll(save.ready());
         table.saves.putAll(save.saves());
         table.history.addAll(save.history());
         table.pending=save.pending();
@@ -78,7 +80,7 @@ final class DigitalTable {
         if (room!=number || ("lobby".equals(next.path("screen").asText()) && !"lobby".equals(screen()) && room!=0)) {
             saves.clear(); roller=""; pending=null;
             if ("lobby".equals(next.path("screen").asText())) {
-                locked=false; owners.clear(); history.clear();
+                locked=false; ready.clear(); owners.clear(); history.clear();
             }
         }
         // A recreated room has a restored master save but no live reservations yet.
@@ -91,10 +93,20 @@ final class DigitalTable {
         turn=key;
     }
 
+    // One connected host, up to three heroes. Extra viewers spectate a full party.
+    private boolean canStart(int players, Set<String> online) {
+        return !locked && pending==null && !owners.isEmpty() && owners.size()==Math.min(3,players)
+                && online.containsAll(owners.keySet()) && ready.containsAll(owners.values());
+    }
+
     synchronized ObjectNode snapshot(String token, boolean master, Set<String> online) {
         var out=json.objectNode().put("mine",owners.getOrDefault(token,"")).put("locked",locked)
                 .put("turn",turn).put("roller",roller)
                 .put("busy",pending!=null);
+        if (!locked && "lobby".equals(screen())) {
+            out.set("readyHeroes", json.pojoNode(List.copyOf(ready)));
+            out.put("canStart",master && canStart(online.size()-1,online));
+        }
         out.set("heroes",json.pojoNode(List.copyOf(owners.values())));
         out.set("online",json.pojoNode(owners.values().stream().filter(h->present(h,online)).toList()));
         out.set("saves",json.pojoNode(Map.copyOf(saves)));
@@ -176,11 +188,20 @@ final class DigitalTable {
         if(p==null || pending!=null || p.path("room").asInt()!=room)return;
         String op=p.path("op").asText(), hero=p.path("hero").asText(), mine=owners.getOrDefault(token,"");
         if("lobby".equals(screen()) && !locked){
-            if("pick".equals(op) && !master){
+            if ("ready".equals(op) && !master && !mine.isEmpty() && mine.equals(hero)
+                    && p.path("ready").isBoolean()) {
+                if (p.path("ready").asBoolean()) ready.add(mine);
+                else ready.remove(mine);
+            } else if ("leave".equals(op) && !master) {
+                ready.remove(mine);
+                owners.remove(token);
+            } else if ("pick".equals(op) && !master && !ready.contains(mine)) {
                 if(hero.equals(mine)) owners.remove(token);
                 else if(view.path("catalog").has(hero) && !owners.containsValue(hero) && (!mine.isEmpty() || owners.size()<3)) owners.put(token,hero);
-            } else if(master && "release".equals(op) && !present(hero,online)) owners.values().remove(hero);
-            else if(master && "start".equals(op) && !owners.isEmpty() && owners.keySet().stream().allMatch(online::contains)){
+            } else if(master && "release".equals(op) && !present(hero,online)) {
+                owners.values().remove(hero);
+                ready.remove(hero);
+            } else if(master && "start".equals(op) && canStart(online.size()-1,online)){
                 locked=true;
                 command("start").set("heroes",json.pojoNode(List.copyOf(owners.values())));
             }

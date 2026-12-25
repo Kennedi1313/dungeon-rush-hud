@@ -69,6 +69,7 @@ async function run() {
     await friend.waitForLoadState("networkidle");
     await tap(friend, /^Entrar$/);
     await tap(friend, /Cedric/);
+    await tap(friend, /Estou pronto/);
     await click(/Iniciar Dungeon/i);
     await button(friend, /Testar a sorte/).waitFor();
     await click(/Pausar partida/);

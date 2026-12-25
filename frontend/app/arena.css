@@ -550,3 +550,14 @@
     height: clamp(150px, 24vh, 220px);
   }
 }
+.party-seats .ar-seat[data-ready="true"] small {
+  color: #9fe6b6;
+}
+.party-seats .ar-seat[data-ready="true"]:not([data-mine="true"]) {
+  border-color: #689f87;
+}
+@media (max-width: 370px) {
+  .party-seats .ar-seat small {
+    font-size: 9px;
+  }
+}

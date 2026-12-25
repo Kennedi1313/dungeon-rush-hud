@@ -86,6 +86,7 @@ async function run() {
     second = first === a ? b : a;
   await click(second, /Eldrin/);
   await host.locator(".party-seats button").nth(1).waitFor();
+  await Promise.all([a,b].map(p=>click(p,/Estou pronto/)));
   await click(host, /Iniciar Dungeon/);
   await Promise.all([a, b].map((p) => visible(p, /Testar a sorte/)));
   for (const p of pages) assert.equal(await p.locator(".dice-fab").count(), 0);

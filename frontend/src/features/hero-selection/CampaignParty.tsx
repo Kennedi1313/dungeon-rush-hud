@@ -8,6 +8,8 @@ type Props = {
   heroes: string[];
   mine?: string;
   online?: string[];
+  readyHeroes?: string[];
+  players?: number;
   title: string;
   disabled?: boolean;
   release?: (id: string) => void;
@@ -19,6 +21,8 @@ export function CampaignParty({
   heroes,
   mine,
   online,
+  readyHeroes,
+  players,
   title,
   disabled,
   release,
@@ -42,16 +46,19 @@ export function CampaignParty({
             if (!h)
               return (
                 <div key={i} className="ar-seat empty">
-                  Vaga livre
+                  {players !== undefined && i < players + heroes.length - (online?.length ?? 0)
+                    ? "Escolhendo…"
+                    : "Vaga livre"}
                 </div>
               );
             const offline = online && !online.includes(h.id);
+            const ready = readyHeroes?.includes(h.id);
             const label = offline
               ? release
                 ? "Liberar vaga"
                 : "Offline"
-              : mine === h.id
-                ? "Você"
+              : readyHeroes
+                ? (mine === h.id ? "Você · " : "") + (ready ? "✓ Pronto" : "Em seleção")
                 : h.className;
             return (
               <button
@@ -59,6 +66,7 @@ export function CampaignParty({
                 key={i}
                 className="ar-seat"
                 data-mine={mine === h.id}
+                data-ready={!offline && ready}
                 disabled={!!(offline && release && disabled)}
                 aria-label={
                   offline && release ? "Liberar vaga de " + h.name : "Ver carta de " + h.name

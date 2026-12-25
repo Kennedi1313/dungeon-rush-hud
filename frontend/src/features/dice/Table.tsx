@@ -151,32 +151,36 @@ export function TableProvider({
   );
 }
 export function Party({ leave }: { leave: () => void }) {
-  const { d, master, play, connected } = useTable()!;
+  const { room, d, master, play, connected } = useTable()!;
+  const confirmed = !!d.mine && !!d.readyHeroes?.includes(d.mine);
+  const disabled = !connected || d.locked;
   return (
-    <CampaignParty title={master?"Grupo da aventura":"Sua equipe"}
-      heroes={d.heroes} online={d.online} mine={master?undefined:d.mine}
-      disabled={!connected||d.locked}
-      pick={master?undefined:hero=>play("pick",{hero})}
-      release={master?hero=>play("release",{hero}):undefined}>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              if (d.mine) play("pick", { hero: d.mine });
-              leave();
-            }}
-          >
-            Sair da sala
-          </Button>
-          {master ? (
-            <Button
-              disabled={
-                !connected || !d.heroes.length || d.heroes.length !== d.online.length || d.locked
-              }
-              onClick={() => play("start")}
-            >
-              Iniciar Dungeon
-            </Button>
-          ) : null}
+    <CampaignParty
+      title={master ? "Grupo da aventura" : "Sua equipe"}
+      heroes={d.heroes}
+      online={d.online}
+      readyHeroes={d.readyHeroes ?? []}
+      players={room.viewerCount}
+      mine={master ? undefined : d.mine}
+      disabled={disabled || confirmed}
+      pick={master ? undefined : hero => play("pick", { hero })}
+      release={master ? hero => play("release", { hero }) : undefined}
+    >
+      <Button variant="secondary" onClick={() => {
+        if (!master && d.mine) play("leave");
+        leave();
+      }}>
+        Sair da sala
+      </Button>
+      {master ? (
+        <Button disabled={disabled || !d.canStart} onClick={() => play("start")}>
+          Iniciar Dungeon
+        </Button>
+      ) : (
+        <Button disabled={disabled || !d.mine} onClick={() => play("ready", { hero: d.mine, ready: !confirmed })}>
+          {confirmed ? "Mudar escolha" : "Estou pronto"}
+        </Button>
+      )}
     </CampaignParty>
   );
 }
