@@ -27,7 +27,8 @@ final class Arena {
         String id() { return "seat-" + slot; }
     }
     record Save(Map<String,Seat> seats, List<String> order, Map<String,Integer> hp, int index,
-                int round, int winner, int match, List<String> events, DigitalTable.Save dice) {}
+                int round, int winner, int match, List<String> events, DigitalTable.Save dice, boolean physical) {}
+    private final boolean physical;
     private final Map<String,Seat> seats = new HashMap<>();
     private final List<String> order = new ArrayList<>();
     private final Map<String,Integer> hp = new HashMap<>();
@@ -35,15 +36,16 @@ final class Arena {
     private int index, round, match = 1, winner = -1;
     private DigitalTable dice = DigitalTable.forArena();
 
-    Arena() {}
+    Arena(boolean physical) { this.physical = physical; }
     Arena(Save save) {
+        physical = save.physical();
         seats.putAll(save.seats()); order.addAll(save.order()); hp.putAll(save.hp());
         events.addAll(save.events()); index=save.index(); round=save.round(); match=save.match();
         winner=save.winner(); dice=DigitalTable.restoreArena(save.dice());
     }
     synchronized Save save() {
         return new Save(Map.copyOf(seats),List.copyOf(order),Map.copyOf(hp),index,round,winner,
-                match,List.copyOf(events),dice.save());
+                match,List.copyOf(events),dice.save(),physical);
     }
     private String actor() { return order.isEmpty() || winner >= 0 ? "" : order.get(index); }
     private String turn() { return match + "/" + round + "/" + actor(); }
@@ -148,7 +150,7 @@ final class Arena {
             advance();
             return true;
         }
-        if (op.equals("free")) {
+        if (!physical && op.equals("free")) {
             var before=dice.save();
             dice.freeRoll(token,false,id,p);
             return !before.equals(dice.save());
@@ -161,7 +163,7 @@ final class Arena {
         var frame=mapper.createObjectNode().put("type","ROOM_STATE").put("roomCode",code).put("currentRoom",1)
                 .put("masterOnline",true).put("viewerCount",online.size())
                 .put("phase",round==0?"ROOM_PREPARATION":winner>=0?"VICTORY":"BATTLE");
-        var a=frame.putObject("arena").put("host",host).put("slot",mine==null?-1:mine.slot())
+        var a=frame.putObject("arena").put("physical",physical).put("host",host).put("slot",mine==null?-1:mine.slot())
                 .put("round",round).put("winner",winner).put("match",match);
         a.set("events",mapper.valueToTree(events));
         var list=a.putArray("seats");

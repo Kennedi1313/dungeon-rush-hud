@@ -112,7 +112,7 @@ export type RoomPresentation = {
   roomOutcomes: Record<number, RoomOutcome>;
 };
 export type RoomState = {
-  arena?: {host:boolean;slot:number;round:number;winner:number;match:number;events:string[];seats:{slot:number;hero:string;ready:boolean;online:boolean}[]};
+  arena?: {physical:boolean;host:boolean;slot:number;round:number;winner:number;match:number;events:string[];seats:{slot:number;hero:string;ready:boolean;online:boolean}[]};
   type: "ROOM_STATE";
   digital?: Digital;
   roomCode: string;
@@ -269,7 +269,7 @@ export async function waitForBackend(
 }
 
 export async function createRoom(signal?: AbortSignal, digital = false, arena = false) {
-  const access = await request<RoomAccess>(arena ? "/rooms?arena=true" : digital ? "/rooms?digital=true" : "/rooms", {
+  const access = await request<RoomAccess>(arena ? "/rooms?arena=true&digital=" + digital : digital ? "/rooms?digital=true" : "/rooms", {
     method: "POST",
     signal,
   });

@@ -121,7 +121,7 @@ export function RoomScreen({
                 <div className="dice-mode" role="group" aria-label="Modo de jogo">
                   {["Dungeon", "⚔ Arena 2×2"].map((label,i)=><button key={label} type="button" disabled={!!loading} aria-pressed={arena===!!i} onClick={()=>setArena(!!i)}>{label}</button>)}
                 </div>
-                {!arena && <div className="dice-mode" role="group" aria-label="Dados da sala">
+                <div className="dice-mode" role="group" aria-label="Dados da sala">
                   {["Dados físicos", "Dados digitais"].map((label, i) => (
                     <button
                       key={label}
@@ -133,7 +133,7 @@ export function RoomScreen({
                       {label}
                     </button>
                   ))}
-                </div>}
+                </div>
                 <Button
                   disabled={Boolean(loading)}
                   onClick={() => void connect("create")}

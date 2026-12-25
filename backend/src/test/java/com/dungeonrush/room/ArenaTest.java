@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ArenaTest {
     final ObjectMapper mapper = new ObjectMapper();
     final Set<String> online = Set.of("p0","p1","p2","p3");
-    Arena arena = new Arena();
+    Arena arena = new Arena(false);
 
     ObjectNode view() { return arena.frame("ABCDEF","p0",true,online,mapper); }
     ObjectNode command(String op) {
@@ -19,11 +19,17 @@ class ArenaTest {
     boolean send(int i,ObjectNode cmd) { return arena.play("p"+i,i==0,cmd,online); }
 
     @Test void mirrorsOnOppositeTeams() {
+        arena = new Arena(true);
         for(int i=0;i<4;i++) {
             assertTrue(send(i,command("seat").put("slot",i)));
             assertTrue(send(i,command("pick").put("target",i%2==0?"cedric":"atlas")));
             assertTrue(send(i,command("ready").put("ready",true)));
         }
+        arena = new Arena(arena.save());
+        assertTrue(view().at("/arena/physical").asBoolean());
+        int active=Integer.parseInt(view().at("/presentation/turn/combatantId").asText().substring(5));
+        assertFalse(send(active,command("free").put("count",1).put("sides",20)));
+        assertTrue(send(active,command("end")));
         assertTrue(send(0,command("adjust").put("hp",10)));
         assertEquals(30,arena.save().hp().get("seat-2"));
         assertEquals(10,arena.save().hp().get("seat-0"));

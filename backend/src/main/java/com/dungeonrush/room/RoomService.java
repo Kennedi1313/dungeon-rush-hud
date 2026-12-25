@@ -104,7 +104,7 @@ public class RoomService {
 
         String masterToken = UUID.randomUUID().toString();
         Room room = new Room(code, masterToken, RoomPhase.ROOM_PREPARATION, 1, Instant.now(), List.of(), List.of());
-        if (arena) arenas.put(code, new Arena());
+        if (arena) arenas.put(code, new Arena(!digital));
         else if (digital) tables.put(code, new DigitalTable());
         rooms.put(code, room);
         persist(code);

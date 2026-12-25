@@ -22,6 +22,8 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
   try {
     await host.goto(base + "/room/");
     await host.getByRole("button", { name: /Arena 2/ }).click();
+    const physical = process.argv[3] === "physical";
+    await click(host, physical ? "Dados físicos" : "Dados digitais");
     await click(host, "Criar arena 2×2");
     const code = (await host.locator(".arena-nav b").innerText()).slice(-6);
     await Promise.all(
@@ -63,6 +65,10 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       );
     for (const page of pages) {
       const fab = page.getByRole("button", { name: "Abrir dados" });
+      if (physical) {
+        assert.equal(await fab.count(), 0);
+        continue;
+      }
       assert.equal(
         await fab.evaluate((el) => getComputedStyle(el).position),
         "fixed",
@@ -72,9 +78,11 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       assert(viewport.width - box.x - box.width <= 16);
       assert(viewport.height - box.y - box.height <= 16);
     }
-    await click(friend, "Abrir dados");
-    await friend.getByRole("button", { name: /Rolar 1d20/ }).click();
-    await host.locator(".dice-flash").waitFor();
+    if (!physical) {
+      await click(friend, "Abrir dados");
+      await friend.getByRole("button", { name: /Rolar 1d20/ }).click();
+      await host.locator(".dice-flash").waitFor();
+    }
     await click(friend, "Próximo turno");
     await pages[2].getByLabel("Próximo turno").waitFor();
     await host.reload();
@@ -122,7 +130,7 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       1,
     );
     assert.deepEqual(errors, []);
-    console.log("Arena OK");
+    console.log(physical ? "Arena física OK" : "Arena digital OK");
   } catch (e) {
     console.error(
       errors,
