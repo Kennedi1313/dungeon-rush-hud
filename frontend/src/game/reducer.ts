@@ -1,3 +1,4 @@
+import { editSummary, logBattle } from "../domain/battle-log";
 import { createInitialState } from "../domain/initial-state";
 import { getCardDetails } from "../features/cards/card-details";
 import { roomLevel, BOSS_ROOM, ROOM_COUNT, defaultThreatBudget, threatBudgets, doorThreatTier, hasFreeTrap } from "../domain/dungeon";
@@ -74,14 +75,14 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       if(!state.game || state.game.currentRoom!==event.room || (state.game.digitalAck??0)>=event.id)return state;
       const next = { ...state, game: { ...state.game, digitalAck: event.id } };
       if (event.kind === "potion") {
-        const ready = state.ui.modalDraft ? commitModalDraft(next) : next;
+        const ready = next;
         const game = ready.game;
         if (!game || ready.ui.screen !== "battle" || game.turnNotice || game.pendingTrapNotice ||
             !game.heldRewardIds?.includes(event.rewardId) || game.turn?.round !== event.round ||
             potionUser(game.turn, ready.combatants)?.id !== event.hero) return ready;
         const combatants = applyPotion(ready.combatants, game.turn, event);
         if (!combatants) return ready;
-        return advanceTurnState({ ...ready, combatants, game: { ...game,
+        return advanceTurnState({ ...ready, ui:{...ready.ui,selectedId:null,modalDraft:null}, combatants, game: { ...game,
           heldRewardIds: game.heldRewardIds.filter(id => id !== event.rewardId) } });
       }
       return gameReducer(next, { type: "SET_DOOR_ROLL", roll: event.roll! });
@@ -220,7 +221,8 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       const uses = state.game.abilityUses ?? {};
       const unitUses = uses[action.combatantId] ?? {};
       const used = changeAbilityUse(unitUses[action.abilityName] ?? 0, action.delta, limit);
-      return { ...state, game: { ...state.game, abilityUses: { ...uses,
+      if(used===(unitUses[action.abilityName]??0))return state;
+      return { ...state, game: { ...state.game, history:logBattle(state.game,unit.name+" · "+action.abilityName.split(" · ")[0]+" · "+(limit-used)+"/"+limit), abilityUses: { ...uses,
         [action.combatantId]: { ...unitUses, [action.abilityName]: used },
       } } };
     }
@@ -350,7 +352,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       };
     }
     case "CLOSE_COMBATANT":
-      return commitModalDraft(state);
+      return { ...state,ui:{...state.ui,selectedId:null,modalDraft:null} };
     case "ADJUST_HP":
       return updateModalDraft(state, (draft, combatant) => ({
         ...draft,
@@ -497,7 +499,7 @@ function updateModalDraft(
   const draft = state.ui.modalDraft;
   const combatant = state.combatants.find((entry) => entry.id === state.ui.selectedId);
   if (!draft || !combatant) return state;
-  return commitModalDraft({ ...state, ui: { ...state.ui, modalDraft: update(draft, combatant) } }, false);
+  return { ...state, ui: { ...state.ui, modalDraft: update(draft, combatant) } };
 }
 
 function advanceTurnState(state: AppState, skippedStunnedId?: string): AppState {
@@ -513,12 +515,12 @@ function advanceTurnState(state: AppState, skippedStunnedId?: string): AppState 
     heroProgress[unit.id] = { hp: unit.hp, maxHp: unit.maxHp, statuses: unit.statuses };
   });
   return { ...state, combatants: next.units,
-    game: { ...state.game, combatants: next.units, heroProgress, turn: next.turn, turnNotice } };
+    game: { ...state.game, history:logBattle(state.game,(state.combatants.find(c=>c.id===state.game?.turn?.combatantId)?.name??"Combatente")+" encerrou o turno"), combatants: next.units, heroProgress, turn: next.turn, turnNotice } };
 }
 
-function commitModalDraft(state: AppState, close = true): AppState {
+function commitModalDraft(state: AppState): AppState {
   const draft = state.ui.modalDraft;
-  if (!draft) return state;
+  if (!draft || !state.combatants.some(c=>c.id===draft.id)) return state;
   const combatants = state.combatants.map((combatant) =>
     combatant.id === draft.id
       ? { ...combatant, hp: draft.hp, ac: draft.ac, statuses: draft.statuses,
@@ -540,24 +542,24 @@ function commitModalDraft(state: AppState, close = true): AppState {
   const enemiesAlive = combatants.some(
     (combatant) => combatant.type !== "hero" && combatant.hp > 0,
   );
-  const phase = !close ? state.ui.screen : !heroesAlive
+  const phase = !heroesAlive
     ? "defeat"
     : !enemiesAlive && state.game?.currentRoom === BOSS_ROOM
       ? "victory"
       : state.ui.screen;
   const currentId = state.game?.turn?.combatantId;
-  const newlyStunned = close && draft.id === currentId && draft.statuses.includes("Atordoado") &&
+  const newlyStunned = draft.id === currentId && draft.statuses.includes("Atordoado") &&
     !(draft.initialStatuses ?? state.combatants.find((unit) => unit.id === currentId)?.statuses ?? []).includes("Atordoado");
   return {
     ...state,
     combatants,
-    ui: close ? { ...state.ui, selectedId: null, modalDraft: null, screen: phase }
-      : { ...state.ui, modalDraft: { ...draft, renewedStatuses: [] } },
+    ui: { ...state.ui, selectedId: null, modalDraft: null, screen: phase },
     game: state.game
       ? {
           ...state.game,
           combatants,
           heroProgress,
+          history: logBattle(state.game, editSummary(state.combatants.find(c=>c.id===draft.id)!,combatants.find(c=>c.id===draft.id)!)),
           turnNotice: phase === "battle" && newlyStunned
             ? turnChangeNotice(combatants, combatants, state.game.turn) : state.game.turnNotice,
           phase: phase === "victory" || phase === "defeat" ? phase : state.game.phase,

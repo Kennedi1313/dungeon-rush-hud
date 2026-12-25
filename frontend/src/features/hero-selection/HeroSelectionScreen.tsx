@@ -1,8 +1,7 @@
 import type { AppState } from "../../domain/types";
-import { heroCatalog } from "../../data";
+import { HeroPicker } from "./HeroPicker";
 import { Button } from "../../components/ui/Button";
-import { PageHeader } from "../../components/layout/PageHeader";
-import { CharacterSelectCard } from "../../components/ui/CharacterSelectCard";
+
 import { MAX_HEROES } from "../../game/reducer";
 import { HudIcon } from "../../components/ui/HudIcon";
 
@@ -22,30 +21,15 @@ export function HeroSelectionScreen({
   const selectionLimitReached = state.selectedHeroIds.length >= MAX_HEROES;
 
   return (
-    <main className="app-shell">
-      <section className="screen selection-screen panel">
-        <PageHeader
-          eyebrow="Aventura"
+    <main className="arena-draft">
+      <section className="campaign-picker">
+        <HeroPicker
+          ids={state.selectedHeroIds}
           title="Seleção de Heróis"
-          description={`${state.selectedHeroIds.length}/${MAX_HEROES} heróis selecionados`}
+          onPick={onToggleHero}
+          isBlocked={(id) => selectionLimitReached && !state.selectedHeroIds.includes(id)}
         />
-
-        <div className="selection-grid">
-          {heroCatalog.map((hero) => {
-            const isSelected = state.selectedHeroIds.includes(hero.id);
-            const isDisabled = selectionLimitReached && !isSelected;
-
-            return (
-              <CharacterSelectCard key={hero.id} name={hero.name}
-                subtitle={`${hero.race} · ${hero.className}`}
-                hp={hero.hp} ac={hero.ac} initiative={hero.initiative}
-                selected={isSelected} disabled={isDisabled} onClick={() => onToggleHero(hero.id)} />
-            );
-          })}
-        </div>
-
-        <div className="action-stack compact-actions">
-          <span className="party-progress" role="status">{state.selectedHeroIds.length}/{MAX_HEROES} heróis</span>
+        <div className="draft-actions">
           <Button variant="secondary" onClick={onBack}>
             Voltar
           </Button>

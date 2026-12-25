@@ -24,6 +24,7 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
     await host.getByRole("button", { name: /Arena 2/ }).click();
     const physical = process.argv[3] === "physical";
     await click(host, physical ? "Dados físicos" : "Dados digitais");
+    await host.screenshot({ path: "/tmp/multi-new.png" });
     await click(host, "Criar arena 2×2");
     const code = (await host.locator(".arena-nav b").innerText()).slice(-6);
     await Promise.all(
@@ -34,13 +35,29 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
     );
     await Promise.all(
       pages.map(async (p, i) => {
+        const y = await p
+          .locator(".draft-teams h2")
+          .first()
+          .evaluate((el) => el.getBoundingClientRect().y);
         await click(
           p,
           "Entrar na " + (i < 2 ? "Lua" : "Sol") + " " + ((i % 2) + 1),
         );
+        await p.getByText("Estou pronto").waitFor();
+        const pos = await p
+          .locator(".draft-teams h2")
+          .first()
+          .evaluate((el) => el.getBoundingClientRect().y);
+        assert(Math.abs(y - pos) < 2, "Seat moved " + y + " -> " + pos);
+        const sizes = await p
+          .locator(".draft-actions button")
+          .evaluateAll((els) =>
+            els.map((e) => [e.offsetWidth, e.offsetHeight]),
+          );
+        assert.deepEqual(sizes[0], sizes[1]);
         await p
           .locator(".draft-grid button")
-          .filter({ hasText: ["Eldrin", "Nyssa", "Brok", "Atlas"][i] })
+          .filter({ hasText: ["Eldrin", "Nyssa", "Brok", "Eldrin"][i] })
           .click();
         await p
           .locator(".ar-seat")
@@ -49,6 +66,10 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
           .waitFor();
       }),
     );
+    await friend
+      .locator(".draft-grid button:disabled")
+      .filter({ hasText: "Eldrin" })
+      .waitFor();
     await host.screenshot({ path: "/tmp/arena-lobby.png" });
     await friend.screenshot({ path: "/tmp/draft-wide.png" });
     await Promise.all(pages.map((p) => click(p, "Estou pronto")));
@@ -83,33 +104,29 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       await friend.getByRole("button", { name: /Rolar 1d20/ }).click();
       await host.locator(".dice-flash").waitFor();
     }
+    const widths = await friend
+      .locator(".card-view-button")
+      .evaluateAll((els) => els.map((e) => e.offsetWidth));
+    assert.equal(new Set(widths).size, 1);
+    await click(friend, "Ajustar Nyssa");
+    await click(friend, "Aumentar Classe de armadura em 1");
+    await click(friend, "Vantagem");
+    await click(friend, "+ Adicionar marcador");
+    await click(friend, "Aplicar");
+    await click(friend, "Confirmar");
+    await host.locator(".ac-buffed").waitFor();
+    await host
+      .locator('.combatant-indicators [aria-label="Vantagem"]')
+      .waitFor();
+    await host.locator(".combatant-marker-chip").waitFor();
     await click(friend, "Próximo turno");
+    await host.locator(".combatant-marker-chip").waitFor({ state: "hidden" });
     await pages[2].getByLabel("Próximo turno").waitFor();
     await host.reload();
     await host
       .locator(".combatant-card[aria-current]")
       .filter({ hasText: "Brok" })
       .waitFor();
-    for (const p of pages.slice(2)) {
-      await p.getByRole("button", { name: /^Ajustar / }).click();
-      for (let i = 0; i < 8; i++) await click(p, "−5 PV");
-      await click(p, "Confirmar nocaute");
-    }
-    await Promise.all(
-      pages.map((p) => p.getByText("Vitória da Lua").waitFor()),
-    );
-    await click(host, "Revanche");
-    await Promise.all(pages.map((p) => p.getByText("Estou pronto").waitFor()));
-    const eldrin = (p) =>
-      p.locator(".draft-grid button").filter({ hasText: "Eldrin" });
-    assert(await eldrin(friend).isDisabled());
-    await eldrin(pages[2]).click();
-    await host
-      .locator(".ar-seat")
-      .filter({ hasText: "Eldrin" })
-      .nth(1)
-      .waitFor();
-    await Promise.all(pages.map((p) => click(p, "Estou pronto")));
     await click(host, "Ajustar Eldrin");
     await click(host, "−5 PV");
     await click(host, "Confirmar");
@@ -129,6 +146,59 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       await friend.locator(".combatant-card[aria-current]").count(),
       1,
     );
+    await host
+      .locator('[data-team="Lua"]')
+      .getByRole("button", { name: "Ver carta de Eldrin" })
+      .first()
+      .click();
+    await click(host, "Gastar uso de Amarras mágicas");
+    await host
+      .getByRole("button", { name: "Devolver uso de Amarras mágicas" })
+      .waitFor();
+    await friend
+      .locator('[data-team="Lua"]')
+      .getByRole("button", { name: "Ver carta de Eldrin" })
+      .click();
+    await friend
+      .locator(".ability-use-counter")
+      .filter({ has: friend.locator('[aria-label="1 de 2 restantes"]') })
+      .first()
+      .waitFor();
+    await click(friend, "Fechar carta");
+    await friend
+      .locator('[data-team="Sol"]')
+      .getByRole("button", { name: "Ver carta de Eldrin" })
+      .click();
+    await friend.locator(".ability-use-counter").first().waitFor();
+    assert.equal(
+      await friend.locator('[aria-label="1 de 2 restantes"]').count(),
+      0,
+    );
+    await click(host, "Devolver uso de Amarras mágicas");
+    await host
+      .getByRole("button", { name: "Devolver uso de Amarras mágicas" })
+      .waitFor({ state: "hidden" });
+    await click(host, "Fechar carta");
+    await click(friend, "Fechar carta");
+    for (const p of pages.slice(2)) {
+      await p.getByRole("button", { name: /^Ajustar / }).click();
+      for (let i = 0; i < 8; i++) await click(p, "−5 PV");
+      await click(p, "Confirmar");
+    }
+    await Promise.all(
+      pages.map((p, i) =>
+        p
+          .locator(
+            '.finale[data-result="' + (i < 2 ? "victory" : "defeat") + '"]',
+          )
+          .waitFor(),
+      ),
+    );
+    await pages[2].reload();
+    await pages[2].locator('.finale[data-result="defeat"]').waitFor();
+    assert.equal(await host.getByText("Revanche").count(), 0);
+    await click(host, "Voltar ao menu");
+    await host.getByRole("button", { name: /Novo jogo/ }).waitFor();
     assert.deepEqual(errors, []);
     console.log(physical ? "Arena física OK" : "Arena digital OK");
   } catch (e) {

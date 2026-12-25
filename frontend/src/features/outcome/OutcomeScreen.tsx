@@ -19,11 +19,13 @@ export function OutcomeScene({
   result,
   heroes,
   room,
+  arena,
   children,
 }: {
   result: Props["result"];
   heroes: { id: string; name: string }[];
   room?: number;
+  arena?: { winner: string; round: number; spectator: boolean };
   children: React.ReactNode;
 }) {
   const victory = result === "victory";
@@ -71,9 +73,23 @@ export function OutcomeScene({
             </>
           )}
         </svg>
-        <h1>{victory ? "Vitória" : "Derrota"}</h1>
-        <p>{victory ? "O chefe caiu. A dungeon é de vocês." : "Nenhum herói voltou da dungeon."}</p>
-        {room && (
+        <h1>
+          {arena?.spectator
+            ? "Vitória " + (arena.winner === "Lua" ? "da Lua" : "do Sol")
+            : victory
+              ? "Vitória"
+              : "Derrota"}
+        </h1>
+        <p>
+          {arena
+            ? arena.spectator
+              ? "Arena 2×2"
+              : "Equipe " + arena.winner + " venceu o duelo."
+            : victory
+              ? "O chefe caiu. A dungeon é de vocês."
+              : "Nenhum herói voltou da dungeon."}
+        </p>
+        {(room || arena) && (
           <>
             <div className="finale-party">
               {heroes.map((hero) => (
@@ -82,7 +98,9 @@ export function OutcomeScene({
                 </span>
               ))}
             </div>
-            <div className="finale-room">Sala {room} de 5</div>
+            <div className="finale-room">
+              {arena ? "Arena 2×2 · Rodada " + arena.round : "Sala " + room + " de 5"}
+            </div>
           </>
         )}
         {children}

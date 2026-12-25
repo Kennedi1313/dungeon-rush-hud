@@ -27,8 +27,91 @@ final class Arena {
         String id() { return "seat-" + slot; }
     }
     record Save(Map<String,Seat> seats, List<String> order, Map<String,Integer> hp, int index,
-                int round, int winner, int match, List<String> events, DigitalTable.Save dice, boolean physical) {}
+                int round, int winner, int match, List<String> events, DigitalTable.Save dice, boolean physical, Map<String,Stats> stats, Map<String,Map<String,Integer>> uses) {}
+    record Marker(String id, String kind, String icon, String color, Integer value) {}
+    record Stats(int ac, List<String> statuses, List<String> timed, List<Marker> markers) {}
+    private final Map<String,Stats> stats = new HashMap<>();
     private final boolean physical;
+    private static final JsonNode LIMITS;
+    static {
+        try(var input=Arena.class.getResourceAsStream("/arena-uses.json")) {
+            LIMITS=new ObjectMapper().readTree(input);
+        } catch(java.io.IOException e) { throw new ExceptionInInitializerError(e); }
+    }
+    private final Map<String,Map<String,Integer>> uses=new HashMap<>();
+    private boolean use(String id,JsonNode p) {
+        String name=p.path("ability").asText();
+        int limit=LIMITS.path(seat(id).hero()).path(name).asInt(), delta=p.path("delta").asInt();
+        if(limit<1 || (delta!=1 && delta!=-1)) return false;
+        var counts=new HashMap<>(uses.getOrDefault(id,Map.of()));
+        int used=counts.getOrDefault(name,0)+delta;
+        if(used<0 || used>limit) return false;
+        counts.put(name,used);
+        uses.put(id,Map.copyOf(counts));
+        log(label(id)+" · "+name.split(" · ")[0]+" · "+(limit-used)+"/"+limit);
+        return true;
+    }
+    private static final Set<String> CONDITIONS=Set.of("Atordoado","Restrito","Vantagem","Desvantagem");
+    private static final Set<String> ICONS=Set.of("flame","wave","shield","star","skull","diamond","moon","bolt","target");
+    private Stats stats(String id) {
+        return stats.getOrDefault(id,new Stats(hero(id).ac(),List.of(),List.of(),List.of()));
+    }
+    private List<String> conditions(JsonNode values) {
+        var result=new ArrayList<String>();
+        for (var v:values) if (CONDITIONS.contains(v.asText()) && !result.contains(v.asText())) result.add(v.asText());
+        return List.copyOf(result);
+    }
+    private boolean adjust(String id, JsonNode p) {
+        var old=stats(id);
+        int value=p.path("hp").asInt(-1), ac=p.path("ac").asInt(old.ac());
+        if (value<0 || value>hero(id).hp() || ac < -999 || ac>999) return false;
+        var status=p.has("statuses")?conditions(p.get("statuses")):old.statuses();
+        var timed=p.has("timedStatuses")?conditions(p.get("timedStatuses")):old.timed();
+        if (!status.containsAll(timed)) return false;
+        var markers=new ArrayList<Marker>();
+        if (!p.has("markers")) markers.addAll(old.markers());
+        for (var m:p.path("markers")) {
+            String key=m.path("id").asText(""), icon=m.path("icon").asText(""), color=m.path("color").asText("");
+            Integer duration=m.hasNonNull("value")?m.get("value").asInt():null;
+            if (markers.size()>=32 || !key.matches("[a-zA-Z0-9_-]{1,64}") || !ICONS.contains(icon)
+                    || !color.matches("#[0-9a-fA-F]{6}") || (duration!=null && (duration<1 || duration>99))
+                    || markers.stream().anyMatch(t->t.id().equals(key))) return false;
+            markers.add(new Marker(key,"duration",icon,color,duration));
+        }
+        var changes=new ArrayList<String>();
+        if (value!=hp.get(id)) changes.add(hp.get(id)+" → "+value+" PV");
+        if (ac!=old.ac()) changes.add("CA "+old.ac()+" → "+ac);
+        for (var st:old.statuses()) if (!status.contains(st)) changes.add("−"+st);
+        for (var st:status) if (!old.statuses().contains(st)||old.timed().contains(st)!=timed.contains(st))
+            changes.add("+"+st+(timed.contains(st)?"":" ∞"));
+        if (!markers.equals(old.markers())) {
+            for(var m:old.markers()) if(!markers.contains(m)) changes.add("−"+markerLabel(m));
+            for(var m:markers) if(!old.markers().contains(m)) changes.add("+"+markerLabel(m));
+        }
+        if (changes.isEmpty()) return false;
+        hp.put(id,value);
+        stats.put(id,new Stats(ac,status,timed,List.copyOf(markers)));
+        log(label(id)+" · "+String.join(" · ",changes));
+        if (!alive(id) && (id.equals(actor()) || order.stream().noneMatch(h->alive(h)&&side(h)==side(id)))) advance();
+        return true;
+    }
+    private String markerLabel(Marker m) {
+        return switch(m.icon()){
+            case "flame" -> "Chama"; case "wave" -> "Onda"; case "shield" -> "Escudo";
+            case "star" -> "Estrela"; case "skull" -> "Crânio"; case "diamond" -> "Diamante";
+            case "moon" -> "Lua"; case "bolt" -> "Raio"; default -> "Alvo";
+        }+" "+(m.value()==null?"∞":m.value());
+    }
+    private void finish(String id) {
+        var old=stats(id);
+        var markers=new ArrayList<Marker>();
+        for(var m:old.markers()) {
+            if (m.value()==null) markers.add(m);
+            else if (m.value()>1) markers.add(new Marker(m.id(),m.kind(),m.icon(),m.color(),m.value()-1));
+        }
+        stats.put(id,new Stats(old.ac(),old.statuses().stream().filter(st->!old.timed().contains(st)).toList(),
+                List.of(),List.copyOf(markers)));
+    }
     private final Map<String,Seat> seats = new HashMap<>();
     private final List<String> order = new ArrayList<>();
     private final Map<String,Integer> hp = new HashMap<>();
@@ -39,13 +122,15 @@ final class Arena {
     Arena(boolean physical) { this.physical = physical; }
     Arena(Save save) {
         physical = save.physical();
+        if(save.uses()!=null) uses.putAll(save.uses());
+        if (save.stats()!=null) stats.putAll(save.stats());
         seats.putAll(save.seats()); order.addAll(save.order()); hp.putAll(save.hp());
         events.addAll(save.events()); index=save.index(); round=save.round(); match=save.match();
         winner=save.winner(); dice=DigitalTable.restoreArena(save.dice());
     }
     synchronized Save save() {
         return new Save(Map.copyOf(seats),List.copyOf(order),Map.copyOf(hp),index,round,winner,
-                match,List.copyOf(events),dice.save(),physical);
+                match,List.copyOf(events),dice.save(),physical,Map.copyOf(stats),Map.copyOf(uses));
     }
     private String actor() { return order.isEmpty() || winner >= 0 ? "" : order.get(index); }
     private String turn() { return match + "/" + round + "/" + actor(); }
@@ -79,6 +164,7 @@ final class Arena {
                 return;
             }
         }
+        finish(actor());
         do {
             index=(index+1)%4;
             if (index==0) round++;
@@ -122,13 +208,7 @@ final class Arena {
             }
             return false;
         }
-        if (winner>=0) {
-            if (!op.equals("rematch") || !host) return false;
-            seats.replaceAll((k,s)->new Seat(s.slot(),s.hero(),false));
-            hp.clear(); events.clear(); order.clear(); index=0; round=0; winner=-1; match++;
-            dice=DigitalTable.forArena();
-            return true;
-        }
+        if (winner>=0) return false;
         if (mine==null) return false;
         String id=mine.id();
         if (op.equals("passOffline") && side(id)==side(actor()) && seats.entrySet().stream()
@@ -137,20 +217,15 @@ final class Arena {
             advance();
             return true;
         }
-        if (op.equals("adjust")) {
-            int value=p.path("hp").asInt(-1);
-            if (value<0 || value>hero(id).hp() || value==hp.get(id)) return false;
-            log(label(id)+" · "+hp.put(id,value)+" → "+value+" PV");
-            if (!alive(id) && (id.equals(actor()) || order.stream().noneMatch(h->alive(h)&&side(h)==side(id)))) advance();
-            return true;
-        }
+        if (op.equals("use")) return use(id,p);
+        if (op.equals("adjust")) return adjust(id,p);
         if (!id.equals(actor())) return false;
         if (op.equals("end")) {
             log(label(id)+" passou a vez");
             advance();
             return true;
         }
-        if (!physical && op.equals("free")) {
+        if (!physical && !stats(id).statuses().contains("Atordoado") && op.equals("free")) {
             var before=dice.save();
             dice.freeRoll(token,false,id,p);
             return !before.equals(dice.save());
@@ -162,7 +237,7 @@ final class Arena {
         var mine=seats.get(token);
         var frame=mapper.createObjectNode().put("type","ROOM_STATE").put("roomCode",code).put("currentRoom",1)
                 .put("masterOnline",true).put("viewerCount",online.size())
-                .put("phase",round==0?"ROOM_PREPARATION":winner>=0?"VICTORY":"BATTLE");
+                .put("phase",round==0?"ROOM_PREPARATION":winner>=0?(mine!=null && mine.slot()/2!=winner?"DEFEAT":"VICTORY"):"BATTLE");
         var a=frame.putObject("arena").put("physical",physical).put("host",host).put("slot",mine==null?-1:mine.slot())
                 .put("round",round).put("winner",winner).put("match",match);
         a.set("events",mapper.valueToTree(events));
@@ -184,9 +259,20 @@ final class Arena {
         var roster=frame.putArray("combatants");
         for (var id : order) {
             var h=hero(id);
-            roster.add(mapper.<JsonNode>valueToTree(new PublicCombatant(id,h.name(),"hero",hp.get(id),h.hp(),h.ac(),h.initiative(),List.of())));
+            var st=stats(id);
+            ObjectNode unit=mapper.valueToTree(new PublicCombatant(id,h.name(),"hero",hp.get(id),h.hp(),st.ac(),h.initiative(),st.statuses()));
+            unit.put("baseAc",h.ac());
+            unit.set("timedStatuses",mapper.valueToTree(st.timed()));
+            var markers=unit.putArray("markers");
+            for(var m:st.markers()) {
+                ObjectNode entry=mapper.valueToTree(m);
+                if(m.value()==null) entry.remove("value");
+                markers.add(entry);
+            }
+            roster.add(unit);
         }
-        var view=frame.putObject("presentation").put("screen",round==0?"lobby":"battle");
+        var view=frame.putObject("presentation").put("screen",round==0?"lobby":winner>=0?"outcome":"battle");
+        view.set("abilityUses",mapper.valueToTree(uses));
         if (!actor().isEmpty()) view.putObject("turn").put("round",round).put("combatantId",actor());
         return frame;
     }

@@ -25,6 +25,7 @@ export default function BattlePage() {
       onUsePotion={(rewardId) => dispatch({ type: "USE_REWARD", rewardId })}
       onUseMana={(choices) => dispatch({ type: "USE_MANA_REWARD", choices })}
       onSelect={(combatantId) => dispatch({ type: "SELECT_COMBATANT", combatantId })}
+      onConfirm={() => dispatch({type:"CONFIRM_COMBATANT"})}
       onClose={() => dispatch({ type: "CLOSE_COMBATANT" })}
       onAdjustHp={(delta) => dispatch({ type: "ADJUST_HP", delta })}
       onAdjustAc={(delta) => dispatch({ type: "ADJUST_AC", delta })}

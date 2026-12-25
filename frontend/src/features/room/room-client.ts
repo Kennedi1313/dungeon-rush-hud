@@ -1,3 +1,4 @@
+import { battleLines } from "../../domain/battle-log";
 import { type Digital } from "../dice/rules";
 import type { AppState, Combatant, RoomOutcome, TrapId } from "../../domain/types";
 import type { AbilityUses } from "../../domain/ability-usage";
@@ -88,8 +89,8 @@ export function openRoomSocket(access: RoomAccess) {
 export type RoomPhase = "WAITING_FOR_MASTER" | "ROOM_PREPARATION" | "BATTLE" | "VICTORY" | "DEFEAT";
 export type SharedCombatant = Pick<
   Combatant,
-  "id" | "name" | "type" | "hp" | "maxHp" | "ac" | "initiative" | "statuses"
->;
+  "id" | "name" | "type" | "hp" | "maxHp" | "ac" | "initiative" | "statuses" | "markers"
+> & {baseAc?:number;timedStatuses?:Combatant["statuses"]};
 export type RoomPresentation = {
   ack?: number;
   catalog?: Record<string, string>;
@@ -102,6 +103,7 @@ export type RoomPresentation = {
   rewardIds: string[];
   heldRewardIds?: string[];
   drawnRewardIds?: string[];
+  battleLog?: string[];
   abilityUses?: AbilityUses;
   combatMarkers?: Record<string, CombatMarker[]>;
   turn?: BattleTurn;
@@ -195,6 +197,7 @@ export function publicRoomView(state: AppState, digital = false) {
     rewardIds: challenge?.rewardIds ?? [],
     heldRewardIds: state.game?.heldRewardIds ?? [],
     drawnRewardIds: state.game?.spentRewardIds ?? [],
+    battleLog: battleLines(state.game),
     abilityUses: state.game?.abilityUses ?? {},
     sacrificeHeroId: challenge?.sacrificeHeroId,
     monsterIds: screen === "preparation" ? state.selectedMonsterIds : [],

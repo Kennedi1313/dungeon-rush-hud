@@ -167,8 +167,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: center 18% / cover;
-  mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent 100%);
+  background: center 4% / cover;
+  mask-image: radial-gradient(ellipse 51% 78% at 50% 44%, #000 52%, transparent 98%);
   animation: focus-in 0.38s ease-out;
 }
 @keyframes focus-in {
@@ -228,7 +228,7 @@
   position: absolute;
   inset: 0;
   background-size: 150%;
-  background-position: center 8%;
+  background-position: center 2%;
 }
 .draft-grid button span:last-child {
   position: absolute;
@@ -338,4 +338,118 @@
   .arena-duel.battle-screen .combat-list .combatant-actions {
     min-width: 205px;
   }
+}
+.campaign-picker {
+  width: min(100%, 680px);
+  margin: auto;
+  color: #f9ebd4;
+}
+.draft-stage:not(:has(.draft-actions))::after {
+  content: "";
+  display: block;
+  height: 66px;
+}
+.draft-actions,
+.arena-draft .draft-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 410px;
+  margin: 20px auto 0;
+  gap: 10px;
+}
+.draft-actions > button,
+.draft-actions > button:first-child {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  min-height: 46px;
+  width: 100%;
+  padding: 0 6px;
+  border-radius: 9px;
+  font: 600 14px system-ui;
+  box-sizing: border-box;
+}
+.draft-actions .primary-button,
+.multiplayer-entry .primary-button,
+.hud-dialog:has(.combat-edit-body) .hud-dialog-actions .primary-button {
+  background: linear-gradient(180deg, #305363, #223c4a);
+  border: 1px solid #668d9a;
+  color: #f0f6f4;
+  box-shadow: inset 0 1px #ffffff12;
+  text-shadow: none;
+}
+.multiplayer-entry .dice-mode button[aria-pressed="true"] {
+  background: #3e3548;
+  color: #f8ebd7;
+  border-color: #8c7897;
+}
+.multiplayer-entry .dice-mode {
+  gap: 4px;
+  background: #121217;
+  border-color: #46414d;
+}
+.multiplayer-entry .multiplayer-entry-option {
+  background: #1b1a22;
+  border-color: #49404d;
+}
+.multiplayer-entry-shell .multiplayer-entry {
+  background: #121218;
+  border-color: #524453;
+}
+.multiplayer-entry .multiplayer-entry-option-title {
+  align-items: center;
+}
+.multiplayer-entry .multiplayer-entry-option-title h2 {
+  margin: 0;
+}
+.multiplayer-entry .multiplayer-entry-content {
+  gap: 15px;
+  padding: clamp(16px, 3vw, 34px);
+}
+.multiplayer-entry .entry-option-icon {
+  background: #292936;
+  border-color: #53536a;
+  color: #b9cbdc;
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 760px) {
+  .multiplayer-entry .multiplayer-entry-art {
+    height: 105px;
+  }
+  .multiplayer-entry .multiplayer-entry-option {
+    padding: 12px;
+    gap: 9px;
+  }
+  .multiplayer-entry .dice-mode button {
+    font-size: 13px;
+  }
+}
+@media (min-width: 991px) {
+  .arena-duel.battle-screen .combat-list .combatant-actions button {
+    flex: 0 0 98px;
+    width: 98px;
+  }
+  .arena-duel.battle-screen .combat-list .combatant-actions {
+    display: flex;
+    width: 205px;
+  }
+}
+.game-card-abilities .ability-use-counter.has-control:has(button + span) {
+  flex-basis: 108px;
+  width: 108px;
+}
+.game-card-abilities .ability-use-counter.has-control:has(button + span) button {
+  flex: 0 0 36px;
+}
+.duel-log {
+  max-height: 260px;
+  overflow: auto;
+}
+.duel-log p {
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff14;
+  margin: 0;
 }

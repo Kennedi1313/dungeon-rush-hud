@@ -98,9 +98,9 @@ export function RoomScreen({
         <div className="multiplayer-entry-content">
           <header className="multiplayer-entry-heading">
             <p className="hud-kicker">
-              <HudIcon name="users" /> {online ? "Multiplayer online" : "Multiplayer local"}
+              <HudIcon name="users" /> {online ? "Dungeon Rush online" : "Dungeon Rush local"}
             </p>
-            <h1>Sala da dungeon</h1>
+            <h1>Multiplayer</h1>
           </header>
           {recent && !invited && (
             <Button variant="secondary" disabled={!!loading} onClick={() => void connect("resume")}>

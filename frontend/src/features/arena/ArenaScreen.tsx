@@ -1,14 +1,17 @@
 "use client";
-import { useState } from "react";
-import { HudIcon } from "../../components/ui/HudIcon";
+import { useState, useReducer } from "react";
+import { HeroPicker } from "../hero-selection/HeroPicker";
 import { CharacterPortrait } from "../../components/ui/CharacterPortrait";
 import { Button } from "../../components/ui/Button";
 import { heroCatalog } from "../../data/heroes";
 import { useTable } from "../dice/Table";
-import { CardViewer, characterArtPath } from "../cards/CardViewer";
+import { CardViewer } from "../cards/CardViewer";
 import { RoomInvite } from "../room/RoomInvite";
-import { HudDialog } from "../battle/HudDialog";
-import { StatEditor } from "../battle/CombatantModal";
+import { OutcomeScene } from "../outcome/OutcomeScreen";
+import { BattleLog } from "../battle/BattleLog";
+import { gameReducer } from "../../game/reducer";
+import { createInitialState } from "../../domain/initial-state";
+import { CombatantModal } from "../battle/CombatantModal";
 import { CombatantCard } from "../battle/CombatantCard";
 import { BattleTurnBar } from "../battle/BattleTurnBar";
 import type { SharedCombatant } from "../room/room-client";
@@ -16,39 +19,48 @@ import type { SharedCombatant } from "../room/room-client";
 const teams = ["Lua", "Sol"];
 const team = (slot: number) => teams[Math.floor(slot / 2)];
 const hero = (id?: string) => heroCatalog.find((h) => h.id === id);
-function Life({ unit, close }: { unit: SharedCombatant; close: () => void }) {
+function ArenaEditor({ unit, close }: { unit: SharedCombatant; close: () => void }) {
   const { play, connected } = useTable()!;
-  const [hp, set] = useState(unit.hp);
+  const [state, dispatch] = useReducer(gameReducer, unit, (c) =>
+    gameReducer(
+      {
+        ...createInitialState(),
+        combatants: [
+          {
+            ...c,
+            baseAc: c.baseAc ?? c.ac,
+            statusExpiry: Object.fromEntries(
+              c.statuses.map((st) => [st, c.timedStatuses?.includes(st) ? 1 : null]),
+            ),
+          },
+        ],
+      },
+      { type: "SELECT_COMBATANT", combatantId: c.id },
+    ),
+  );
+  const draft = state.ui.modalDraft!;
   return (
-    <HudDialog
-      title={unit.name}
-      eyebrow="Ajustar combatente"
-      icon={<CharacterPortrait name={unit.name} />}
-      onDismiss={close}
-      showClose
-      actions={
-        <Button
-          disabled={!connected || hp === unit.hp}
-          onClick={() => {
-            play("adjust", { hp });
-            close();
-          }}
-        >
-          {hp === 0 ? "Confirmar nocaute" : "Confirmar"}
-        </Button>
-      }
-    >
-      <div className="combat-edit-body">
-        <StatEditor
-          label="Pontos de vida"
-          value={hp}
-          detail={"de " + unit.maxHp + " PV"}
-          icon="heart"
-          onAdjust={(delta) => set((v) => Math.min(unit.maxHp, Math.max(0, v + delta)))}
-          max={unit.maxHp}
-        />
-      </div>
-    </HudDialog>
+    <CombatantModal
+      combatant={{ ...state.combatants[0], ...draft }}
+      onClose={close}
+      disabled={!connected}
+      onConfirm={() => {
+        play("adjust", {
+          hp: draft.hp,
+          ac: draft.ac,
+          statuses: draft.statuses,
+          timedStatuses: draft.timedStatuses,
+          markers: draft.markers,
+        });
+        close();
+      }}
+      onAdjustHp={(delta) => dispatch({ type: "ADJUST_HP", delta })}
+      onAdjustAc={(delta) => dispatch({ type: "ADJUST_AC", delta })}
+      onToggleStatus={(status) => dispatch({ type: "TOGGLE_STATUS", status })}
+      timedStatuses={draft.timedStatuses ?? []}
+      onStatusTimed={(status, timed) => dispatch({ type: "SET_STATUS_TIMED", status, timed })}
+      onMarkersChange={(markers) => dispatch({ type: "SET_MARKERS_DRAFT", markers })}
+    />
   );
 }
 
@@ -57,7 +69,7 @@ function Draft({ show }: { show: (name: string) => void }) {
   const a = room.arena!,
     me = a.seats.find((s) => s.slot === a.slot);
   const selected = hero(me?.hero);
-  const count = a.seats.filter((s) => s.ready && s.online).length;
+
   return (
     <div className="draft">
       <div className="draft-teams">
@@ -111,57 +123,18 @@ function Draft({ show }: { show: (name: string) => void }) {
         ))}
       </div>
       <div className="draft-stage">
-        <div className="draft-focus" key={selected?.id}>
-          {selected && (
-            <div
-              className="draft-art"
-              style={{ backgroundImage: "url(" + characterArtPath(selected.name) + ")" }}
-            />
-          )}
-          <div>
-            <small>{selected ? selected.race + " · " + selected.className : "Arena 2×2"}</small>
-            <h1>
-              {selected?.name ??
-                (me
-                  ? "Escolha seu herói"
-                  : a.seats.length === 4
-                    ? "Espectador"
-                    : "Escolha sua dupla")}
-            </h1>
-            {selected && (
-              <div className="draft-stats">
-                <HudIcon name="heart" />
-                {selected.hp}
-                <HudIcon name="shield" />
-                {selected.ac}
-                <HudIcon name="initiative" />
-                {selected.initiative}
-                <button aria-label="Ver carta" onClick={() => show(selected.name)}>
-                  <HudIcon name="card" />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="draft-grid">
-          {heroCatalog.map((h) => {
-            const blocked = a.seats.some(
-              (s) => s.hero === h.id && s !== me && team(s.slot) === team(a.slot),
-            );
-            return (
-              <button
-                key={h.id}
-                aria-pressed={h === selected}
-                disabled={!connected || !me || me.ready || blocked}
-                data-blocked={blocked}
-                onClick={() => play("pick", { target: h.id })}
-              >
-                <CharacterPortrait name={h.name} />
-                <span>{h.name}</span>
-              </button>
-            );
-          })}
-        </div>
+        <HeroPicker
+          ids={selected ? [selected.id] : []}
+          title={
+            me ? "Escolha seu herói" : a.seats.length === 4 ? "Espectador" : "Escolha sua dupla"
+          }
+          eyebrow="Arena 2×2"
+          disabled={!connected || !me || me.ready}
+          isBlocked={(id) =>
+            a.seats.some((s) => s.hero === id && s !== me && team(s.slot) === team(a.slot))
+          }
+          onPick={(target) => play("pick", { target })}
+        />
         {me && (
           <div className="draft-actions">
             <button disabled={!connected} onClick={() => play("leave")}>
@@ -173,7 +146,6 @@ function Draft({ show }: { show: (name: string) => void }) {
             >
               {me.ready ? "Mudar escolha" : "Estou pronto"}
             </Button>
-            <small>{count}/4</small>
           </div>
         )}
       </div>
@@ -182,7 +154,7 @@ function Draft({ show }: { show: (name: string) => void }) {
 }
 
 export function ArenaScreen({ leave }: { leave: () => void }) {
-  const { room, d, connected, canAct, play } = useTable()!;
+  const { room, d, connected, play } = useTable()!;
   const a = room.arena!,
     lobby = !a.round,
     over = a.winner >= 0;
@@ -191,10 +163,25 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
   const seat = (id?: string) => a.seats.find((s) => "seat-" + s.slot === id);
   const active = seat(actor),
     self = room.combatants.find((c) => c.id === d.mine);
-  const [card, show] = useState(""),
-    [editing, edit] = useState(false);
+  const [card, setCard] = useState<{ name: string; id?: string } | null>(null);
+  const show = (name: string, id?: string) => setCard({ name, id });
+  const [editing, edit] = useState(false);
   const maySkip =
     connected && active && !active.online && self && team(active.slot) === team(a.slot);
+  if (over) {
+    const spectator = a.slot < 0;
+    const side = spectator ? a.winner : Math.floor(a.slot / 2);
+    const heroes = room.combatants.filter((c) => Math.floor(seat(c.id)!.slot / 2) === side);
+    return (
+      <OutcomeScene
+        result={side === a.winner ? "victory" : "defeat"}
+        heroes={heroes}
+        arena={{ winner: teams[a.winner], round: a.round, spectator }}
+      >
+        <Button onClick={leave}>Voltar ao menu</Button>
+      </OutcomeScene>
+    );
+  }
   const nav = (
     <nav className="arena-nav">
       <button onClick={leave}>‹ Sair</button>
@@ -214,13 +201,19 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
           {nav}
           <div className="battle-section-heading">
             <div>
-              <h2>{over ? "Vitória da " + teams[a.winner] : "Ordem de iniciativa"}</h2>
+              <h2>Ordem de iniciativa</h2>
             </div>
           </div>
           <BattleTurnBar
             turn={turn}
             activeName={active ? hero(active.hero)?.name + " · " + team(active.slot) : undefined}
-            onAdvance={canAct ? () => play("end") : maySkip ? () => play("passOffline") : undefined}
+            onAdvance={
+              connected && actor === d.mine && self
+                ? () => play("end")
+                : maySkip
+                  ? () => play("passOffline")
+                  : undefined
+            }
           />
           <div className="combat-list">
             {room.combatants.map((c, i) => {
@@ -232,7 +225,7 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
                   team={name}
                   combatant={{
                     ...c,
-                    baseAc: c.ac,
+                    baseAc: c.baseAc ?? c.ac,
                     race: name,
                     className: !s.online
                       ? "Offline"
@@ -242,29 +235,33 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
                   }}
                   position={i + 1}
                   currentTurn={c.id === actor}
-                  readOnly={over || !connected || self !== c}
+                  readOnly={!connected || self !== c}
                   onSelect={() => edit(true)}
                   onViewCard={show}
                 />
               );
             })}
           </div>
-          {over && a.host && (
-            <Button disabled={!connected} onClick={() => play("rematch")}>
-              Revanche
-            </Button>
-          )}
-          <details className="duel-log">
-            <summary>Registro do duelo</summary>
-            {a.events.map((line, i) => (
-              <p key={i}>{line}</p>
-            ))}
-          </details>
-          {editing && self && !over && <Life unit={self} close={() => edit(false)} />}
+          <BattleLog lines={a.events} />
+          {editing && self && <ArenaEditor unit={self} close={() => edit(false)} />}
         </section>
       )}
       {card && (
-        <CardViewer cardName={card === "Kael’thyr" ? "Kaelthyr" : card} onClose={() => show("")} />
+        <CardViewer
+          cardName={card.name === "Kael’thyr" ? "Kaelthyr" : card.name}
+          onClose={() => setCard(null)}
+          usage={
+            card.id && !lobby
+              ? {
+                  used: room.presentation?.abilityUses?.[card.id] ?? {},
+                  onChange:
+                    connected && card.id === d.mine
+                      ? (ability, delta) => play("use", { ability, delta })
+                      : undefined,
+                }
+              : undefined
+          }
+        />
       )}
     </main>
   );

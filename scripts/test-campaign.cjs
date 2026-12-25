@@ -49,7 +49,7 @@ async function run() {
     await fit();
     await click(/Ajustar Brok/i);
     await click(/−5 PV/);
-    await close();
+    await click(/^Confirmar$/);
     await click(/Abrir Poções/);
     await click(/^Usar$/);
     await button(host, /^Usar poção$/i).waitFor();
@@ -105,7 +105,7 @@ async function run() {
     await click(/Ajustar Rato Gigante/);
     await click(/−5 PV/);
     await click(/−5 PV/);
-    await close();
+    await click(/^Confirmar$/);
     await click(/Encerrar Sala/i);
     await roll(2);
     await click(/^Corrigir resultado$/);
@@ -124,7 +124,7 @@ async function run() {
     await click(/Ajustar Rato Gigante/);
     await click(/−5 PV/);
     await click(/−5 PV/);
-    await close();
+    await click(/^Confirmar$/);
     await click(/Encerrar Sala/i);
     await roll(10);
     await click(/^Continuar$/);
@@ -143,7 +143,7 @@ async function run() {
     assert.equal(await health.inputValue(), "65");
     await health.fill("0");
     await health.press("Enter");
-    await close();
+    await click(/^Confirmar$/);
     await host.locator('.finale[data-result="victory"]').waitFor();
     await fit();
     await click(/Voltar ao menu/);

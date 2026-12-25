@@ -30,7 +30,23 @@ class ArenaTest {
         int active=Integer.parseInt(view().at("/presentation/turn/combatantId").asText().substring(5));
         assertFalse(send(active,command("free").put("count",1).put("sides",20)));
         assertTrue(send(active,command("end")));
-        assertTrue(send(0,command("adjust").put("hp",10)));
+        var edit=command("adjust").put("hp",10).put("ac",15);
+        edit.putArray("statuses").add("Vantagem");
+        edit.putArray("timedStatuses").add("Vantagem");
+        edit.putArray("markers").addObject().put("id","one").put("icon","wave").put("color","#78bde8").put("value",2);
+        assertTrue(send(0,edit));
+        var skill=command("use").put("ability","Ataque Preciso · ação bônus · 2x por sala").put("delta",1);
+        assertTrue(send(0,skill)); assertTrue(send(0,skill)); assertFalse(send(0,skill));
+        arena=new Arena(arena.save());
+        assertEquals(15,arena.save().stats().get("seat-0").ac());
+        assertEquals(2,arena.save().uses().get("seat-0").get(skill.get("ability").asText()));
+        assertFalse(arena.save().uses().containsKey("seat-2"));
+        for(int n=0;n<4;n++){
+            int i=Integer.parseInt(view().at("/presentation/turn/combatantId").asText().substring(5));
+            assertTrue(send(i,command("end")));
+        }
+        assertTrue(arena.save().stats().get("seat-0").statuses().isEmpty());
+        assertEquals(1,arena.save().stats().get("seat-0").markers().get(0).value());
         assertEquals(30,arena.save().hp().get("seat-2"));
         assertEquals(10,arena.save().hp().get("seat-0"));
     }
@@ -59,8 +75,9 @@ class ArenaTest {
         assertEquals(0,arena.save().hp().get("seat-3"));
         assertTrue(send(2,command("adjust").put("hp",0)));
         assertEquals(0,arena.save().winner());
-        assertTrue(send(0,command("rematch")));
+        assertFalse(send(0,command("rematch")));
+        assertEquals("DEFEAT",arena.frame("ABCDEF","p2",false,online,mapper).path("phase").asText());
         assertFalse(send(0,roll));
-        assertEquals(0,view().at("/digital/rolls").size());
+        assertEquals(1,view().at("/digital/rolls").size());
     }
 }

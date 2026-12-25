@@ -141,7 +141,7 @@ describe("gameReducer", () => {
     expect(state.selectedHeroIds).toHaveLength(3);
   });
 
-  it("applies combatant edits immediately and keeps them when closing", () => {
+  it("keeps adjustments private until confirmation and logs one entry", () => {
     let state = stateWithHeroes();
     state = preparedDungeon();
     state = gameReducer(state, { type: "TOGGLE_MONSTER", monsterId: "goblin" });
@@ -149,13 +149,15 @@ describe("gameReducer", () => {
     state = gameReducer(state, { type: "SELECT_COMBATANT", combatantId: "eldrin" });
     state = gameReducer(state, { type: "ADJUST_HP", delta: -5 });
 
-    expect(state.combatants.find((unit) => unit.id === "eldrin")?.hp).toBe(20);
+    expect(state.combatants.find((unit) => unit.id === "eldrin")?.hp).toBe(25);
     expect(state.ui.modalDraft?.hp).toBe(20);
     const marker = { id: "test-marker", kind: "duration" as const, icon: "target" as const, color: "#e7a36c" as const, value: 3 };
     state = gameReducer(state, { type: "SET_MARKERS_DRAFT", markers: [marker] });
-    expect(state.combatants.find((unit) => unit.id === "eldrin")?.markers).toEqual([marker]);
-
-    state = gameReducer(state, { type: "CLOSE_COMBATANT" });
+    expect(state.combatants.find((unit) => unit.id === "eldrin")?.markers??[]).toEqual([]);
+    const cancelled = gameReducer(state,{type:"CLOSE_COMBATANT"});
+    expect(cancelled.game?.heroProgress.eldrin.hp).toBe(25);
+    state = gameReducer(state, { type: "CONFIRM_COMBATANT" });
+    expect(state.game?.history.at(-1)?.payload?.text).toContain("25 → 20 PV");
     expect(state.combatants.find((unit) => unit.id === "eldrin")?.markers).toEqual([marker]);
     expect(state.ui.selectedId).toBeNull();
     expect(state.combatants.find((unit) => unit.id === "eldrin")?.hp).toBe(20);

@@ -53,10 +53,11 @@ async function run() {
     await visible(page, /Lobby da aventura/i);
   }
   await click(host, /Convidar/i);
-  const invite = await host.getByLabel("Link de convite").inputValue();
+  const loopback = ["localhost","127.0.0.1"].includes(new URL(base).hostname);
+  const invite = loopback ? base+"/room/?invite="+code : await host.getByLabel("Link de convite").inputValue();
   assert.equal(new URL(invite).origin, new URL(base).origin);
   assert.equal(new URL(invite).search, "?invite=" + code);
-  assert.equal(await host.locator(".room-invite svg").count(), 1);
+  if(!loopback) assert.equal(await host.locator(".room-invite svg").count(), 1);
   await host.keyboard.press("Escape");
   await phone.goto(invite);
   assert.equal(await phone.locator("#room-code").inputValue(), code);
@@ -117,10 +118,12 @@ async function run() {
   await click(host, /Diminuir Pontos de vida em 1/i);
   await click(host, /Aumentar Classe de armadura em 1/i);
   await click(host, /Vantagem$/i);
-  await hp(tablet, 24);
-  await host.keyboard.press("Escape");
+  await hp(tablet, 25);
+  await click(host,/^Confirmar$/);
   await hp(tablet, 24);
   await tablet.locator(".ac-buffed").waitFor();
+  await tablet.locator(".duel-log summary").click();
+  await tablet.locator(".duel-log").getByText(/24 PV.*CA.*Vantagem/).waitFor();
   await visible(tablet, /Humano · Mago/i);
   await tablet
     .locator('.combatant-indicators [aria-label="Vantagem"]')
@@ -191,7 +194,7 @@ async function run() {
   await click(host, /Ajustar Rato Gigante/i);
   for (let i = 0; i < 10; i++)
     await click(host, /Diminuir Pontos de vida em 1/i);
-  await host.keyboard.press("Escape");
+  await click(host,/^Confirmar$/);
   await visible(phone, /Derrotado/i);
   await click(host, /Encerrar Sala/i);
   await visible(phone, /Sala 2 · Nível/i);

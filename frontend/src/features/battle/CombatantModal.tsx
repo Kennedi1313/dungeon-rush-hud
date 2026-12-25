@@ -1,3 +1,4 @@
+import { Button } from "../../components/ui/Button";
 import { useRef, useState } from "react";
 import type { Combatant, StatusName } from "../../domain/types";
 import type { CombatMarker } from "../../domain/combat-markers";
@@ -12,6 +13,8 @@ import { statuses, statusDescriptions } from "../../domain/statuses";
 
 type Props = {
   combatant: Combatant;
+  onConfirm: () => void;
+  disabled?: boolean;
   onClose: () => void;
   onAdjustHp: (delta: number) => void;
   onAdjustAc: (delta: number) => void;
@@ -23,7 +26,7 @@ type Props = {
 
 export function CombatantModal({
   combatant,
-  onClose,
+  onClose, onConfirm, disabled,
   onAdjustHp,
   onAdjustAc,
   onToggleStatus,
@@ -35,6 +38,7 @@ export function CombatantModal({
     <HudDialog
       title={combatant.name}
       eyebrow="Ajustar combatente"
+      actions={<><Button variant="secondary" onClick={onClose}>Cancelar</Button><Button disabled={disabled} onClick={onConfirm}>Confirmar</Button></>}
       wide
       showClose
       onDismiss={onClose}
@@ -102,7 +106,7 @@ export function CombatantModal({
   );
 }
 
-export function StatEditor({
+function StatEditor({
   label,
   value,
   detail,

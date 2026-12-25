@@ -17,6 +17,8 @@ import { Button } from "../../components/ui/Button";
 import { CombatantCard } from "./CombatantCard";
 import { CombatantModal } from "./CombatantModal";
 import { ConfirmationDialog } from "./ConfirmationDialog";
+import { BattleLog } from "./BattleLog";
+import { battleLines } from "../../domain/battle-log";
 import { useState } from "react";
 import { CardViewer, cardNames } from "../cards/CardViewer";
 
@@ -26,6 +28,7 @@ type Props = {
   onUsePotion: (id: string) => void;
   onUseMana: (choices: ManaChoice[]) => void;
   onChangeAbilityUsage: (combatantId: string, abilityName: string, delta: 1 | -1) => void;
+  onConfirm: () => void;
   onClose: () => void;
   onAdjustHp: (delta: number) => void;
   onAdjustAc: (delta: number) => void;
@@ -46,7 +49,7 @@ export function BattleScreen({
   onUsePotion,
   onUseMana,
   onChangeAbilityUsage,
-  onClose,
+  onClose, onConfirm,
   onAdjustHp,
   onAdjustAc,
   onToggleStatus,
@@ -121,9 +124,11 @@ export function BattleScreen({
         <div className="action-stack compact-actions battle-actions">
           {roomCleared && <Button onClick={onAdvanceRoom}><HudIcon name="check" /> Encerrar Sala</Button>}
         </div>
+        <BattleLog lines={battleLines(state.game)}/>
         {editableSelected && (
           <CombatantModal
             combatant={editableSelected}
+            onConfirm={onConfirm}
             onClose={onClose}
             onAdjustHp={onAdjustHp}
             onAdjustAc={onAdjustAc}

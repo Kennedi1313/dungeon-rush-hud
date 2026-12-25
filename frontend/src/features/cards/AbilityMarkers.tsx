@@ -35,6 +35,7 @@ export function AbilityMarkers({ title, attackRoll, usage, defaultAction = false
       {limit !== undefined && usage ? <span
         className={`ability-marker ability-use-counter ${usage.onChange ? "has-control" : ""} ${markers.kiPool ? "marker-ki" : "marker-room"}`}
         title={markers.kiPool ? "Ki restante" : "Usos restantes"}>
+          {usage.onChange && remaining !== undefined && remaining < limit && <button type="button" aria-label={`Devolver uso de ${markers.name}`} onClick={()=>usage.onChange?.(title,-1)}>+</button>}
           <span aria-label={`${remaining} de ${limit} restantes`}>{remaining}</span>
         {usage.onChange && (
           <button type="button" disabled={remaining === 0} aria-label={`Gastar uso de ${markers.name}`}

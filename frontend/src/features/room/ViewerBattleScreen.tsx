@@ -4,6 +4,7 @@ import { OutcomeScene } from "../outcome/OutcomeScreen";
 import { useState } from "react";
 import { useTable } from "../dice/Table";
 import { PotionHand } from "../battle/PotionHand";
+import { BattleLog } from "../battle/BattleLog";
 import { BattleTurnBar } from "../battle/BattleTurnBar";
 import { TurnNoticeDialog } from "../battle/TurnNoticeDialog";
 import { TrapHand } from "../battle/TrapHand";
@@ -149,6 +150,7 @@ export function ViewerBattleScreen({
             />
           ))}
         </div>
+        <BattleLog lines={presentation?.battleLog}/>
         <div className="action-stack compact-actions battle-actions">
           <Button variant="secondary" onClick={onBack}>
             Sair da sala

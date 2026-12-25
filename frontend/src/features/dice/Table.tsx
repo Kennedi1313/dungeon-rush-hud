@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { heroCatalog } from "../../data/heroes";
+import { HeroPicker } from "../hero-selection/HeroPicker";
 import { CharacterSelectCard } from "../../components/ui/CharacterSelectCard";
 import { Button } from "../../components/ui/Button";
 import { HudOverlay } from "../../components/ui/HudOverlay";
@@ -161,7 +162,7 @@ export function Party({ leave }: { leave: () => void }) {
           </small>
           <h1>{master ? "Grupo da aventura" : "Escolha seu herói"}</h1>
         </header>
-        <div className="selection-grid">
+        {!master?<div className="campaign-picker"><HeroPicker ids={d.mine?[d.mine]:[]} title="Escolha seu herói" disabled={!connected||d.locked} isBlocked={id=>id!==d.mine&&(d.heroes.includes(id)||(!d.mine&&d.heroes.length>=3))} onPick={hero=>play("pick",{hero})}/></div>:<div className="selection-grid">
           {heroCatalog.map((h) => {
             const picked = d.heroes.includes(h.id),
               mine = d.mine === h.id;
@@ -195,7 +196,7 @@ export function Party({ leave }: { leave: () => void }) {
               />
             );
           })}
-        </div>
+        </div>}
         <div className="action-stack compact-actions dice-party-actions">
           <Button
             variant="secondary"
