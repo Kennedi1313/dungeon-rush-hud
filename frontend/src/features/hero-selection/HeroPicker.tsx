@@ -22,11 +22,11 @@ export function HeroPicker({
   const [card, show] = useState("");
   return (
     <>
-      {" "}
       <div className="draft-focus" key={selected?.id}>
         {selected && (
           <div
             className="draft-art"
+            data-hero={selected.id}
             style={{ backgroundImage: "url(" + characterArtPath(selected.name) + ")" }}
           />
         )}

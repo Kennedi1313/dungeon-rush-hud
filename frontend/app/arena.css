@@ -124,7 +124,7 @@
   border-radius: 0;
   margin: 0;
   background-size: cover;
-  background-position: center 15%;
+  background-position: center top;
 }
 .ar-seat .character-portrait {
   width: 38%;
@@ -170,6 +170,22 @@
   background: center 4% / cover;
   mask-image: radial-gradient(ellipse 51% 78% at 50% 44%, #000 52%, transparent 98%);
   animation: focus-in 0.38s ease-out;
+}
+.draft-art:is(
+  [data-hero="brok"],
+  [data-hero="cedric"],
+  [data-hero="thorgar"],
+  [data-hero="echo"],
+  [data-hero="morghena"],
+  [data-hero="atlas"]
+) {
+  background-position: center top;
+}
+.draft-art[data-hero="lysenda"] {
+  background-position: center 12%;
+}
+.draft-art {
+  transform-origin: center top;
 }
 @keyframes focus-in {
   from {
@@ -228,7 +244,7 @@
   position: absolute;
   inset: 0;
   background-size: 150%;
-  background-position: center 2%;
+  background-position: center top;
 }
 .draft-grid button span:last-child {
   position: absolute;
