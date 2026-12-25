@@ -30,6 +30,7 @@ export function RoomScreen({
     () => true,
     () => false,
   );
+  const [arena,setArena]=useState(false);
   const [digital, setDigital] = useState(false);
   const invited = invite && /^[A-Z2-9]{6}$/i.test(invite) ? invite.toUpperCase() : "";
   const [code, setCode] = useState(invited);
@@ -55,11 +56,11 @@ export function RoomScreen({
       if (mode === "resume" && saved) {
         const restored = await resumeRoom(saved, request.signal);
         if (!request.signal.aborted)
-          onConnected({ ...saved, digital: restored.digital ?? saved.digital }, restored.save);
+          onConnected({ ...saved, arena: restored.arena ?? saved.arena, digital: restored.digital ?? saved.digital }, restored.save);
         return;
       }
       const access = await (mode === "create"
-        ? createRoom(request.signal, digital)
+        ? createRoom(request.signal, digital, arena)
         : joinRoom(code, request.signal));
       if (request.signal.aborted) return;
       onConnected(access);
@@ -103,7 +104,7 @@ export function RoomScreen({
           </header>
           {recent && !invited && (
             <Button variant="secondary" disabled={!!loading} onClick={() => void connect("resume")}>
-              Retomar sala {recent.roomCode} · {recent.role === "MASTER" ? "Mestre" : "Jogador"}
+              Retomar sala {recent.roomCode} · {recent.arena ? "Arena" : recent.role === "MASTER" ? "Mestre" : "Jogador"}
             </Button>
           )}
           <div className="multiplayer-entry-options">
@@ -117,7 +118,10 @@ export function RoomScreen({
                     <h2>Criar sala</h2>
                   </div>
                 </div>
-                <div className="dice-mode" role="group" aria-label="Dados da sala">
+                <div className="dice-mode" role="group" aria-label="Modo de jogo">
+                  {["Dungeon", "⚔ Arena 2×2"].map((label,i)=><button key={label} type="button" disabled={!!loading} aria-pressed={arena===!!i} onClick={()=>setArena(!!i)}>{label}</button>)}
+                </div>
+                {!arena && <div className="dice-mode" role="group" aria-label="Dados da sala">
                   {["Dados físicos", "Dados digitais"].map((label, i) => (
                     <button
                       key={label}
@@ -129,13 +133,13 @@ export function RoomScreen({
                       {label}
                     </button>
                   ))}
-                </div>
+                </div>}
                 <Button
                   disabled={Boolean(loading)}
                   onClick={() => void connect("create")}
                 >
                   <HudIcon name="play" />{" "}
-                  {loading === "create" ? "Criando..." : "Criar sala como mestre"}
+                  {loading === "create" ? "Criando..." : arena ? "Criar arena 2×2" : "Criar sala como mestre"}
                 </Button>
               </section>
             )}

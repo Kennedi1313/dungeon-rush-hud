@@ -13,6 +13,7 @@ function RoomRouteContent() {
   const { dispatch } = useGame();
   function handleConnected(access: RoomAccess, save?: import("../../src/domain/types").AppState) {
     saveRoomAccess(access);
+    if (access.arena) return router.replace("/room?code=" + access.roomCode);
     if (access.role === "MASTER" && save) {
       dispatch({ type: "HYDRATE", state: save });
       const screen = save.ui.screen;

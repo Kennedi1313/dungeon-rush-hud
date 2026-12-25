@@ -56,14 +56,18 @@ export function GameProvider({ children }: PropsWithChildren) {
     latest.current = state;
   }, [state]);
   useEffect(() => {
-    let current = readRoomAccess();
+    const dungeonAccess = () => {
+      const a = readRoomAccess();
+      return a?.arena && a.role === "MASTER" ? null : a;
+    };
+    let current = dungeonAccess();
     const local = readPersistedState(localStorage);
     // Masters keep their tab's checkpoint separate from the browser's local campaign.
     const master = current?.role === "MASTER";
     const saved = master ? readPersistedState(sessionStorage) ?? local : local;
     if (saved) dispatch({ type: "HYDRATE", state: saved });
     const refresh = () => {
-      const next = readRoomAccess();
+      const next = dungeonAccess();
       if (current?.role === "MASTER" && !next) {
         sessionStorage.removeItem(STORAGE_KEY);
         dispatch({ type: "HYDRATE", state: readPersistedState(localStorage) ?? createInitialState() });

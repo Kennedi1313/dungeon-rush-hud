@@ -1,5 +1,6 @@
 "use client";
 
+import { ArenaScreen } from "../../src/features/arena/ArenaScreen";
 import { Party, TableProvider } from "../../src/features/dice/Table";
 import { useRef, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -39,7 +40,7 @@ export function RoomLobbyContent() {
 
   useEffect(() => {
     if (!access || access.roomCode !== code) return;
-    if (access.role === "MASTER") {
+    if (access.role === "MASTER" && !access.arena) {
       router.replace("/new-game/heroes");
       return;
     }
@@ -73,7 +74,7 @@ export function RoomLobbyContent() {
         </section>
       </main>
     );
-  if (access.role === "MASTER") return null;
+  if (access.role === "MASTER" && !access.arena) return null;
   if (connection === "Sala aberta em outra aba") return (
     <main className="app-shell"><section className="screen room-entry-screen panel">
       <h1 className="page-title">{connection}</h1>
@@ -123,7 +124,7 @@ export function RoomLobbyContent() {
           </button>
         </aside>
       )}
-      {room.digital && room.presentation?.screen === "lobby" ? (
+      {room.arena ? <ArenaScreen key={room.arena.match} leave={leave}/> : room.digital && room.presentation?.screen === "lobby" ? (
         <Party leave={leave} />
       ) : room.presentation &&
         ["lobby", "door", "preparation"].includes(room.presentation.screen) ? (

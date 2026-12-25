@@ -71,7 +71,10 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
             return active;
         });
         for (var peer : replaced) {
-            try { peer.close(new CloseStatus(4409, "Session resumed elsewhere")); }
+            try {
+                send(peer, new TextMessage("SESSION_REPLACED"));
+                peer.close(new CloseStatus(4409, "Session resumed elsewhere"));
+            }
             catch (IOException | IllegalStateException ignored) { }
         }
         broadcast(room.code());
@@ -110,7 +113,9 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
         if (command == null) return;
         boolean master = session.getAttributes().get("role") == PlayerRole.MASTER;
         var table = roomService.table(roomCode);
-        if (table != null && "PLAY".equals(command.type())) {
+        var arena = roomService.arena(roomCode);
+        if (arena != null && !"PLAY".equals(command.type())) return;
+        if ((arena != null || table != null) && "PLAY".equals(command.type())) {
             var peers = sessionsByRoom.get(roomCode);
             if (peers == null) return;
             var tokens = onlineTokens(peers);
@@ -170,6 +175,16 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
             var active = sessions.stream().filter(WebSocketSession::isOpen).toList();
             int viewers = (int) active.stream().filter(s -> s.getAttributes().get("role") == PlayerRole.VIEWER).count();
             var state = roomService.snapshot(code, active.size() > viewers, viewers);
+            var arena = roomService.arena(code);
+            if (arena != null) {
+                var tokens = onlineTokens(sessions);
+                for (var peer : active) {
+                    var frame = arena.frame(code, (String) peer.getAttributes().get("token"),
+                            peer.getAttributes().get("role") == PlayerRole.MASTER, tokens, objectMapper);
+                    send(peer,new TextMessage(objectMapper.writeValueAsString(frame)));
+                }
+                return;
+            }
             var table = roomService.table(code);
             if (table != null) {
                 var tokens = onlineTokens(sessions);

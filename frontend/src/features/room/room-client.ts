@@ -9,7 +9,7 @@ export type RoomAccess = {
   roomCode: string;
   token: string;
   role: "MASTER" | "VIEWER";
-  digital?: boolean;
+  arena?: boolean; digital?: boolean;
 };
 export const ROOM_ACCESS_KEY = "dungeon-rush-room";
 export const ROOM_ACCESS_EVENT = "dungeon-rush-room-changed";
@@ -38,7 +38,7 @@ export function recentAccess(code?: string): RoomAccess | null {
 }
 
 export function resumeRoom(access: RoomAccess, signal?: AbortSignal) {
-  return request<{ save?: AppState; digital?: boolean }>(`/rooms/${access.roomCode}/resume`, {
+  return request<{ save?: AppState; arena?: boolean; digital?: boolean }>(`/rooms/${access.roomCode}/resume`, {
     method: "POST",
     headers: { "X-Room-Token": access.token },
     signal,
@@ -112,6 +112,7 @@ export type RoomPresentation = {
   roomOutcomes: Record<number, RoomOutcome>;
 };
 export type RoomState = {
+  arena?: {host:boolean;slot:number;round:number;winner:number;match:number;events:string[];seats:{slot:number;hero:string;ready:boolean;online:boolean}[]};
   type: "ROOM_STATE";
   digital?: Digital;
   roomCode: string;
@@ -267,12 +268,12 @@ export async function waitForBackend(
   throw new Error("Servidor indisponível. Confira sua conexão e tente novamente.");
 }
 
-export async function createRoom(signal?: AbortSignal, digital = false) {
-  const access = await request<RoomAccess>(digital ? "/rooms?digital=true" : "/rooms", {
+export async function createRoom(signal?: AbortSignal, digital = false, arena = false) {
+  const access = await request<RoomAccess>(arena ? "/rooms?arena=true" : digital ? "/rooms?digital=true" : "/rooms", {
     method: "POST",
     signal,
   });
-  return { ...access, digital };
+  return { ...access, arena, digital };
 }
 export function joinRoom(code: string, signal?: AbortSignal) {
   return request<RoomAccess>(`/rooms/${encodeURIComponent(code)}/join`, { method: "POST", signal });

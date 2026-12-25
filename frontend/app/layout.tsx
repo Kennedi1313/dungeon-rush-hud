@@ -3,6 +3,7 @@ import "./globals.css";
 import "./adventure.css";
 import "./encounter.css";
 import "./dice.css";
+import "./arena.css";
 import { GameProvider } from "../src/game/GameProvider";
 
 export const metadata: Metadata = {

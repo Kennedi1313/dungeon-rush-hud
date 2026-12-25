@@ -21,6 +21,7 @@ public class RoomService {
     private final Map<String, JsonNode> presentations = new ConcurrentHashMap<>();
     private final Map<String, String> viewerTokens = new ConcurrentHashMap<>();
 
+    private final Map<String, Arena> arenas = new ConcurrentHashMap<>();
     private final Map<String, DigitalTable> tables = new ConcurrentHashMap<>();
 
     private final Map<String, JsonNode> games = new ConcurrentHashMap<>();
@@ -32,6 +33,8 @@ public class RoomService {
     @org.springframework.beans.factory.annotation.Autowired
     RoomService(RoomStore store) { this.store = store.enabled() ? store : null; }
 
+    synchronized Arena arena(String code) { return arenas.get(code); }
+
     synchronized DigitalTable table(String code) { return tables.get(code); }
 
     synchronized JsonNode resume(String code, String token) {
@@ -42,6 +45,11 @@ public class RoomService {
     synchronized void play(String code, String token, JsonNode payload, java.util.Set<String> online) {
         var room = authenticate(code,token);
         var table = tables.get(code);
+        var arena = arenas.get(code);
+        if (arena != null) {
+            if (arena.play(token,room.masterToken().equals(token),payload,online)) persist(code);
+            return;
+        }
         if(table == null || !online.contains(room.masterToken())) return;
         var before = table.save();
         table.play(token,room.masterToken().equals(token),payload,online);
@@ -54,11 +62,12 @@ public class RoomService {
         long version = versions.getOrDefault(code,0L);
         try {
             store.write(new RoomStore.Save(rooms.get(code),presentations.get(code),games.get(code),
-                    table == null ? null : table.save()), version);
+                    table == null ? null : table.save(), arenas.containsKey(code) ? arenas.get(code).save() : null), version);
             versions.put(code,version+1);
         } catch(RuntimeException failure) {
             rooms.remove(code);
             tables.remove(code);
+            arenas.remove(code);
             games.remove(code);
             presentations.remove(code);
             versions.remove(code);
@@ -73,6 +82,7 @@ public class RoomService {
         if(stored == null) return null;
         var data = stored.save();
         room = data.room();
+        if (data.arena() != null) arenas.put(code, new Arena(data.arena()));
         if(data.digital()!=null) tables.put(code,DigitalTable.restore(data.digital(),room,data.view()));
         if(data.view()!=null && data.view().isObject()) presentations.put(code,data.view());
         if(data.game()!=null && data.game().isObject()) games.put(code,data.game());
@@ -84,7 +94,9 @@ public class RoomService {
 
     public RoomResponses.RoomAccessResponse createRoom() { return createRoom(false); }
 
-    public synchronized RoomResponses.RoomAccessResponse createRoom(boolean digital) {
+    public RoomResponses.RoomAccessResponse createRoom(boolean digital) { return createRoom(digital,false); }
+
+    public synchronized RoomResponses.RoomAccessResponse createRoom(boolean digital, boolean arena) {
         String code;
         do {
             code = generateCode();
@@ -92,7 +104,8 @@ public class RoomService {
 
         String masterToken = UUID.randomUUID().toString();
         Room room = new Room(code, masterToken, RoomPhase.ROOM_PREPARATION, 1, Instant.now(), List.of(), List.of());
-        if (digital) tables.put(code, new DigitalTable());
+        if (arena) arenas.put(code, new Arena());
+        else if (digital) tables.put(code, new DigitalTable());
         rooms.put(code, room);
         persist(code);
         return new RoomResponses.RoomAccessResponse(code, masterToken, PlayerRole.MASTER);

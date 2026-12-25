@@ -77,3 +77,15 @@ it("não disputa a sala com outra aba que retomou a sessão", () => {
   expect(status).toHaveBeenLastCalledWith("Sala aberta em outra aba");
   channel.stop();
 });
+
+it("encerra a aba antiga mesmo se o proxy descartar o código de fechamento", () => {
+  const status = vi.fn();
+  const channel = connectRoom(access, { status, receive: vi.fn() });
+  peers[0].snapshot();
+  peers[0].onmessage?.({data:"SESSION_REPLACED"});
+  peers[0].onclose?.({code:1006});
+  vi.advanceTimersByTime(60000);
+  expect(peers).toHaveLength(1);
+  expect(status).toHaveBeenLastCalledWith("Sala aberta em outra aba");
+  channel.stop();
+});

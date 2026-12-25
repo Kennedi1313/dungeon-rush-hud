@@ -47,6 +47,11 @@ export function connectRoom(access: RoomAccess, callbacks: Callbacks) {
       if (socket !== peer) return;
       lastReply = Date.now();
       if (event.data === "PONG") return;
+      if (event.data === "SESSION_REPLACED") {
+        stop();
+        callbacks.status("Sala aberta em outra aba");
+        return;
+      }
       let room: RoomState;
       try {
         room = JSON.parse(event.data);

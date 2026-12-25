@@ -42,6 +42,20 @@ final class DigitalTable {
         return table;
     }
 
+    static DigitalTable forArena() {
+        var table = new DigitalTable();
+        table.room = 1;
+        return table;
+    }
+
+    static DigitalTable restoreArena(Save save) {
+        var table = new DigitalTable();
+        table.history.addAll(save.history());
+        table.seq = save.seq();
+        table.room = 1;
+        return table;
+    }
+
     private String screen() { return view.path("screen").asText(); }
     private String actor() { return view.path("turn").path("combatantId").asText(); }
     private boolean living(String id) {
@@ -94,7 +108,7 @@ final class DigitalTable {
         return roll(who, label, sides, count, mod, secret, "normal");
     }
 
-    private ObjectNode roll(String who, String label, int sides, int count, int mod, boolean secret, String mode) {
+    synchronized ObjectNode roll(String who, String label, int sides, int count, int mod, boolean secret, String mode) {
         var event = draw(who,label,sides,count,mod,secret,mode);
         remember(event);
         return event;
@@ -208,22 +222,23 @@ final class DigitalTable {
             if (unit != null && !unit.statuses().contains("Atordoado")) potion(p);
             return;
         }
-        if("free".equals(op) && (master || controls)){
-            int sides=p.path("sides").asInt(),count=p.path("count").asInt(),mod=p.path("mod").asInt();
-            if(!DICE.contains(sides)||count<1||count>12||mod< -99||mod>99)return;
-            String mode = p.path("mode").asText("normal");
-            String label = switch (mode) {
-                case "normal" -> "Rolagem livre";
-                case "advantage" -> "Vantagem";
-                case "disadvantage" -> "Desvantagem";
-                default -> null;
-            };
-            if (label == null || (!mode.equals("normal") && (sides != 20 || count != 2))) return;
-            long now=System.currentTimeMillis();
-            if(now-cooldown.getOrDefault(token,0L)<1200)return;
-            cooldown.put(token,now);
-            roll(master?"master":mine,label,sides,count,mod,master && p.path("secret").asBoolean(),mode);
-            return;
-        }
+        if ("free".equals(op) && (master || controls)) freeRoll(token, master, mine, p);
+    }
+
+    synchronized void freeRoll(String token, boolean master, String mine, JsonNode p) {
+        int sides=p.path("sides").asInt(),count=p.path("count").asInt(),mod=p.path("mod").asInt();
+        if(!DICE.contains(sides)||count<1||count>12||mod< -99||mod>99)return;
+        String mode = p.path("mode").asText("normal");
+        String label = switch (mode) {
+            case "normal" -> "Rolagem livre";
+            case "advantage" -> "Vantagem";
+            case "disadvantage" -> "Desvantagem";
+            default -> null;
+        };
+        if (label == null || (!mode.equals("normal") && (sides != 20 || count != 2))) return;
+        long now=System.currentTimeMillis();
+        if(now-cooldown.getOrDefault(token,0L)<1200)return;
+        cooldown.put(token,now);
+        roll(master?"master":mine,label,sides,count,mod,master && p.path("secret").asBoolean(),mode);
     }
 }

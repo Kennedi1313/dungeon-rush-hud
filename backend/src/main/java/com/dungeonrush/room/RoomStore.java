@@ -20,7 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 final class RoomStore implements AutoCloseable {
-    record Save(Room room, JsonNode view, JsonNode game, DigitalTable.Save digital) {}
+    record Save(Room room, JsonNode view, JsonNode game, DigitalTable.Save digital, Arena.Save arena) {}
     record Version(long version, Save save) {}
     private final ObjectMapper mapper;
     private final HikariDataSource pool;

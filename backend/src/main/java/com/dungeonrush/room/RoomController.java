@@ -18,8 +18,9 @@ public class RoomController {
     }
 
     @PostMapping
-    public RoomResponses.RoomAccessResponse createRoom(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean digital) {
-        return roomService.createRoom(digital);
+    public RoomResponses.RoomAccessResponse createRoom(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean digital,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean arena) {
+        return roomService.createRoom(digital, arena);
     }
 
     @PostMapping("/{code}/join")
@@ -32,6 +33,7 @@ public class RoomController {
             @org.springframework.web.bind.annotation.RequestHeader("X-Room-Token") String token) {
         String id=normalizeCode(code);
         var room = roomService.authenticate(id,token);
+        if (roomService.arena(id) != null) return java.util.Map.of("arena",true);
         if (!room.masterToken().equals(token)) return java.util.Map.of("role","VIEWER");
         var state = roomService.resume(id,token);
         return java.util.Map.of("digital",roomService.table(id)!=null,

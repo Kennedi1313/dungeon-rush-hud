@@ -21,6 +21,10 @@ type Table = {
 const Context = createContext<Table | null>(null);
 export const useTable = () => useContext(Context);
 function nameOf(room: RoomState, id: string) {
+  if (room.arena) {
+    const seat = room.arena.seats.find(s => "seat-" + s.slot === id);
+    if (seat) return heroCatalog.find(h=>h.id===seat.hero)?.name + (seat.slot<2?" · Lua":" · Sol");
+  }
   return (
     room.combatants.find((c) => c.id === id)?.name ??
     heroCatalog.find((h) => h.id === id)?.name ??
@@ -38,7 +42,7 @@ function summary(room: RoomState, r: Roll) {
         {nameOf(room, r.who)} · {r.label}
       </b>
       <small>
-        Sala {r.room} {formula(r)}{" "}
+        {room.arena ? "Arena" : "Sala " + r.room} {formula(r)}{" "}
         {r.kept !== undefined ? (
           <span className="dice-pair">
             {r.values.map((n, i) =>
@@ -139,7 +143,7 @@ export function TableProvider({
   return (
     <Context.Provider value={table}>
       {children}
-      <Effects key={room.currentRoom} {...table} />
+      <Effects key={room.arena?.match ?? room.currentRoom} {...table} />
       {d.locked && room.phase === "BATTLE" && !room.presentation?.pendingTrapNotice && (
         <Tray key={d.turn} {...table} />
       )}
@@ -219,6 +223,7 @@ export function Party({ leave }: { leave: () => void }) {
 }
 function Vacancies() {
   const { room, d, master, connected, play } = useTable()!;
+  if (room.arena) return null;
   return (
     <>
       {" "}
@@ -295,7 +300,8 @@ export function TrapRoll({ dc }: { dc: number }) {
   );
 }
 function Tray({ room, d, master, play, canAct, connected }: Table) {
-  const heroBonus = master ? 0 : Number(heroCatalog.find(hero => hero.id === d.mine)?.bonus ?? 0);
+  const mine = room.arena?.seats.find(s=>s.slot===room.arena?.slot)?.hero ?? d.mine;
+  const heroBonus = master ? 0 : Number(heroCatalog.find(hero => hero.id === mine)?.bonus ?? 0);
   const bonusInput = useRef<HTMLInputElement>(null);
   const [cooling, setCooling] = useState(false);
   useEffect(() => {
