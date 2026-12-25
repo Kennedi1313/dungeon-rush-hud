@@ -42,54 +42,134 @@ Algumas decisões importantes:
 - **estrutura orientada a features** para agrupar componentes por fluxo do produto;
 - **componentes compartilhados** para elementos de interface recorrentes, como botões e cabeçalhos;
 - **persistência validada** no `localStorage`, evitando confiar diretamente em dados serializados;
-- **exportação estática** para publicar a aplicação no GitHub Pages.
+- **exportação estática** para publicar o frontend no GitHub Pages;
+- **Spring Boot + WebSocket** para sincronizar as partidas em tempo real;
+- **separação entre Mestre e Player** para proteger as ações administrativas.
 
-O estado da partida é local e persistido no navegador. Essa escolha mantém a experiência rápida, simples de executar e adequada ao escopo atual do HUD.
+A campanha local fica no navegador. O mestre pode pausar uma sala multiplayer sem substituir a campanha local. Para retornar à campanha, use **Continuar** no menu inicial. Para voltar à mesa, abra **Multiplayer** e escolha **Retomar sala**.
 
 ## Stack
 
-- Next.js
-- React
-- TypeScript
-- CSS
-- Vitest
-- ESLint
-- Prettier
+- Frontend: Next.js, React, TypeScript, CSS, Vitest, ESLint e Prettier;
+- Backend: Java 21, Spring Boot, WebSocket e Docker.
 
 ## Estrutura
 
 ```text
-app/                         rotas do Next.js App Router
-src/components/              componentes compartilhados
-src/data/                     catálogos estáticos do jogo
-src/domain/                   tipos e estado inicial do domínio
-src/features/                telas organizadas por fluxo
-src/game/                    provider, reducer e persistência
-tests/                       testes de reducer e persistência
-public/assets/               imagens usadas pelo HUD
+frontend/app/                rotas do Next.js App Router
+frontend/src/                componentes, dados, domínio e estado do frontend
+frontend/tests/              testes do frontend
+frontend/public/assets/      imagens usadas pelo HUD
+backend/src/                 aplicação Spring Boot
+backend/Dockerfile           imagem usada no deploy do backend
 ```
 
-## Executar localmente
+## Multiplayer pela internet
+
+O site e o servidor podem rodar juntos no mesmo endereço HTTPS. O mestre controla o HUD e os convidados acompanham a partida ao vivo. O modo online tem salas próprias, separadas do modo Wi-Fi.
+
+### Hospedar no computador do mestre
+
+Use Node.js 22 ou superior, JDK 21 e o ngrok instalado e configurado no computador. Na raiz do projeto, execute:
 
 ```bash
-npm install
-npm run dev
+npm --prefix frontend ci
+npm run start:online
 ```
 
-Depois, abra [http://localhost:3000](http://localhost:3000).
+A inicialização recompila o jogo para incluir as últimas alterações.
+
+1. Abra o link HTTPS exibido no terminal. Se aparecer o aviso inicial do ngrok, confira o endereço e selecione **Visit Site**.
+2. Escolha **Dados físicos** ou **Dados digitais**, clique em **Criar sala como mestre** e depois em **Convidar**.
+3. Compartilhe o link ou o QR Code somente com o grupo. Qualquer pessoa com o convite pode entrar. O convite contém apenas o código da sala.
+4. Os amigos abrem o convite e tocam em **Entrar**. Eles podem usar outra rede ou dados móveis.
+
+Com dados digitais, até três jogadores escolhem um herói cada. O mestre inicia a partida quando o grupo estiver pronto. Na Porta da Sorte vale a primeira rolagem de um herói vivo. Na armadilha, cada herói vivo testa a própria sorte. O mestre aplica os efeitos.
+
+Na batalha, o botão **Dados** fica dourado na vez do jogador. A bandeja aceita de 1 a 12 dados iguais e um modificador de −99 a +99. O mestre também pode fazer rolagens secretas. O histórico guarda até 100 lançamentos da sala. Só o mestre edita fichas, contabiliza usos e avança turnos.
+
+Se um jogador desconectar, recarregar a mesma aba preserva o herói. Para trocar de aparelho, o mestre libera a vaga no painel de dados e o jogador entra pelo convite e assume o herói.
+
+O jogo fica acessível enquanto o computador estiver ligado, acordado, conectado e com o servidor e o túnel em execução. A página de aviso do ngrok pode mostrar o IP público do anfitrião. O endereço pode mudar ao reiniciar o túnel. Sem banco configurado, as salas ficam em memória. Se o servidor reiniciar, mantenha a aba do mestre aberta e use **Recriar sala** quando disponível. Um novo domínio não tem acesso ao progresso armazenado no domínio anterior.
+
+### Banco e recuperação
+
+Em um Web Service Docker no Render, use o plano Free, uma única instância e a verificação de saúde em `/health`. Configure os seguintes segredos e variáveis no painel do serviço.
+
+- `DATABASE_URL` recebe a URL PostgreSQL do Neon com usuário e senha.
+- `ROOM_SAVE_KEY` recebe um segredo aleatório estável de pelo menos 32 caracteres. Gere com `openssl rand -hex 32`. Guarde a chave. Trocar ou perder a chave impede a leitura dos dados anteriores.
+- `ROOM_STORE_REQUIRED=true` impede a inicialização sem armazenamento persistente.
+
+A tabela `dungeon_rush_rooms` guarda um registro criptografado por sala, incluindo o estado do mestre, jogadores, rolagens e escolhas. Em Multiplayer, use **Retomar sala** no mesmo navegador e endereço. O código público não concede acesso ao painel do mestre. O navegador mostra a última sala e reconhece os códigos já usados quando você abre o convite ou informa o código. Ao retomar em outra aba, a anterior perde o controle da sala. Não limpe os dados do site se pretende retomá-la. Os endereços temporários do ngrok têm armazenamento separado.
+
+### Hospedagem independente do computador
+
+O `Dockerfile` da raiz empacota frontend e backend. Use um serviço de contêineres com uma única instância ativa, HTTPS e suporte a WebSocket em `/ws`. O serviço deve encaminhar o host e o protocolo originais, substituir cabeçalhos de encaminhamento recebidos do cliente e encaminhar o tráfego à porta `PORT` (8080 por padrão). A verificação de disponibilidade é `GET /health`. A exportação estática do GitHub Pages sozinha não executa o servidor de partidas.
+
+Para gerar o mesmo pacote sem Docker, execute `npm run build:online` e inicie `java -jar backend/build/libs/dungeon-rush-online.jar --spring.profiles.active=online` atrás de um proxy HTTPS. O processo deve permanecer ativo durante toda a partida.
+
+## Multiplayer na rede local
+
+Instale Node.js com npm e um JDK 21 ou superior. Na primeira execução, instale as dependências do frontend.
+
+```bash
+npm --prefix frontend install
+npm run start:local
+```
+
+O comando inicia o frontend na porta 3000 e o backend na 8080. A primeira execução do Gradle pode baixar dependências. O terminal mostra os endereços disponíveis na rede.
+
+1. No PC do mestre, abra http://localhost:3000.
+2. Em **Multiplayer**, crie uma sala e selecione os heróis. O mestre conduz a dungeon e edita todos os combatentes.
+3. Clique em **Convidar**. No mesmo Wi-Fi, os colegas podem ler o QR Code e tocar em **Entrar** ou abrir o endereço de rede mostrado no terminal e informar o código da sala.
+4. No modo físico, os colegas acompanham a batalha. No digital, escolhem os próprios heróis e usam a bandeja de dados.
+
+O indicador do mestre mostra quantas conexões de espectadores estão ativas. Durante uma queda, a tela do espectador mantém os últimos dados recebidos e exibe um aviso. Ao reconectar, o navegador recupera a visão atual da partida.
+
+Se o servidor reiniciar, mantenha a aba do mestre aberta. Use **Recriar sala** e compartilhe o novo convite. A partida continua com o progresso local do mestre. O código e o link do convite permitem assistir à partida, portanto compartilhe-os apenas com o grupo.
+
+Quando houver várias interfaces de rede, defina a variável de ambiente `DUNGEON_LAN_HOST` com o IPv4 do Wi-Fi antes de executar `npm run start:local`. O convite usa esse endereço quando o mestre abre o site em localhost.
+
+Se não conectar, confira o endereço da interface Wi-Fi e libere as portas TCP 3000 e 8080 no firewall para a rede privada. Redes de convidados podem impedir conexões entre dispositivos. Use HTTP na rede local. Ctrl+C encerra os serviços.
+
+Para rodar separadamente, use `npm --prefix frontend run dev` e, em `backend`, `./gradlew bootRun` (Windows usa `gradlew.bat bootRun`).
 
 ## Verificação
 
 ```bash
-npm run test
-npm run lint
-npm run format:check
-npm run typecheck
-npm run build
+npm --prefix frontend run test
+npm --prefix frontend run lint
+npm --prefix frontend run format:check
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
+```
+
+### Teste de integração do multiplayer
+
+Com o servidor local ativo, instale o Playwright e o Chromium em uma pasta de teste. Exemplo para macOS ou Linux, substituindo o endereço pelo IP exibido no terminal.
+
+```bash
+TEST_DIR=$(mktemp -d)
+npm install --prefix "$TEST_DIR" playwright
+"$TEST_DIR/node_modules/.bin/playwright" install chromium
+NODE_PATH="$TEST_DIR/node_modules" MASTER_URL=http://localhost:3000 node scripts/test-multiplayer.cjs http://192.168.1.10:3000
+```
+
+O teste cria uma sala com três navegadores isolados e verifica a entrada por convite e código, a sincronização, a queda de rede e a troca de sala. Para testar recuperação em ambiente de teste, acrescente `--restart` e reinicie o backend quando aparecer `READY FOR SERVER RESTART`. Reiniciar o backend apaga todas as salas em memória.
+
+Com o servidor online de teste em execução e o mesmo Playwright instalado, execute as campanhas de regressão. Substitua o endereço pelo do ambiente de teste.
+
+```sh
+export NODE_PATH="$TEST_DIR/node_modules"
+node scripts/test-campaign.cjs http://127.0.0.1:8097
+node scripts/test-digital.cjs http://127.0.0.1:8097
+node scripts/test-digital.cjs http://127.0.0.1:8097 --potions
 ```
 
 ## GitHub Pages
 
-O projeto usa `output: "export"` e gera uma versão estática na pasta `out/`. O workflow em `.github/workflows/deploy-pages.yml` publica automaticamente essa versão no GitHub Pages.
+O projeto usa `output: "export"` e gera uma versão estática em `frontend/out/`. O workflow em `.github/workflows/deploy-pages.yml` publica automaticamente essa versão no GitHub Pages.
 
-O deploy estático é suficiente para a experiência atual e para sua persistência no navegador. A aplicação não depende de backend para funcionar.
+## Backend
+
+O Spring Boot sincroniza a visão de batalha por WebSocket. O mestre publica o estado da partida. O servidor valida as ações individuais dos jogadores e as rolagens digitais. Com PostgreSQL configurado, as salas podem ser recuperadas depois de reiniciar o servidor. Sem banco, ficam apenas em memória.

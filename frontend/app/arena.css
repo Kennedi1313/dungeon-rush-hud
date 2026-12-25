@@ -1,0 +1,552 @@
+.arena-nav,
+.draft-actions,
+.draft-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.arena-nav {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  color: #eed29a;
+  font: 700 clamp(12px, 2vw, 17px) Georgia;
+  letter-spacing: 0.08em;
+}
+.arena-nav button,
+.draft-actions > button:first-child,
+.draft-stats button {
+  font: 600 14px system-ui;
+  color: #f1d7ac;
+  background: #18151bea;
+  border: 1px solid #765e40;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.battle-screen.arena-duel {
+  padding-bottom: 95px;
+}
+.battle-screen.arena-duel .combat-list .combatant-card.hero[data-team="Lua"]:not(.is-current-turn) {
+  --row: #1c3043;
+  --edge: #4c7792;
+}
+.battle-screen.arena-duel .combat-list .combatant-card.hero[data-team="Sol"]:not(.is-current-turn) {
+  --row: #422424;
+  --edge: #96604b;
+}
+.arena-duel [data-team="Lua"] .combatant-subtitle {
+  color: #9fdaff;
+}
+.arena-duel [data-team="Sol"] .combatant-subtitle {
+  color: #ffb587;
+}
+.duel-log {
+  color: #c4af91;
+  font-size: 14px;
+  padding: 12px 4px;
+}
+.duel-log summary {
+  cursor: pointer;
+}
+.arena-draft {
+  min-height: 100dvh;
+  background:
+    linear-gradient(90deg, #05182af0, #0b0c13a8 42%, #0b0c13b0 58%, #2e130df0),
+    url(/art/dungeon-hall.webp) center/cover fixed;
+  color: #fff2d6;
+  padding: 20px 3vw 36px;
+}
+.draft {
+  max-width: 1160px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(450px, 2.7fr) 1fr;
+  gap: 2vw;
+  align-items: center;
+}
+.draft-teams {
+  display: contents;
+}
+.draft-teams section {
+  --team: #9cdcff;
+  --tint: #183552;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: 100%;
+}
+.draft-teams section + section {
+  --team: #ffb082;
+  --tint: #51231c;
+  grid-column: 3;
+  grid-row: 1;
+}
+.draft h2,
+.draft-focus small {
+  font: 700 15px Georgia;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--team, #edcc90);
+  margin: 0;
+}
+.ar-seat {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  height: 92px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--team) 52%, transparent);
+  background: linear-gradient(120deg, var(--tint), #10121c);
+  color: #fff0d3;
+  overflow: hidden;
+  cursor: pointer;
+}
+.ar-seat.empty {
+  border-style: dashed;
+  justify-content: center;
+  color: var(--team);
+}
+.ar-seat[data-mine="true"] {
+  box-shadow: 0 0 14px #d9b05544;
+  border-color: #e8c688;
+}
+.ar-seat .character-portrait,
+.draft-grid .character-portrait {
+  height: 100%;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  background-size: cover;
+  background-position: center top;
+}
+.ar-seat .character-portrait {
+  width: 38%;
+  flex: 0 0 38%;
+  mask-image: linear-gradient(90deg, black 75%, transparent);
+}
+.ar-seat span:last-child {
+  padding-left: 6px;
+  min-width: 0;
+}
+.ar-seat b {
+  font: 700 clamp(14px, 1.45vw, 19px) Georgia;
+}
+.ar-seat small {
+  display: block;
+  margin-top: 5px;
+  color: var(--team);
+  font-size: 12px;
+}
+.draft-stage {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.draft-focus {
+  height: clamp(205px, 35vh, 450px);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  isolation: isolate;
+  text-shadow:
+    0 2px 5px black,
+    0 0 18px black;
+  padding: 18px 0;
+  background: radial-gradient(ellipse closest-side, #dcaa5536, transparent);
+}
+.draft-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center 4% / cover;
+  mask-image: radial-gradient(ellipse 51% 78% at 50% 44%, #000 52%, transparent 98%);
+  animation: focus-in 0.38s ease-out;
+}
+.draft-art:is(
+  [data-hero="brok"],
+  [data-hero="cedric"],
+  [data-hero="thorgar"],
+  [data-hero="echo"],
+  [data-hero="morghena"],
+  [data-hero="atlas"]
+) {
+  background-position: center top;
+}
+.draft-art[data-hero="lysenda"] {
+  background-position: center 12%;
+}
+.draft-art {
+  transform-origin: center top;
+}
+@keyframes focus-in {
+  from {
+    opacity: 0.2;
+    transform: scale(1.045);
+  }
+}
+.draft-focus h1 {
+  font: 700 clamp(26px, 3vw, 44px) Georgia;
+  margin: 6px 0;
+}
+.draft-stats {
+  justify-content: center;
+  font-weight: 700;
+  gap: 6px;
+}
+.draft-stats svg {
+  width: 18px;
+  height: 18px;
+  color: #f5cc84;
+  margin-left: 7px;
+}
+.draft-stats button {
+  display: grid;
+  place-items: center;
+  padding: 0 9px;
+  min-height: 34px;
+  margin-left: 12px;
+}
+.draft-stats button svg {
+  margin: 0;
+}
+.draft-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.draft-grid button {
+  position: relative;
+  flex: 0 0 calc((100% - 48px) / 7);
+  aspect-ratio: 0.78;
+  border: 1px solid #a28758;
+  background: #14151d;
+  color: #ffefce;
+  border-radius: 5px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.draft-grid .character-portrait {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-size: 150%;
+  background-position: center top;
+}
+.draft-grid button span:last-child {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 14px 0 5px;
+  background: linear-gradient(transparent, #080911f7 72%);
+  font: 700 clamp(10px, 1vw, 14px) Georgia;
+}
+.draft-grid button[aria-pressed="true"],
+.draft-grid button:enabled:hover {
+  box-shadow:
+    0 0 0 2px #ffda88,
+    0 0 16px #ffbe419c;
+  transform: translateY(-3px);
+}
+.draft-grid button[data-blocked="true"] {
+  filter: grayscale(1);
+  opacity: 0.42;
+}
+.draft-grid button:disabled,
+.ar-seat:disabled {
+  cursor: default;
+}
+.draft-actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+.draft-actions button {
+  width: auto;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .arena-draft {
+    padding: 12px;
+  }
+  .draft {
+    display: block;
+    max-width: 620px;
+  }
+  .draft-teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 6px;
+  }
+  .draft-teams section {
+    gap: 6px;
+  }
+  .draft-teams section + section {
+    grid-column: 2;
+  }
+  .ar-seat {
+    height: 54px;
+  }
+  .ar-seat .character-portrait {
+    flex-basis: 30%;
+    width: 30%;
+  }
+  .ar-seat small {
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  .draft h2,
+  .draft-focus small {
+    font-size: 12px;
+  }
+  .draft-focus {
+    height: clamp(130px, 23vh, 240px);
+    padding: 6px 0;
+  }
+  .draft-focus h1 {
+    margin: 2px 0;
+  }
+  .draft-grid {
+    gap: 6px;
+  }
+  .draft-grid button {
+    flex-basis: calc((100% - 24px) / 5);
+    aspect-ratio: 0.86;
+  }
+  .draft-actions {
+    margin: 12px 0;
+    gap: 7px;
+  }
+  .draft-actions button {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draft-art {
+    animation: none;
+  }
+  .draft-grid button {
+    transition: none;
+  }
+}
+@media (min-width: 705px) {
+  .arena-duel.battle-screen .combat-list .combatant-actions {
+    min-width: 94px;
+    justify-content: flex-end;
+  }
+}
+@media (min-width: 991px) {
+  .arena-duel.battle-screen .combat-list .combatant-actions {
+    min-width: 205px;
+  }
+}
+.campaign-picker {
+  width: min(100%, 680px);
+  margin: auto;
+  color: #f9ebd4;
+}
+.draft-stage:not(:has(.draft-actions))::after {
+  content: "";
+  display: block;
+  height: 66px;
+}
+.draft-actions,
+.arena-draft .draft-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 410px;
+  margin: 20px auto 0;
+  gap: 10px;
+}
+.draft-actions > button,
+.draft-actions > button:first-child {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  min-height: 46px;
+  width: 100%;
+  padding: 0 6px;
+  border-radius: 9px;
+  font: 600 14px system-ui;
+  box-sizing: border-box;
+}
+.draft-actions .primary-button,
+.multiplayer-entry .primary-button,
+.hud-dialog:has(.combat-edit-body) .hud-dialog-actions .primary-button {
+  background: linear-gradient(180deg, #305363, #223c4a);
+  border: 1px solid #668d9a;
+  color: #f0f6f4;
+  box-shadow: inset 0 1px #ffffff12;
+  text-shadow: none;
+}
+.multiplayer-entry .dice-mode button[aria-pressed="true"] {
+  background: #3e3548;
+  color: #f8ebd7;
+  border-color: #8c7897;
+}
+.multiplayer-entry .dice-mode {
+  gap: 4px;
+  background: #121217;
+  border-color: #46414d;
+}
+.multiplayer-entry .multiplayer-entry-option {
+  background: #1b1a22;
+  border-color: #49404d;
+}
+.multiplayer-entry-shell .multiplayer-entry {
+  background: #121218;
+  border-color: #524453;
+}
+.multiplayer-entry .multiplayer-entry-option-title {
+  align-items: center;
+}
+.multiplayer-entry .multiplayer-entry-option-title h2 {
+  margin: 0;
+}
+.multiplayer-entry .multiplayer-entry-content {
+  gap: 15px;
+  padding: clamp(16px, 3vw, 34px);
+}
+.multiplayer-entry .entry-option-icon {
+  background: #292936;
+  border-color: #53536a;
+  color: #b9cbdc;
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 760px) {
+  .multiplayer-entry .multiplayer-entry-art {
+    height: 105px;
+  }
+  .multiplayer-entry .multiplayer-entry-option {
+    padding: 12px;
+    gap: 9px;
+  }
+  .multiplayer-entry .dice-mode button {
+    font-size: 13px;
+  }
+}
+@media (min-width: 991px) {
+  .arena-duel.battle-screen .combat-list .combatant-actions button {
+    flex: 0 0 98px;
+    width: 98px;
+  }
+  .arena-duel.battle-screen .combat-list .combatant-actions {
+    display: flex;
+    width: 205px;
+  }
+}
+.game-card-abilities .ability-use-counter.has-control:has(button + span) {
+  flex-basis: 108px;
+  width: 108px;
+}
+.game-card-abilities .ability-use-counter.has-control:has(button + span) button {
+  flex: 0 0 36px;
+}
+.duel-log {
+  max-height: 260px;
+  overflow: auto;
+}
+.duel-log p {
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff14;
+  margin: 0;
+}
+.campaign-party {
+  background:
+    linear-gradient(90deg, #07151ded, #101118b8, #07151ded),
+    url(/art/dungeon-hall.webp) center/cover fixed;
+}
+.party-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #e4c494;
+  font: 700 14px Georgia;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 8px 0 14px;
+}
+.party-seats {
+  --team: #a3d7ed;
+  --tint: #16364b;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.party-seats .ar-seat {
+  height: 76px;
+}
+.party-seats .empty {
+  font: 500 13px system-ui;
+  cursor: default;
+}
+.campaign-party .draft-focus {
+  height: clamp(250px, 34vh, 340px);
+}
+.campaign-party .draft-art {
+  max-width: 480px;
+  margin: auto;
+}
+.campaign-party .draft-focus {
+  margin: 8px auto;
+}
+.campaign-party .draft-actions button:only-child {
+  grid-column: 1 / -1;
+  max-width: 210px;
+  justify-self: center;
+}
+@media (max-width: 600px) {
+  .party-seats {
+    gap: 6px;
+  }
+  .party-seats .ar-seat {
+    height: 84px;
+    position: relative;
+    align-items: flex-end;
+    justify-content: center;
+    text-align: center;
+  }
+  .party-seats .ar-seat.empty {
+    align-items: center;
+    font-size: 12px;
+  }
+  .party-seats .ar-seat .character-portrait {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    mask-image: linear-gradient(black 35%, transparent 94%);
+    background-position: center top;
+  }
+  .party-seats .ar-seat span:last-child {
+    position: relative;
+    width: 100%;
+    padding: 12px 1px 5px;
+    background: linear-gradient(transparent, #10121cef 65%);
+    text-shadow: 0 1px 4px black;
+  }
+  .party-seats .ar-seat b {
+    font-size: 13px;
+  }
+  .campaign-party .draft-focus {
+    height: clamp(150px, 24vh, 220px);
+  }
+}

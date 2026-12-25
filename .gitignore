@@ -1,6 +1,9 @@
 .DS_Store
 node_modules/
+.gradle/
 .next/
 out/
 tsconfig.tsbuildinfo
 *.log
+backend/build/
+backend/bin/
