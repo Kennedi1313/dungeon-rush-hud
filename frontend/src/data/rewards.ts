@@ -1,43 +1,18 @@
 import type { Reward } from "../domain/types";
+import catalog from "./catalog.generated.json";
 
-export const rewardCatalog: Reward[] = [
-  {
-    id: "pocao-cura",
-    name: "Poção de Cura",
-    type: "item",
-    category: "recompensa",
-    effect: "Cura 2d8 PV de cada herói vivo.",
-  },
-  {
-    id: "sorte-liquida",
-    name: "Sorte Líquida",
-    type: "item",
-    category: "recompensa",
-    effect: "O próximo ataque de cada herói nesta sala recebe Vantagem.",
-  },
-  {
-    id: "forca-de-vontade",
-    name: "Força de Vontade",
-    type: "item",
-    category: "recompensa",
-    effect: "Uma vez nesta sala, cada herói que chegar a 0 PV permanece com 1 PV.",
-  },
-  {
-    id: "pocao-vida",
-    name: "Poção da Vida",
-    type: "item",
-    category: "recompensa",
-    effect: "Revive 1 herói morto nesta dungeon com 1 PV e o coloca na sala atual.",
-  },
-];
+export type Potion = Reward & { archived?: boolean; manual?: string } & (
+    | { kind: "heal"; dice: number; sides: number }
+    | { kind: "revive"; hp: number }
+    | { kind: "advantage" | "will" | "mana" }
+  );
 
-// Fora do baralho ativo. Mantida para consulta e possível retorno.
-export const archivedRewards: Reward[] = [
-  {
-    id: "pocao-mana",
-    name: "Poção de Mana",
-    type: "item",
-    category: "recompensa",
-    effect: "Cada herói recupera 1 uso de uma habilidade limitada por sala ou 1 Ki, até o máximo original.",
-  },
-];
+const potions = catalog.potions.map((sheet) => ({
+  ...sheet,
+  type: "item",
+  category: "recompensa",
+})) as Potion[];
+
+export const rewardCatalog = potions.filter((p) => !p.archived);
+export const archivedRewards = potions.filter((p) => p.archived);
+export const potionById = (id: string) => potions.find((p) => p.id === id);

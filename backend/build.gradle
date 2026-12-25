@@ -42,8 +42,7 @@ if (project.hasProperty('online')) {
 }
 
 tasks.named('processResources') {
-    from('../shared/heroes') {
-        include '*.json'
-        into 'heroes'
+    from('../shared') {
+        include 'heroes/*.json', 'monsters/*.json', 'bosses/*.json', 'potions/*.json', 'traps/*.json'
     }
 }

@@ -1,0 +1,14 @@
+{
+  "id": "aber-racao-do-esgoto",
+  "name": "Aberração do Esgoto",
+  "hp": 30,
+  "ac": 1,
+  "initiative": 1,
+  "threat": 5,
+  "damage": "1d6",
+  "ability": "Imundície · passiva: Ao acertar alguém ou ser acertada, reduz a CA do outro combatente em 1 até o fim da sala. O efeito é cumulativo.",
+  "order": 9,
+  "cardOrder": 27,
+  "art": "/art/characters/27.webp",
+  "basicAttack": "Chicote de Lodo"
+}

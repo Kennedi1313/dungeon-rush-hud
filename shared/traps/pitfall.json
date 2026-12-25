@@ -1,0 +1,10 @@
+{
+  "id": "pitfall",
+  "name": "Pitfall",
+  "dc": 14,
+  "effect": "1d{damageDie} de dano.",
+  "statuses": [],
+  "damageDie": 8,
+  "order": 4,
+  "art": "/art/items/45.webp"
+}

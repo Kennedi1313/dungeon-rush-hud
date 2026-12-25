@@ -1,0 +1,14 @@
+{
+  "id": "devorador-de-intelecto",
+  "name": "Devorador de Intelecto",
+  "hp": 20,
+  "ac": 10,
+  "initiative": 3,
+  "threat": 4,
+  "damage": "1d8",
+  "ability": "Mente Exposta · passiva: Sempre que um herói errar um ataque, esse herói sofre 1 de dano.",
+  "order": 16,
+  "cardOrder": 34,
+  "art": "/art/characters/34.webp",
+  "basicAttack": "Agulha Psíquica"
+}

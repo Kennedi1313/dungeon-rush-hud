@@ -228,14 +228,14 @@ export function DoorRoll() {
     </div>
   );
 }
-export function TrapRoll({ dc }: { dc: number }) {
+export function TrapRoll({ dc, name }: { dc: number; name: string }) {
   const { room, d, master, connected, play } = useTable()!;
   return (
     <div className="dice-saves">
       {room.combatants
         .filter((h) => h.type === "hero" && (h.hp > 0 || d.saves[h.id]))
         .map((h) => {
-          const damage = d.rolls.find(r => r.room === room.currentRoom && r.who === h.id && r.label === "Pitfall");
+          const damage = d.rolls.find(r => r.room === room.currentRoom && r.who === h.id && r.label === name);
           const n = d.saves[h.id],
             can = d.mine === h.id || (master && !d.online.includes(h.id));
           return (

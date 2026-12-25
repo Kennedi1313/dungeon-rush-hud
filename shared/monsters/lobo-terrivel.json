@@ -1,0 +1,14 @@
+{
+  "id": "lobo-terrivel",
+  "name": "Lobo Terrível",
+  "hp": 16,
+  "ac": 10,
+  "initiative": 3,
+  "threat": 4,
+  "damage": "1d8",
+  "ability": "Matilha · passiva: Se houver mais de 2 monstros vivos na sala, o Lobo Terrível ganha +2 de dano.",
+  "order": 5,
+  "cardOrder": 23,
+  "art": "/art/characters/23.webp",
+  "basicAttack": "Mordida Feroz"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cultista-sombrio",
+  "name": "Cultista Sombrio",
+  "hp": 18,
+  "ac": 10,
+  "initiative": 4,
+  "threat": 7,
+  "damage": "1d8",
+  "ability": "Aura Sombria · passiva: Enquanto o Cultista estiver vivo, sempre que um herói sofrer dano, ele sofre +1 de dano.",
+  "order": 10,
+  "cardOrder": 30,
+  "art": "/art/characters/30.webp",
+  "basicAttack": "Lâmina Ritual"
+}

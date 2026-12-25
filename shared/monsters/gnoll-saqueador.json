@@ -1,0 +1,14 @@
+{
+  "id": "gnoll-saqueador",
+  "name": "Gnoll Saqueador",
+  "hp": 22,
+  "ac": 10,
+  "initiative": 2,
+  "threat": 5,
+  "damage": "1d8",
+  "ability": "Frenesi · passiva: Se atacar um personagem que está abaixo da metade dos PV, cause +1d4 de dano.",
+  "order": 12,
+  "cardOrder": 29,
+  "art": "/art/characters/29.webp",
+  "basicAttack": "Talho Saqueador"
+}

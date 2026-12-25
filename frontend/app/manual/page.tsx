@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { rewardCatalog } from "../../src/data/rewards";
 import { trapCatalog } from "../../src/data/traps";
 
 export default function ManualPage() {
@@ -77,7 +78,7 @@ export default function ManualPage() {
                   <li>A ameaça total não pode ultrapassar o orçamento.</li>
                   <li>Em resultados 2 ou 3, o Mestre escolhe uma armadilha gratuita para a sala. Ela não ocupa vaga de monstro.</li>
                 </ul>
-                <p>Antes da iniciativa, cada herói vivo rola 1d20 contra a CD da armadilha. Com resultado igual ou maior, evita o efeito. Ajustem status e PV manualmente na batalha. No Pitfall, a falha exige uma rolagem de dano. A sala digital faz essa rolagem automaticamente.</p>
+                <p>Antes da iniciativa, cada herói vivo rola 1d20 contra a CD da armadilha. Com resultado igual ou maior, evita o efeito. Ajustem status e PV manualmente na batalha. Com dados virtuais, a sala aplica os efeitos e rola o dano automaticamente.</p>
                 <ul>{trapCatalog.map((trap) => <li key={trap.id}>{trap.name} · CD {trap.dc} · {trap.effect}</li>)}</ul>
                 <p>Cada armadilha só pode ser usada uma vez por dungeon. Se o baralho acabar, a sala continua sem armadilha.</p>
                 <p>Os ataques básicos e as habilidades dos monstros estão no verso das cartas. O Lobo Terrível custa 4 pontos. O Ogro atordoa ao acertar com 15+ no dado de ataque.</p>
@@ -129,8 +130,11 @@ export default function ManualPage() {
               <Section title="6. Recompensas (Poções)">
                 <ul>
                   <li>Uma poção só pode ser usada no turno de um herói apto a agir. Confirmar o uso consome o turno inteiro e avança a iniciativa.</li>
-                  <li>Com dados virtuais, a Cura usa uma só rolagem de 2d8 para todos os heróis vivos. Na Poção da Vida, escolha quem volta com 1 PV.</li>
-                  <li>Sorte Líquida concede Vantagem. Ao gastar a proteção de Força de Vontade, o mestre ajusta a vida para 1 PV e remove o escudo dourado.</li>
+                  {rewardCatalog.map(potion => (
+                    <li key={potion.id}>
+                      <strong>{potion.name}</strong> · {potion.effect} {potion.manual}
+                    </li>
+                  ))}
                   <li>Poções guardadas podem ser usadas contra o chefe da Sala 5.</li>
                   <li>As poções são consumidas uma vez. Efeitos pendentes terminam ao fim da sala.</li>
                 </ul>
@@ -172,7 +176,7 @@ export default function ManualPage() {
             <div className="variant-columns">
               <Variant title="Modo Duo (2 Heróis)">
                 <p>
-                  +5 PV Máximos e 1 Poção de Cura adicional. Use 2/3 dos pontos de ameaça, arredondando para cima.
+                  +5 PV Máximos e 1 {rewardCatalog.find(p => p.kind === "heal")?.name ?? "poção de cura"} adicional. Use 2/3 dos pontos de ameaça, arredondando para cima.
                 </p>
               </Variant>
               <Variant title="Modo Solo (1 Herói)">

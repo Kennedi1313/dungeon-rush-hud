@@ -1,0 +1,14 @@
+{
+  "id": "besta-deslocadora",
+  "name": "Besta Deslocadora",
+  "hp": 20,
+  "ac": 12,
+  "initiative": 5,
+  "threat": 5,
+  "damage": "1d10",
+  "ability": "Deslocamento Ilusório · passiva: O primeiro ataque de cada inimigo contra o Deslocador recebe Desvantagem.",
+  "order": 15,
+  "cardOrder": 33,
+  "art": "/art/characters/33.webp",
+  "basicAttack": "Garras Deslocantes"
+}

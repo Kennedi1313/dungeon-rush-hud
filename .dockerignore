@@ -19,5 +19,5 @@
 !backend/src/
 !backend/src/**
 !shared/
-!shared/heroes/
-!shared/heroes/*.json
+!shared/*/
+!shared/*/*.json

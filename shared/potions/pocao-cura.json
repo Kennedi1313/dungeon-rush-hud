@@ -1,0 +1,11 @@
+{
+  "id": "pocao-cura",
+  "name": "Poção de Cura",
+  "effect": "Cura {dice}d{sides} PV de cada herói vivo.",
+  "order": 1,
+  "art": "/art/items/35.webp",
+  "kind": "heal",
+  "dice": 2,
+  "sides": 8,
+  "manual": "Com dados virtuais, uma só rolagem vale para todos os heróis vivos."
+}

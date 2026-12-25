@@ -1,0 +1,14 @@
+{
+  "id": "esqueleto",
+  "name": "Esqueleto",
+  "hp": 14,
+  "ac": 10,
+  "initiative": 1,
+  "threat": 2,
+  "damage": "1d6",
+  "ability": "Ossos estilhaçados · passiva: Ao morrer, causa 1 de dano ao jogador que o matou.",
+  "order": 3,
+  "cardOrder": 21,
+  "art": "/art/characters/21.webp",
+  "basicAttack": "Golpe Ósseo"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "blackout",
+  "name": "Blackout",
+  "dc": 14,
+  "effect": "Desvantagem nos ataques até o fim do próximo turno do herói.",
+  "statuses": [
+    "Desvantagem"
+  ],
+  "order": 3,
+  "art": "/art/items/44.webp"
+}

@@ -75,7 +75,7 @@ export function PotionHand({
                   <button
                     type="button"
                     className="deck-entry-action"
-                    disabled={potion.id === "pocao-vida" && dead?.length === 0}
+                    disabled={potion.kind === "revive" && dead?.length === 0}
                     onClick={() => setPendingId(potion.id)}
                   >
                     Usar
@@ -116,7 +116,7 @@ export function PotionHand({
           manaOptions={manaOptions}
           onCancel={() => setPendingId(null)}
           onConfirm={(choices, targetId) => {
-            if (pending.id === "pocao-mana") {
+            if (pending.kind === "mana") {
               if (!onUseMana) return;
               onUseMana(choices);
             } else if (table) table.play("potion", { rewardId: pending.id, targetId });

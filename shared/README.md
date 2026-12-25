@@ -12,3 +12,14 @@ Cada arquivo em `heroes/` define um herói para a campanha, as cartas e a Arena.
 Mantenha o ID do herói estável. Alterar o título ou limite de uma habilidade muda a chave do contador nas partidas salvas.
 
 Rode `npm --prefix frontend test` e `cd backend && ./gradlew test` para validar. O frontend recria o catálogo ao iniciar o desenvolvimento, os testes ou o build. Reinicie o servidor de desenvolvimento após editar fichas. O Gradle empacota os mesmos JSONs em `heroes/` no servidor. Publique os dois juntos.
+
+## Campanha
+
+O catálogo também lê automaticamente um JSON por ficha nas pastas abaixo. Use IDs únicos entre todas as categorias. O arquivo deve ter o mesmo nome do ID, seguido de `.json`. A ordem da seleção vem de `order` e a ordem das cartas dos monstros vem de `cardOrder`.
+
+- `monsters/` guarda atributos, ameaça, ataque básico, dano e habilidade.
+- `bosses/` guarda atributos, ameaça e grupos de habilidades. Marque `attackRoll` nos ataques que exigem acerto.
+- `potions/` usa `kind` para escolher a mecânica existente. A cura usa `dice` e `sides`. A ressurreição usa `hp`. Use `archived: true` para tirar a poção do jogo sem apagar a definição.
+- `traps/` usa `dc`, `statuses` e, se houver dano, `damageDie`. A falha rola um dado desse tamanho na sala digital.
+
+As imagens de inimigos ficam em `frontend/public/art/characters/` e as de itens em `frontend/public/art/items/`. Para que o texto acompanhe o balanceamento, use campos numéricos em `effect` como `{dice}d{sides}`, `{hp}` ou `1d{damageDie}`. A ficha define os dados. Uma mecânica inédita ainda precisa de código e testes. O mestre mantém o controle das regras manuais.

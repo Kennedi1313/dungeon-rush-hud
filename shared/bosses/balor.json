@@ -1,0 +1,40 @@
+{
+  "id": "balor",
+  "name": "Balor",
+  "hp": 65,
+  "ac": 13,
+  "initiative": 4,
+  "bonus": "+3",
+  "threat": 22,
+  "order": 4,
+  "art": "/art/characters/18.webp",
+  "groups": [
+    {
+      "title": "Habilidades",
+      "abilities": [
+        {
+          "name": "Aura de Fogo · passiva",
+          "text": "Quando um inimigo causar dano ao Balor, sofre 1d4 de dano."
+        },
+        {
+          "name": "Espada de Fogo",
+          "text": "Causa 1d12 + bônus de dano. Se rolar 18+, cause dano crítico.",
+          "attackRoll": true
+        },
+        {
+          "name": "Chicote Flamejante · ação bônus",
+          "text": "Causa 1d12 + bônus de dano. O alvo atingido fica Restrito até o fim do próximo turno dele.",
+          "attackRoll": true
+        },
+        {
+          "name": "Investida Infernal",
+          "text": "Cada herói testa 1d20 (CD 10). Na falha, sofre 2d12 + bônus de dano e recebe Desvantagem nos ataques durante os próximos 4 turnos dele. Disponível a partir do quarto turno do boss, com recarga de 4 turnos."
+        },
+        {
+          "name": "Profanidade · passiva",
+          "text": "Imune a Atordoado."
+        }
+      ]
+    }
+  ]
+}

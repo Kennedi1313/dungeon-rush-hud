@@ -1,0 +1,9 @@
+{
+  "id": "forca-de-vontade",
+  "name": "Força de Vontade",
+  "effect": "Uma vez nesta sala, cada herói que chegar a 0 PV permanece com 1 PV.",
+  "order": 3,
+  "art": "/art/items/38.webp",
+  "kind": "will",
+  "manual": "Ao gastar a proteção, o mestre ajusta a vida e remove o escudo dourado."
+}

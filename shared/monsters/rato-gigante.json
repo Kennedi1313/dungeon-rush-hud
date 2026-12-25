@@ -1,0 +1,14 @@
+{
+  "id": "rato-gigante",
+  "name": "Rato Gigante",
+  "hp": 10,
+  "ac": 9,
+  "initiative": 2,
+  "threat": 1,
+  "damage": "1d4",
+  "ability": "Enxame · passiva: Se houver 2 ou mais monstros vivos na sala, o Rato Gigante ganha +1 de CA.",
+  "order": 1,
+  "cardOrder": 19,
+  "art": "/art/characters/19.webp",
+  "basicAttack": "Mordida de Rato"
+}

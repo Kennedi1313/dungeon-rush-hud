@@ -1,0 +1,11 @@
+{
+  "id": "gargula",
+  "name": "Gárgula do Terror",
+  "dc": 10,
+  "effect": "O herói fica Atordoado até o fim do próximo turno dele.",
+  "statuses": [
+    "Atordoado"
+  ],
+  "order": 1,
+  "art": "/art/items/42.webp"
+}

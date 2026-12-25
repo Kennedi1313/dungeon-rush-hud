@@ -1,0 +1,39 @@
+{
+  "id": "beholder",
+  "name": "Beholder",
+  "hp": 65,
+  "ac": 13,
+  "initiative": 1,
+  "bonus": "+3",
+  "threat": 18,
+  "order": 2,
+  "art": "/art/characters/16.webp",
+  "groups": [
+    {
+      "title": "Habilidades",
+      "abilities": [
+        {
+          "name": "Olho Vigilante · passiva",
+          "text": "Quando um inimigo errar um ataque contra o Beholder, sofre 1d4 de dano."
+        },
+        {
+          "name": "Raio da Morte",
+          "text": "Causa 1d12 + bônus de dano a um alvo.",
+          "attackRoll": true
+        },
+        {
+          "name": "Raios Aleatórios · ação bônus",
+          "text": "Role 1d4 para definir o raio contra 1 alvo. Nenhum raio erra. Causa 1d12 + bônus de dano. 1: apenas dano; 2: Desvantagem nos ataques; 3: Restrito; 4: Atordoado. Os efeitos duram até o fim do próximo turno do alvo."
+        },
+        {
+          "name": "Olho do Abismo",
+          "text": "Cada herói testa 1d20 (CD 10). Na falha, sofre 2d12 + bônus de dano e recebe Desvantagem nos ataques durante os próximos 4 turnos dele. Disponível a partir do quarto turno do boss, com recarga de 4 turnos."
+        },
+        {
+          "name": "Profanidade · passiva",
+          "text": "Imune a Atordoado."
+        }
+      ]
+    }
+  ]
+}

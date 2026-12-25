@@ -1,0 +1,14 @@
+{
+  "id": "demonio-menor",
+  "name": "Demônio Menor",
+  "hp": 28,
+  "ac": 10,
+  "initiative": 3,
+  "threat": 6,
+  "damage": "1d12",
+  "ability": "Aura profana · passiva: Sempre que acertar um ataque em um inimigo, impõe Desvantagem nos ataques do alvo até o fim do próximo turno dele.",
+  "order": 14,
+  "cardOrder": 32,
+  "art": "/art/characters/32.webp",
+  "basicAttack": "Garras Profanas"
+}

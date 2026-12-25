@@ -1,48 +1,16 @@
 import type { Enemy } from "../domain/types";
+import catalog from "./catalog.generated.json";
 
-export const bossCatalog: Enemy[] = [
-  {
-    id: "illithid",
-    name: "Illithid",
+export const bossCatalog: Enemy[] = catalog.bosses.map(
+  ({ id, name, hp, ac, initiative, threat, bonus }) => ({
+    id,
+    name,
+    hp,
+    maxHp: hp,
+    ac,
+    initiative,
+    threat,
+    bonus,
     type: "boss",
-    hp: 65,
-    maxHp: 65,
-    ac: 13,
-    initiative: 5,
-    bonus: "+3",
-    threat: 20,
-  },
-  {
-    id: "beholder",
-    name: "Beholder",
-    type: "boss",
-    hp: 65,
-    maxHp: 65,
-    ac: 13,
-    initiative: 1,
-    bonus: "+3",
-    threat: 18,
-  },
-  {
-    id: "nightwalker",
-    name: "Nightwalker",
-    type: "boss",
-    hp: 65,
-    maxHp: 65,
-    ac: 13,
-    initiative: 3,
-    bonus: "+3",
-    threat: 18,
-  },
-  {
-    id: "balor",
-    name: "Balor",
-    type: "boss",
-    hp: 65,
-    maxHp: 65,
-    ac: 13,
-    initiative: 4,
-    bonus: "+3",
-    threat: 22,
-  },
-];
+  }),
+);

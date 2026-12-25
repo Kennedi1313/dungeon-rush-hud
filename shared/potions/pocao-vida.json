@@ -1,0 +1,10 @@
+{
+  "id": "pocao-vida",
+  "name": "Poção da Vida",
+  "effect": "Revive 1 herói morto nesta dungeon com {hp} PV e o coloca na sala atual.",
+  "order": 4,
+  "art": "/art/items/41.webp",
+  "kind": "revive",
+  "hp": 1,
+  "manual": "Com dados virtuais, escolha quem volta."
+}

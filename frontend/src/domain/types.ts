@@ -5,7 +5,7 @@ export type GamePhase =
 
 export type RoomOutcome = "battle" | "treasure" | "sacrifice";
 
-export type TrapId = "gargula" | "vinhas" | "blackout" | "pitfall";
+export type TrapId = keyof typeof import("../data/catalog.generated.json").traps;
 export type RoomTrap = { id: TrapId };
 
 export type StatusName = "Atordoado" | "Restrito" | "Vantagem" | "Desvantagem";

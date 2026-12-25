@@ -1,0 +1,9 @@
+{
+  "id": "pocao-mana",
+  "name": "Poção de Mana",
+  "effect": "Cada herói recupera 1 uso de uma habilidade limitada por sala ou 1 Ki, até o máximo original.",
+  "order": 5,
+  "art": "/art/items/36.webp",
+  "kind": "mana",
+  "archived": true
+}

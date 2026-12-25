@@ -1,0 +1,14 @@
+{
+  "id": "ogro",
+  "name": "Ogro",
+  "hp": 35,
+  "ac": 10,
+  "initiative": 1,
+  "threat": 5,
+  "damage": "1d12",
+  "ability": "Golpe Demolidor · passiva: Ao acertar com 15+ no dado de ataque, o alvo fica Atordoado até o fim do próximo turno do alvo.",
+  "order": 7,
+  "cardOrder": 25,
+  "art": "/art/characters/25.webp",
+  "basicAttack": "Clava Colossal"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "vinhas",
+  "name": "Vinhas",
+  "dc": 12,
+  "effect": "O herói fica Restrito até o fim do próximo turno do herói.",
+  "statuses": [
+    "Restrito"
+  ],
+  "order": 2,
+  "art": "/art/items/43.webp"
+}

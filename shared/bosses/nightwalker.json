@@ -1,0 +1,40 @@
+{
+  "id": "nightwalker",
+  "name": "Nightwalker",
+  "hp": 65,
+  "ac": 13,
+  "initiative": 3,
+  "bonus": "+3",
+  "threat": 18,
+  "order": 3,
+  "art": "/art/characters/17.webp",
+  "groups": [
+    {
+      "title": "Habilidades",
+      "abilities": [
+        {
+          "name": "Aura de Aniquilação · passiva",
+          "text": "No início do turno do Nightwalker, causa 1d4 de dano a todos os inimigos."
+        },
+        {
+          "name": "Dedo da Morte",
+          "text": "Causa 1d12 + bônus de dano. Após aplicar o dano, o Nightwalker recupera 1d6 PV se o ataque acertou.",
+          "attackRoll": true
+        },
+        {
+          "name": "Garra Apodrecida · ação bônus",
+          "text": "Causa 1d12 + bônus de dano. O alvo atingido fica Restrito até o fim do próximo turno dele.",
+          "attackRoll": true
+        },
+        {
+          "name": "Eclipse Mortal",
+          "text": "Cada herói testa 1d20 (CD 10). Na falha, sofre 2d12 + bônus de dano e recebe Desvantagem nos ataques durante os próximos 4 turnos dele. Disponível a partir do quarto turno do boss, com recarga de 4 turnos."
+        },
+        {
+          "name": "Profanidade · passiva",
+          "text": "Imune a Atordoado."
+        }
+      ]
+    }
+  ]
+}

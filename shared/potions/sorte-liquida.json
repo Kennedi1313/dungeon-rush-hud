@@ -1,0 +1,8 @@
+{
+  "id": "sorte-liquida",
+  "name": "Sorte Líquida",
+  "effect": "O próximo ataque de cada herói nesta sala recebe Vantagem.",
+  "order": 2,
+  "art": "/art/items/37.webp",
+  "kind": "advantage"
+}

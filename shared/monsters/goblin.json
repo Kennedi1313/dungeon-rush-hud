@@ -1,0 +1,14 @@
+{
+  "id": "goblin",
+  "name": "Goblin",
+  "hp": 12,
+  "ac": 10,
+  "initiative": 2,
+  "threat": 2,
+  "damage": "1d4",
+  "ability": "Tática Covarde · passiva: Quando sofrer dano, o Goblin recebe +2 CA até o início do próximo turno dele. O bônus não acumula.",
+  "order": 2,
+  "cardOrder": 20,
+  "art": "/art/characters/20.webp",
+  "basicAttack": "Cutilada Goblin"
+}

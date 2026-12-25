@@ -1,0 +1,40 @@
+{
+  "id": "illithid",
+  "name": "Illithid",
+  "hp": 65,
+  "ac": 13,
+  "initiative": 5,
+  "bonus": "+3",
+  "threat": 20,
+  "order": 1,
+  "art": "/art/characters/15.webp",
+  "groups": [
+    {
+      "title": "Habilidades",
+      "abilities": [
+        {
+          "name": "Domínio Psíquico · passiva",
+          "text": "Sempre que um herói usa uma habilidade ativa, sofre 1d4 de dano."
+        },
+        {
+          "name": "Extrair cérebro",
+          "text": "Causa 1d12 + bônus de dano. Se o alvo estiver Atordoado, causa mais 1d6 de dano.",
+          "attackRoll": true
+        },
+        {
+          "name": "Espasmo Neural · ação bônus",
+          "text": "Causa 1d12 + bônus de dano. O alvo atingido fica Atordoado até o fim do próximo turno dele.",
+          "attackRoll": true
+        },
+        {
+          "name": "Explosão Psíquica",
+          "text": "Cada herói testa 1d20 (CD 10). Na falha, sofre 2d12 + bônus de dano e recebe Desvantagem nos ataques durante os próximos 4 turnos dele. Disponível a partir do quarto turno do boss, com recarga de 4 turnos."
+        },
+        {
+          "name": "Profanidade · passiva",
+          "text": "Imune a Atordoado."
+        }
+      ]
+    }
+  ]
+}

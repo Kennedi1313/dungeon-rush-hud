@@ -8,6 +8,8 @@ import java.util.*;
 
 /** One monitor per table serializes claims, die rolls and acknowledgements. */
 final class DigitalTable {
+    private static final Map<String, JsonNode> POTIONS = SharedCatalog.load("potions");
+    private static final Map<String, JsonNode> TRAPS = SharedCatalog.load("traps");
     private static final Set<Integer> DICE = Set.of(4,6,8,10,12,20,100);
     private static final SecureRandom RANDOM = new SecureRandom();
     private final Map<String,String> owners = new LinkedHashMap<>();
@@ -160,24 +162,29 @@ final class DigitalTable {
         String id = request.path("rewardId").asText("");
         String target = request.path("targetId").asText("");
         if (!living(actor()) || !holds(view, id)) return;
-        String label;
-        switch (id) {
-            case "pocao-cura" -> label = "Poção de Cura";
-            case "sorte-liquida" -> label = "Sorte Líquida";
-            case "forca-de-vontade" -> label = "Força de Vontade";
-            case "pocao-vida" -> {
+        var potion = POTIONS.get(id);
+        if (potion == null || potion.path("archived").asBoolean()) return;
+        String label = potion.required("name").asText();
+        String kind = potion.required("kind").asText();
+        int sides = 0, count = 0;
+        switch (kind) {
+            case "heal" -> {
+                sides = potion.required("sides").asInt();
+                count = potion.required("dice").asInt();
+            }
+            case "advantage", "will" -> { }
+            case "revive" -> {
                 var dead = units.stream().filter(u -> target.equals(u.id()) && "hero".equals(u.type()) && u.hp() == 0)
                     .findFirst().orElse(null);
                 if (dead == null) return;
-                label = "Reviveu " + dead.name() + " · 1 PV";
+                label = "Reviveu " + dead.name() + " · " + potion.required("hp").asInt() + " PV";
             }
             default -> { return; }
         }
-        boolean heal = "pocao-cura".equals(id);
-        var result = draw(actor(), label, heal ? 8 : 0, heal ? 2 : 0, 0, false, "normal");
+        var result = draw(actor(), label, sides, count, 0, false, "normal");
         var event = command("potion").put("hero", actor()).put("rewardId", id)
             .put("round", view.path("turn").path("round").asInt());
-        if ("pocao-vida".equals(id)) event.put("targetId", target);
+        if ("revive".equals(kind)) event.put("targetId", target);
         event.set("result", result);
     }
     private ObjectNode command(String kind) {
@@ -231,7 +238,10 @@ final class DigitalTable {
             if("save".equals(op) && living(id) && !saves.containsKey(id) && (!master || !present(id,online))){
                 int n=roll(id,"Armadilha",20,1,0,false).get("total").asInt();
                 saves.put(id,n);
-                if("pitfall".equals(view.path("pendingTrapNotice").asText()) && n<14)roll(id,"Pitfall",8,1,0,false);
+                var trap = TRAPS.get(view.path("pendingTrapNotice").asText());
+                if (trap != null && trap.has("damageDie") && n < trap.required("dc").asInt()) {
+                    roll(id, trap.required("name").asText(), trap.get("damageDie").asInt(), 1, 0, false);
+                }
             }
             return;
         }

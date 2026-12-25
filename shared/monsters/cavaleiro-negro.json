@@ -1,0 +1,14 @@
+{
+  "id": "cavaleiro-negro",
+  "name": "Cavaleiro Negro",
+  "hp": 20,
+  "ac": 12,
+  "initiative": 5,
+  "threat": 7,
+  "damage": "2d6",
+  "ability": "Guarda · passiva: Enquanto vivo, todos os monstros ganham +1 de CA.",
+  "order": 8,
+  "cardOrder": 26,
+  "art": "/art/characters/26.webp",
+  "basicAttack": "Espadada Sombria"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "orc",
+  "name": "Orc",
+  "hp": 25,
+  "ac": 12,
+  "initiative": 1,
+  "threat": 4,
+  "damage": "1d12",
+  "ability": "Fúria Brutal · passiva: Quando estiver abaixo de metade do PV, recebe +2 de dano fixo nos ataques.",
+  "order": 6,
+  "cardOrder": 24,
+  "art": "/art/characters/24.webp",
+  "basicAttack": "Machadada Brutal"
+}

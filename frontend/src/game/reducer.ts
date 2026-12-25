@@ -7,6 +7,7 @@ import { abilityUseLimit, changeAbilityUse, type ManaChoice } from "../domain/ab
 import type { CombatMarker } from "../domain/combat-markers";
 import { advanceBattleTurn, nextTargetTurnRound, potionUser, turnChangeNotice } from "../domain/battle-turn";
 import { expiresByDefault } from "../domain/statuses";
+import { potionById } from "../data/rewards";
 import { trapById } from "../data/traps";
 import { trapReady } from "../domain/room-traps";
 import { applyPotion } from "../domain/potions";
@@ -215,7 +216,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
     case "USE_MANA_REWARD": {
       if (state.ui.screen !== "battle" || !state.game ||
         state.game.turnNotice || state.game.pendingTrapNotice || !potionUser(state.game.turn, state.combatants) ||
-        !state.game.heldRewardIds?.includes("pocao-mana") || !action.choices.length) return state;
+        !state.game.heldRewardIds?.some(id => potionById(id)?.kind === "mana") || !action.choices.length) return state;
       const uses = { ...(state.game.abilityUses ?? {}) };
       const seen = new Set<string>();
       for (const choice of action.choices) {
@@ -226,10 +227,10 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
         uses[unit.id] = { ...uses[unit.id], [choice.abilityName]: used - 1 };
       }
       return advanceTurnState({ ...state, game: { ...state.game, abilityUses: uses,
-        heldRewardIds: state.game.heldRewardIds.filter((id) => id !== "pocao-mana") } });
+        heldRewardIds: state.game.heldRewardIds.filter((id) => potionById(id)?.kind !== "mana") } });
     }
     case "USE_REWARD":
-      if (action.rewardId === "pocao-mana") return state;
+      if (potionById(action.rewardId)?.kind === "mana") return state;
       if (state.ui.screen !== "battle" || !state.game ||
         state.game.turnNotice || state.game.pendingTrapNotice || !potionUser(state.game.turn, state.combatants) ||
         !state.game.heldRewardIds?.includes(action.rewardId)) return state;
@@ -396,7 +397,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
         if (unit.type !== "hero" || unit.hp <= 0 || !save || resolved.has(unit.id)) return unit;
         const failed = save < trap.dc;
         const hit = failed && trap.damageDie ? action.rolls.find(roll =>
-          roll.room === action.room && roll.who === unit.id && roll.label === "Pitfall") : undefined;
+          roll.room === action.room && roll.who === unit.id && roll.label === trap.name) : undefined;
         if (failed && trap.damageDie && !hit) return unit;
         resolved.add(unit.id);
         if (!failed) return unit;

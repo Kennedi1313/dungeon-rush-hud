@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Reward } from "../../domain/types";
+import type { Potion } from "../../data/rewards";
 import type { ManaChoice, ManaOption } from "../../domain/ability-usage";
 import { CharacterPortrait } from "../../components/ui/CharacterPortrait";
 import { ItemArtwork } from "../../components/ui/ItemArtwork";
@@ -15,7 +15,7 @@ export function PotionConfirmDialog({
   onCancel,
   onConfirm,
 }: {
-  potion: Reward;
+  potion: Potion;
   heroName: string;
   manaOptions: ManaOption[];
   onCancel: () => void;
@@ -23,9 +23,9 @@ export function PotionConfirmDialog({
   onConfirm: (choices: ManaChoice[], targetId?: string) => void;
 }) {
   const [choices, setChoices] = useState<Record<string, string>>({});
-  const revive = potion.id === "pocao-vida" && dead !== undefined;
+  const revive = potion.kind === "revive" && dead !== undefined;
   const [target, setTarget] = useState(revive && dead.length === 1 ? dead[0].id : "");
-  const mana = potion.id === "pocao-mana";
+  const mana = potion.kind === "mana";
   return (
     <HudDialog
       tone="potion"

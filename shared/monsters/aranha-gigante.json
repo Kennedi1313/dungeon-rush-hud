@@ -1,0 +1,14 @@
+{
+  "id": "aranha-gigante",
+  "name": "Aranha Gigante",
+  "hp": 14,
+  "ac": 10,
+  "initiative": 3,
+  "threat": 5,
+  "damage": "1d10",
+  "ability": "Vai teia · passiva: Ao acertar um ataque, o alvo fica Restrito até o fim do próximo turno do alvo.",
+  "order": 11,
+  "cardOrder": 28,
+  "art": "/art/characters/28.webp",
+  "basicAttack": "Mordida de Aranha"
+}

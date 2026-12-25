@@ -26,7 +26,7 @@ export function TrapNoticeDialog({ trapId, onConfirm }: { trapId: TrapId; onConf
         <span>Teste de cada herói</span>
         <strong>1d20 · CD {trap.dc}</strong>
       </div>
-      {table&&<TrapRoll dc={trap.dc}/>}
+      {table&&<TrapRoll dc={trap.dc} name={trap.name}/>}
       <div className="hud-dialog-detail">
         <span>Na falha</span>
         <p>{trap.effect}</p>

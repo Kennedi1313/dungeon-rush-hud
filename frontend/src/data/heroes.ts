@@ -1,5 +1,5 @@
 import type { Hero } from "../domain/types";
-import sheets from "./hero-catalog.generated.json";
+import catalog from "./catalog.generated.json";
 
 type HeroSheet = Omit<Hero, "type" | "maxHp"> & {
   art: string;
@@ -11,7 +11,7 @@ type HeroSheet = Omit<Hero, "type" | "maxHp"> & {
   }[];
 };
 
-export const heroSheets: HeroSheet[] = sheets;
+export const heroSheets: HeroSheet[] = catalog.heroes;
 
 // Do not copy artwork or ability descriptions into room saves and socket messages.
 export const heroCatalog: Hero[] = [...heroSheets]
