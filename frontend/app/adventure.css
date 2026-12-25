@@ -1,4 +1,5 @@
 .tavern {
+  --nav-height: clamp(76px, 11vh, 106px);
   min-height: 100svh;
   position: relative;
   isolation: isolate;
@@ -23,8 +24,12 @@
 .champion {
   left: 36%;
   background-size: cover;
-  background-position: 50% 18%;
-  mask-image: linear-gradient(90deg, transparent, #000 39%);
+  top: calc(var(--nav-height) - 6px);
+  background-position: center top;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 39%),
+    linear-gradient(transparent, #000 min(4vw, 7svh));
+  mask-composite: intersect;
   animation: summon 0.5s ease-out;
 }
 @keyframes summon {
@@ -52,7 +57,7 @@
 .tavern header {
   justify-content: space-between;
   padding: 0 5%;
-  height: clamp(76px, 11vh, 106px);
+  height: var(--nav-height);
   border-bottom: 1px solid #edd29933;
   background: #09091542;
 }
@@ -220,9 +225,7 @@
 @media (max-width: 760px) and (orientation: portrait), (max-width: 600px) {
   .tavern {
     grid-template-rows: auto 1fr auto;
-  }
-  .tavern header {
-    height: 64px;
+    --nav-height: 64px;
   }
   .crest {
     font-size: 11px;
@@ -243,10 +246,9 @@
     width: 17px;
   }
   .champion {
-    inset: 38px 0 auto;
+    inset: calc(var(--nav-height) - 4px) 0 auto;
     height: max(54svh, 350px);
-    mask-image: linear-gradient(black 55%, transparent);
-    background-position: 50% 8%;
+    mask-image: linear-gradient(transparent, #000 8%, #000 55%, transparent);
   }
   .tavern::after {
     background: linear-gradient(
@@ -457,8 +459,8 @@ body:has(.selection-screen, .cards-screen, .multiplayer-entry),
   outline: 2px solid #ffd495;
 }
 @media (orientation: landscape) and (max-height: 540px) {
-  .tavern header {
-    height: 56px;
+  .tavern {
+    --nav-height: 56px;
   }
   .crest svg {
     width: 30px;
