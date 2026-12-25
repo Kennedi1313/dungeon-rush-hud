@@ -42,6 +42,7 @@ export function connectRoom(access: RoomAccess, callbacks: Callbacks) {
       return;
     }
     socket = peer;
+    let authenticated = false;
     peer.onmessage = (event) => {
       if (socket !== peer) return;
       lastReply = Date.now();
@@ -56,14 +57,17 @@ export function connectRoom(access: RoomAccess, callbacks: Callbacks) {
       failures = 0;
       callbacks.status("Conectado");
       callbacks.receive(room);
-      callbacks.ready?.();
+      if (!authenticated) {
+        authenticated = true;
+        callbacks.ready?.();
+      }
     };
     peer.onclose = (event) => {
       if (socket !== peer) return;
       socket = undefined;
-      if (event.code === 4404) {
+      if (event.code === 4404 || event.code === 4409) {
         stop();
-        callbacks.status("Sala expirada");
+        callbacks.status(event.code === 4409 ? "Sala aberta em outra aba" : "Sala expirada");
       } else schedule();
     };
     peer.onerror = () => peer.close();

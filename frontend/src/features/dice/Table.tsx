@@ -141,7 +141,7 @@ export function TableProvider({
       {children}
       <Effects key={room.currentRoom} {...table} />
       {d.locked && room.phase === "BATTLE" && !room.presentation?.pendingTrapNotice && (
-        <Tray {...table} />
+        <Tray key={d.turn} {...table} />
       )}
     </Context.Provider>
   );

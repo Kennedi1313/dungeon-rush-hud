@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import type { Combatant, StatusName } from "../../domain/types";
 import type { CombatMarker } from "../../domain/combat-markers";
 import { CombatMarkerEditor } from "./CombatMarkerEditor";
@@ -69,11 +70,13 @@ export function CombatantModal({
           <div className="combat-edit-status-grid">
             {statuses.map((status) => {
               const active = combatant.statuses.includes(status);
+              const immune = combatant.type === "boss" && status === "Atordoado" && !active;
               return (
                 <div className={`combat-status-option ${active ? "is-active" : ""}`} key={status}>
                   <button
                     type="button"
-                    title={statusDescriptions[status]}
+                    disabled={immune}
+                    title={immune ? "Imune por Profanidade" : statusDescriptions[status]}
                     aria-pressed={active}
                     onClick={() => onToggleStatus(status)}
                   >
@@ -114,6 +117,8 @@ function StatEditor({
   onAdjust: (delta: number) => void;
   max?: number;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const cancelled = useRef(false);
   return (
     <section className={`combat-edit-stat stat-${icon}`}>
       <h3>
@@ -124,9 +129,34 @@ function StatEditor({
           −
         </button>
         <div aria-live="polite" aria-atomic="true">
-          <strong key={value} className="stat-value-change">
-            {value}
-          </strong>
+          <input
+            className="stat-direct"
+            aria-label={label}
+            inputMode="numeric"
+            enterKeyHint="done"
+            autoComplete="off"
+            value={draft ?? String(value)}
+            onFocus={event => {
+              cancelled.current = false;
+              event.currentTarget.select();
+            }}
+            onChange={event => {
+              const text = event.target.value;
+              if ((max === undefined ? /^-?\d{0,3}$/ : /^\d{0,3}$/).test(text)) setDraft(text);
+            }}
+            onKeyDown={event => {
+              if (event.key !== "Enter" && event.key !== "Escape") return;
+              cancelled.current = event.key === "Escape";
+              event.preventDefault();
+              event.stopPropagation();
+              event.currentTarget.blur();
+            }}
+            onBlur={() => {
+              if (!cancelled.current && draft && draft !== "-" && Number(draft) !== value)
+                onAdjust(Number(draft) - value);
+              setDraft(null);
+            }}
+          />
           <small>{detail}</small>
         </div>
         <button type="button" onClick={() => onAdjust(1)} aria-label={`Aumentar ${label} em 1`}>

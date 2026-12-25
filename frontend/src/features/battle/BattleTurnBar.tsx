@@ -27,7 +27,7 @@ export function BattleTurnBar({
                 ?.scrollIntoView({ block: "center" })
             }
           >
-            <strong>{activeName}</strong>
+            <strong key={turn.round + ":" + turn.combatantId} aria-live="polite">{activeName}</strong>
             <span aria-hidden="true"> ↓</span>
           </button>
         )}

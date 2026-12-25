@@ -59,11 +59,21 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
         session.getAttributes().put("roomCode", room.code());
         session.getAttributes().put("token", token);
         session.getAttributes().put("role", role);
+        // One writer per credential. A resumed tab replaces the previous socket.
+        var replaced = new java.util.ArrayList<WebSocketSession>();
         sessionsByRoom.compute(room.code(), (key, current) -> {
             Set<WebSocketSession> active = current == null ? ConcurrentHashMap.newKeySet() : current;
+            for (var peer : active) {
+                if (token.equals(peer.getAttributes().get("token"))) replaced.add(peer);
+            }
+            active.removeAll(replaced);
             active.add(session);
             return active;
         });
+        for (var peer : replaced) {
+            try { peer.close(new CloseStatus(4409, "Session resumed elsewhere")); }
+            catch (IOException | IllegalStateException ignored) { }
+        }
         broadcast(room.code());
     }
 
@@ -84,6 +94,8 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
             }
             return;
         }
+        var members = sessionsByRoom.get(roomCode);
+        if (members == null || !members.contains(session)) return;
         if ("PING".equals(message.getPayload())) {
             send(session, new TextMessage("PONG"));
             return;

@@ -55,4 +55,23 @@ class RoomSocketTest {
         var expired = new RoomService().createRoom();
         verify(connect(expired)).close(new CloseStatus(4404, "Room unavailable"));
     }
+
+    @Test void resumingReplacesStaleMasterWithoutCountingDuplicateViewers() throws Exception {
+        var master = service.createRoom();
+        var viewer = service.joinRoom(master.roomCode());
+        var first = connect(master);
+        var phone = connect(viewer);
+        var current = connect(master);
+        var newPhone = connect(viewer);
+        var moved = new CloseStatus(4409, "Session resumed elsewhere");
+        verify(first).close(moved);
+        verify(phone).close(moved);
+        handler.handleTextMessage(first, new TextMessage("PING"));
+        verify(first, never()).sendMessage(new TextMessage("PONG"));
+        handler.afterConnectionClosed(first, moved);
+        handler.afterConnectionClosed(phone, moved);
+        var expected = new TextMessage(mapper.writeValueAsString(service.snapshot(master.roomCode(), true, 1)));
+        verify(current, atLeastOnce()).sendMessage(expected);
+        verify(newPhone, atLeastOnce()).sendMessage(expected);
+    }
 }

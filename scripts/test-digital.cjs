@@ -114,9 +114,9 @@ async function run() {
   // Fixture in the isolated master's storage to exercise a trap regardless of the random door.
   await host.evaluate(() => {
     const k = "dungeon-rush-state-v2",
-      s = JSON.parse(localStorage.getItem(k));
+      s = JSON.parse(sessionStorage.getItem(k));
     s.game.doorChallenge = { roll: 2 };
-    localStorage.setItem(k, JSON.stringify(s));
+    sessionStorage.setItem(k, JSON.stringify(s));
   });
   await host.reload();
   await click(host, /Vinhas/);
@@ -250,7 +250,7 @@ async function run() {
 async function testPotions(host, first, second) {
   await host.evaluate(() => {
     const k = "dungeon-rush-state-v2",
-      s = JSON.parse(localStorage.getItem(k));
+      s = JSON.parse(sessionStorage.getItem(k));
 
     s.game.currentRoom = 5;
     s.game.doorChallenge = {};
@@ -263,7 +263,7 @@ async function testPotions(host, first, second) {
       "forca-de-vontade",
     ];
     s.game.spentRewardIds = [...s.game.heldRewardIds];
-    localStorage.setItem(k, JSON.stringify(s));
+    sessionStorage.setItem(k, JSON.stringify(s));
   });
   await host.reload();
   await click(host, /Preparar batalha do chefe/i);

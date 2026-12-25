@@ -16,7 +16,7 @@ function RoomRouteContent() {
     if (access.role === "MASTER" && save) {
       dispatch({ type: "HYDRATE", state: save });
       const screen = save.ui.screen;
-      router.push(
+      router.replace(
         !save.game
           ? "/new-game/heroes"
           : screen === "door-challenge" || screen === "room-preparation"
@@ -28,7 +28,7 @@ function RoomRouteContent() {
     if (access.role === "MASTER") {
       dispatch({ type: "NEW_GAME" });
       dispatch({ type: "OPEN_HERO_SELECTION" });
-      router.push("/new-game/heroes");
+      router.replace("/new-game/heroes");
     } else router.replace(`/room?code=${access.roomCode}`);
   }
   return searchParams.has("code") ? (
@@ -36,7 +36,7 @@ function RoomRouteContent() {
   ) : (
     <RoomScreen
       invite={searchParams.get("invite")}
-      onBack={() => router.push("/")}
+      onBack={() => router.replace("/")}
       onConnected={handleConnected}
     />
   );

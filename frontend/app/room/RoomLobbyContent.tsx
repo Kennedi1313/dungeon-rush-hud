@@ -43,9 +43,20 @@ export function RoomLobbyContent() {
       router.replace("/new-game/heroes");
       return;
     }
-    channel.current = connectRoom(access, { status: setConnection, receive: setRoom });
+    channel.current = connectRoom(access, {
+      status: value => {
+        if (value === "Sala aberta em outra aba" && sessionStorage.getItem(ROOM_ACCESS_KEY) === rawAccess)
+          sessionStorage.removeItem(ROOM_ACCESS_KEY);
+        setConnection(value);
+      },
+      receive: setRoom,
+    });
     return channel.current.stop;
-  }, [access, code, router]);
+  }, [access, code, router, rawAccess]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [room?.currentRoom, room?.presentation?.screen]);
 
   function leave() {
     saveRoomAccess(null);
@@ -63,6 +74,12 @@ export function RoomLobbyContent() {
       </main>
     );
   if (access.role === "MASTER") return null;
+  if (connection === "Sala aberta em outra aba") return (
+    <main className="app-shell"><section className="screen room-entry-screen panel">
+      <h1 className="page-title">{connection}</h1>
+      <Button onClick={leave}>Voltar ao menu</Button>
+    </section></main>
+  );
   if (connection === "Sala expirada")
     return (
       <main className="app-shell">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTable } from "../dice/Table";
 import { online } from "./room-client";
 
 import { DungeonInventory } from "../../components/layout/DungeonInventory";
@@ -24,6 +25,7 @@ export function ViewerProgressScreen({
   connection: string;
   onBack: () => void;
 }) {
+  const table = useTable();
   const view = state.presentation;
   const heroes = state.combatants.filter((unit) => unit.type === "hero");
   const room = state.currentRoom;
@@ -132,7 +134,7 @@ export function ViewerProgressScreen({
         </main>
       )}
       <footer className="viewer-progress-footer">
-        <span role="status">{connection} · Somente leitura</span>
+        <span role="status">{connection}{!table && " · Somente leitura"}</span>
         <Button variant="secondary" onClick={onBack}>
           Sair da sala
         </Button>

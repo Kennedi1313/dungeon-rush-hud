@@ -66,3 +66,14 @@ it("não publica como espectador nem insiste em sala expirada", () => {
   expect(status).toHaveBeenLastCalledWith("Sala expirada");
   expect(vi.getTimerCount()).toBe(0);
 });
+
+it("não disputa a sala com outra aba que retomou a sessão", () => {
+  const status = vi.fn();
+  const channel = connectRoom(access, { status, receive: vi.fn() });
+  peers[0].snapshot();
+  peers[0].onclose?.({ code: 4409 });
+  vi.advanceTimersByTime(60000);
+  expect(peers).toHaveLength(1);
+  expect(status).toHaveBeenLastCalledWith("Sala aberta em outra aba");
+  channel.stop();
+});

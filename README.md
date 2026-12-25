@@ -46,7 +46,7 @@ Algumas decisões importantes:
 - **Spring Boot + WebSocket** para sincronizar as partidas em tempo real;
 - **separação entre Mestre e Player** para proteger as ações administrativas.
 
-O estado da partida é local e persistido no navegador. Essa escolha mantém a experiência rápida, simples de executar e adequada ao escopo atual do HUD.
+A campanha local fica no navegador. O mestre pode pausar uma sala multiplayer sem substituir a campanha local. Para retornar à campanha, use **Continuar** no menu inicial. Para voltar à mesa, abra **Multiplayer** e escolha **Retomar sala**.
 
 ## Stack
 
@@ -100,7 +100,7 @@ Em um Web Service Docker no Render, use o plano Free, uma única instância e a 
 - `ROOM_SAVE_KEY` recebe um segredo aleatório estável de pelo menos 32 caracteres. Gere com `openssl rand -hex 32`. Guarde a chave. Trocar ou perder a chave impede a leitura dos dados anteriores.
 - `ROOM_STORE_REQUIRED=true` impede a inicialização sem armazenamento persistente.
 
-A tabela `dungeon_rush_rooms` guarda um registro criptografado por sala, incluindo o estado do mestre, jogadores, rolagens e escolhas. Em Multiplayer, use **Retomar sala** no mesmo navegador e endereço. O código público não concede acesso ao painel do mestre. O navegador guarda o acesso à última sala. Não limpe os dados do site se pretende retomá-la. Os endereços temporários do ngrok têm armazenamento separado.
+A tabela `dungeon_rush_rooms` guarda um registro criptografado por sala, incluindo o estado do mestre, jogadores, rolagens e escolhas. Em Multiplayer, use **Retomar sala** no mesmo navegador e endereço. O código público não concede acesso ao painel do mestre. O navegador mostra a última sala e reconhece os códigos já usados quando você abre o convite ou informa o código. Ao retomar em outra aba, a anterior perde o controle da sala. Não limpe os dados do site se pretende retomá-la. Os endereços temporários do ngrok têm armazenamento separado.
 
 ### Hospedagem independente do computador
 
@@ -157,10 +157,19 @@ NODE_PATH="$TEST_DIR/node_modules" MASTER_URL=http://localhost:3000 node scripts
 
 O teste cria uma sala com três navegadores isolados e verifica a entrada por convite e código, a sincronização, a queda de rede e a troca de sala. Para testar recuperação em ambiente de teste, acrescente `--restart` e reinicie o backend quando aparecer `READY FOR SERVER RESTART`. Reiniciar o backend apaga todas as salas em memória.
 
+Com o servidor online de teste em execução e o mesmo Playwright instalado, execute as campanhas de regressão. Substitua o endereço pelo do ambiente de teste.
+
+```sh
+export NODE_PATH="$TEST_DIR/node_modules"
+node scripts/test-campaign.cjs http://127.0.0.1:8097
+node scripts/test-digital.cjs http://127.0.0.1:8097
+node scripts/test-digital.cjs http://127.0.0.1:8097 --potions
+```
+
 ## GitHub Pages
 
 O projeto usa `output: "export"` e gera uma versão estática em `frontend/out/`. O workflow em `.github/workflows/deploy-pages.yml` publica automaticamente essa versão no GitHub Pages.
 
 ## Backend
 
-O Spring Boot mantém as salas em memória e sincroniza a visão de batalha por WebSocket. Apenas o token do mestre pode publicar alterações. As salas são perdidas quando o backend encerra.
+O Spring Boot sincroniza a visão de batalha por WebSocket. O mestre publica o estado da partida. O servidor valida as ações individuais dos jogadores e as rolagens digitais. Com PostgreSQL configurado, as salas podem ser recuperadas depois de reiniciar o servidor. Sem banco, ficam apenas em memória.

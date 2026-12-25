@@ -2,7 +2,6 @@
 
 import { online } from "./room-client";
 
-import { ConfirmationDialog } from "../battle/ConfirmationDialog";
 import Image from "next/image";
 import { useState, useRef, useSyncExternalStore, useEffect, type FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
@@ -16,9 +15,6 @@ import {
   waitForBackend,
   type RoomAccess,
 } from "./room-client";
-import { STORAGE_KEY } from "../../game/persistence";
-import { useGame } from "../../game/GameProvider";
-import { createInitialState } from "../../domain/initial-state";
 
 export function RoomScreen({
   onBack,
@@ -34,19 +30,18 @@ export function RoomScreen({
     () => true,
     () => false,
   );
-  const recent = hydrated ? recentAccess() : null;
   const [digital, setDigital] = useState(false);
-  const { state, dispatch } = useGame();
-  const [confirm, ask] = useState(false);
   const invited = invite && /^[A-Z2-9]{6}$/i.test(invite) ? invite.toUpperCase() : "";
   const [code, setCode] = useState(invited);
+  const recent = hydrated ? recentAccess() : null;
+  const matching = hydrated && code.length === 6 ? recentAccess(code) : null;
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState<"create" | "join" | "resume" | null>(null);
 
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
 
-  async function connect(mode: "create" | "join" | "resume") {
+  async function connect(mode: "create" | "join" | "resume", saved = recent) {
     if (pending.current || (mode === "join" && code.length !== 6)) return;
     const request = new AbortController();
     pending.current = request;
@@ -57,21 +52,16 @@ export function RoomScreen({
         (attempt) => setMessage(`Aguardando o servidor · tentativa ${attempt}`),
         request.signal,
       );
-      if (mode === "resume" && recent) {
-        const restored = await resumeRoom(recent, request.signal);
+      if (mode === "resume" && saved) {
+        const restored = await resumeRoom(saved, request.signal);
         if (!request.signal.aborted)
-          onConnected({ ...recent, digital: restored.digital }, restored.save);
+          onConnected({ ...saved, digital: restored.digital ?? saved.digital }, restored.save);
         return;
       }
       const access = await (mode === "create"
         ? createRoom(request.signal, digital)
         : joinRoom(code, request.signal));
       if (request.signal.aborted) return;
-      if (access.role === "MASTER") {
-        sessionStorage.removeItem("dungeon-rush-master-preparation");
-        localStorage.removeItem(STORAGE_KEY);
-        dispatch({ type: "HYDRATE", state: createInitialState() });
-      }
       onConnected(access);
     } catch (error) {
       if (request.signal.aborted) return;
@@ -84,7 +74,7 @@ export function RoomScreen({
 
   function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void connect("join");
+    void connect(matching ? "resume" : "join", matching);
   }
 
   return (
@@ -111,7 +101,7 @@ export function RoomScreen({
             </p>
             <h1>Sala da dungeon</h1>
           </header>
-          {recent && (!invited || invited === recent.roomCode) && (
+          {recent && !invited && (
             <Button variant="secondary" disabled={!!loading} onClick={() => void connect("resume")}>
               Retomar sala {recent.roomCode} · {recent.role === "MASTER" ? "Mestre" : "Jogador"}
             </Button>
@@ -142,7 +132,7 @@ export function RoomScreen({
                 </div>
                 <Button
                   disabled={Boolean(loading)}
-                  onClick={() => (state.game ? ask(true) : void connect("create"))}
+                  onClick={() => void connect("create")}
                 >
                   <HudIcon name="play" />{" "}
                   {loading === "create" ? "Criando..." : "Criar sala como mestre"}
@@ -185,23 +175,11 @@ export function RoomScreen({
                   variant="secondary"
                   disabled={Boolean(loading) || code.length !== 6}
                 >
-                  {loading === "join" ? "Entrando..." : "Entrar"}
+                  {loading === "join" ? "Entrando..." : matching ? "Retomar" : "Entrar"}
                 </Button>
               </div>
             </form>
           </div>
-          {confirm && (
-            <ConfirmationDialog
-              title="Criar uma sala?"
-              message="Ao criar a sala como mestre, você substituirá a partida salva neste navegador."
-              confirmText="Criar sala"
-              onCancel={() => ask(false)}
-              onConfirm={() => {
-                ask(false);
-                void connect("create");
-              }}
-            />
-          )}
           {message && (
             <p className="multiplayer-entry-message" role="status">
               {message}

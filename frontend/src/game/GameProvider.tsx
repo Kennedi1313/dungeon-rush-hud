@@ -18,6 +18,7 @@ import {
   publicRoomView,
   readRoomAccess,
   ROOM_ACCESS_EVENT,
+  ROOM_ACCESS_KEY,
   createRoom,
   saveRoomAccess,
   type RoomAccess,
@@ -55,17 +56,30 @@ export function GameProvider({ children }: PropsWithChildren) {
     latest.current = state;
   }, [state]);
   useEffect(() => {
-    const saved = readPersistedState(window.localStorage);
+    let current = readRoomAccess();
+    const local = readPersistedState(localStorage);
+    // Masters keep their tab's checkpoint separate from the browser's local campaign.
+    const master = current?.role === "MASTER";
+    const saved = master ? readPersistedState(sessionStorage) ?? local : local;
     if (saved) dispatch({ type: "HYDRATE", state: saved });
-    else window.localStorage.removeItem(STORAGE_KEY);
-    const refresh = () => setAccess(readRoomAccess());
+    const refresh = () => {
+      const next = readRoomAccess();
+      if (current?.role === "MASTER" && !next) {
+        sessionStorage.removeItem(STORAGE_KEY);
+        dispatch({ type: "HYDRATE", state: readPersistedState(localStorage) ?? createInitialState() });
+      }
+      current = next;
+      setAccess(next);
+    };
     refresh();
     window.addEventListener(ROOM_ACCESS_EVENT, refresh);
     return () => window.removeEventListener(ROOM_ACCESS_EVENT, refresh);
   }, []);
   useEffect(() => {
-    if (state !== placeholder) writePersistedState(window.localStorage, state);
-  }, [state, placeholder]);
+    if (state === placeholder || access?.role === "VIEWER") return;
+    const storage = access?.role === "MASTER" ? sessionStorage : localStorage;
+    writePersistedState(storage, state);
+  }, [state, access, placeholder]);
   useEffect(() => {
     if (access?.role === "VIEWER" && pathname.replace(/\/$/, "") !== "/room") {
       router.replace(`/room?code=${access.roomCode}`);
@@ -75,7 +89,13 @@ export function GameProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (access?.role !== "MASTER") return;
     const channel = connectRoom(access, {
-      status: setConnection,
+      status: (status) => {
+        if (status === "Sala aberta em outra aba" && readRoomAccess()?.token === access.token) {
+          sessionStorage.removeItem(ROOM_ACCESS_KEY);
+          sessionStorage.removeItem(STORAGE_KEY);
+        }
+        setConnection(status);
+      },
       receive: (room) => {
         setViewers(room.viewerCount);
         if (!room.digital) return;
@@ -96,6 +116,9 @@ export function GameProvider({ children }: PropsWithChildren) {
     return () => {
       channel.stop();
       socketRef.current = null;
+      setTable(null);
+      setViewers(0);
+      setConnection("Conectando");
     };
   }, [access, router]);
 
@@ -113,6 +136,15 @@ export function GameProvider({ children }: PropsWithChildren) {
     }
   }
 
+  if (access?.role === "MASTER" && connection === "Sala aberta em outra aba") {
+    return <main className="app-shell"><section className="screen room-entry-screen panel">
+      <h1 className="page-title">{connection}</h1>
+      <button type="button" className="secondary-button" onClick={() => {
+        saveRoomAccess(null);
+        router.replace("/");
+      }}>Voltar ao menu</button>
+    </section></main>;
+  }
   return (
     <GameContext.Provider value={{ state, dispatch }}>
       {access?.role === "MASTER" && (
@@ -153,6 +185,16 @@ export function GameProvider({ children }: PropsWithChildren) {
           children
         )}
       </TableProvider>
+      {access?.role !== "VIEWER" && state.game && pathname.startsWith("/new-game/") &&
+        ["door-challenge", "room-preparation", "battle"].includes(state.ui.screen) && (
+          <footer className="pause-game">
+            <button type="button" disabled={access?.role === "MASTER" && connection !== "Conectado"}
+              onClick={() => router.replace("/")}>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12m6-12v12" /></svg>
+              Pausar partida
+            </button>
+          </footer>
+        )}
     </GameContext.Provider>
   );
 }

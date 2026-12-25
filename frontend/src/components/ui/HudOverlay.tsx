@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 const subscribe = () => () => {};
 const client = () => true;
 const server = () => false;
+const panels: HTMLDivElement[] = [];
 
 export function HudOverlay({
   children,
@@ -25,12 +26,17 @@ export function HudOverlay({
     dismiss.current = onDismiss;
   }, [onDismiss]);
   useEffect(() => {
-    if (!mounted) return;
+    const panel = root.current;
+    if (!mounted || !panel) return;
+    const below = panels.at(-1);
+    if (below) below.inert = true;
+    panels.push(panel);
     const previous = document.activeElement as HTMLElement | null;
     const target =
       root.current?.querySelector<HTMLElement>("[data-hud-dialog-panel]") ?? root.current;
     target?.focus({ preventScroll: true });
     function keydown(event: KeyboardEvent) {
+      if (panels.at(-1) !== panel || event.defaultPrevented) return;
       if (event.key === "Escape" && dismiss.current) {
         event.preventDefault();
         dismiss.current();
@@ -41,7 +47,7 @@ export function HudOverlay({
         root.current.querySelectorAll<HTMLElement>(
           "button:not(:disabled), a[href], select:not(:disabled), input:not(:disabled), [tabindex='0']",
         ),
-      );
+      ).filter(item => !item.closest("[inert]") && item.getClientRects().length > 0);
       if (!items.length) {
         event.preventDefault();
         return;
@@ -60,7 +66,14 @@ export function HudOverlay({
     document.addEventListener("keydown", keydown);
     return () => {
       document.removeEventListener("keydown", keydown);
-      previous?.focus({ preventScroll: true });
+      const wasTop = panels.at(-1) === panel;
+      const index = panels.indexOf(panel);
+      if (index !== -1) panels.splice(index, 1);
+      if (!wasTop) return;
+      const next = panels.at(-1);
+      if (next) next.inert = false;
+      const restore = next && !next.contains(previous) ? next : previous;
+      restore?.focus({ preventScroll: true });
     };
   }, [mounted]);
   if (!mounted) return null;

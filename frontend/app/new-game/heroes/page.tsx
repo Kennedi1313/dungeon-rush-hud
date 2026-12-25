@@ -10,18 +10,18 @@ export default function HeroSelectionPage() {
   const router = useRouter();
   const { state, dispatch } = useGame();
   const table=useTable();
-  if(table)return <Party leave={()=>{saveRoomAccess(null);router.push("/")}}/>;
+  if(table)return <Party leave={()=>{saveRoomAccess(null);router.replace("/")}}/>;
   return (
     <HeroSelectionScreen
       state={state}
       onBack={() => {
         dispatch({ type: "BACK_TO_HOME" });
-        router.push("/");
+        router.replace("/");
       }}
       onToggleHero={(heroId) => dispatch({ type: "TOGGLE_HERO", heroId })}
       onConfirm={() => {
         dispatch({ type: "START_DUNGEON" });
-        router.push("/new-game/room");
+        router.replace("/new-game/room");
       }}
     />
   );

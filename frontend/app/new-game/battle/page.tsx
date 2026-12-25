@@ -14,7 +14,7 @@ export default function BattlePage() {
         result={state.ui.screen}
         onBackToHome={() => {
           dispatch({ type: "END_DUNGEON" });
-          router.push("/");
+          router.replace("/");
         }}
       />
     );
@@ -36,12 +36,12 @@ export default function BattlePage() {
       onAckTrapNotice={() => dispatch({ type: "ACK_TRAP_NOTICE" })}
       onAdvanceRoom={() => {
         dispatch({ type: "ADVANCE_ROOM" });
-        router.push("/new-game/room");
+        router.replace("/new-game/room");
       }}
       onCancelConfirmation={() => dispatch({ type: "CANCEL_CONFIRMATION" })}
       onConfirmEndDungeon={() => {
         dispatch({ type: "CONFIRM_END_DUNGEON" });
-        router.push("/");
+        router.replace("/");
       }}
     />
   );

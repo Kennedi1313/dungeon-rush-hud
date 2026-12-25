@@ -25,9 +25,12 @@ export function readRoomAccess(): RoomAccess | null {
 }
 
 const savedKey = "dungeon-rush-recent";
-export function recentAccess(): RoomAccess | null {
+export function recentAccess(code?: string): RoomAccess | null {
   try {
-    const access = JSON.parse(localStorage.getItem(savedKey) ?? "null");
+    const latest = JSON.parse(localStorage.getItem(savedKey) ?? "null");
+    const access = !code || latest?.roomCode === code ? latest :
+      JSON.parse(localStorage.getItem(savedKey + "-" + code) ?? "null");
+    if (code && access?.roomCode !== code) return null;
     return access?.token && /^[A-Z2-9]{6}$/.test(access.roomCode) ? access : null;
   } catch {
     return null;
@@ -43,7 +46,12 @@ export function resumeRoom(access: RoomAccess, signal?: AbortSignal) {
 }
 
 export function saveRoomAccess(access: RoomAccess | null) {
-  if (access) localStorage.setItem(savedKey, JSON.stringify(access));
+  if (access) {
+    const previous = recentAccess();
+    if (previous && previous.roomCode !== access.roomCode)
+      localStorage.setItem(savedKey + "-" + previous.roomCode, JSON.stringify(previous));
+    localStorage.setItem(savedKey, JSON.stringify(access));
+  }
   if (access) sessionStorage.setItem(ROOM_ACCESS_KEY, JSON.stringify(access));
   else sessionStorage.removeItem(ROOM_ACCESS_KEY);
   window.dispatchEvent(new Event(ROOM_ACCESS_EVENT));
@@ -225,7 +233,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
             ? "Código inválido. Confira os seis caracteres."
             : response.status === 404
               ? "Sala não encontrada."
-              : `Backend respondeu ${response.status}`,
+              : response.status === 401 || response.status === 403
+                ? "Acesso à sala expirado."
+                : "Não foi possível abrir a sala. Tente de novo.",
       );
     return (await response.json()) as T;
   } catch (error) {
@@ -242,7 +252,8 @@ export async function waitForBackend(
   onRetry?: (attempt: number) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  const attempts = online ? 10 : 4;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     signal?.throwIfAborted();
     try {
       await request<{ status: string }>("/health", { signal });
@@ -250,7 +261,7 @@ export async function waitForBackend(
     } catch {
       signal?.throwIfAborted();
       onRetry?.(attempt);
-      if (attempt < 4) await new Promise((resolve) => setTimeout(resolve, attempt * 700));
+      if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, Math.min(attempt * 700, 2500)));
     }
   }
   throw new Error("Servidor indisponível. Confira sua conexão e tente novamente.");

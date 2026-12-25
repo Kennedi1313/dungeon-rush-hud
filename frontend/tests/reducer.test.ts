@@ -203,13 +203,18 @@ describe("gameReducer", () => {
     expect([1, 2, 3, 4, 5].map(isBossRoom)).toEqual([false, false, false, false, true]);
     let state = preparedDungeon();
     for (let room = 1; room < ROOM_COUNT; room++) {
+      state = gameReducer(state, { type: "REQUEST_SKIP_ROOM" });
       state = gameReducer(state, { type: "CONFIRM_SKIP_ROOM" });
       expect(state.game?.currentRoom).toBe(room + 1);
+      expect(gameReducer(state, { type: "CONFIRM_SKIP_ROOM" })).toBe(state);
+      if (room + 1 < ROOM_COUNT) state = gameReducer(state, { type: "SET_DOOR_ROLL", roll: 10 });
+      state = gameReducer(state, { type: "CONTINUE_DOOR" });
     }
     expect(gameReducer(state, { type: "CONFIRM_SKIP_ROOM" })).toBe(state);
     state = gameReducer(state, { type: "TOGGLE_MONSTER", monsterId: "illithid" });
     state = gameReducer(state, { type: "START_COMBAT" });
     state = gameReducer(state, { type: "SELECT_COMBATANT", combatantId: "illithid" });
+    expect(gameReducer(state, { type: "TOGGLE_STATUS", status: "Atordoado" })).toBe(state);
     state = gameReducer(state, { type: "ADJUST_HP", delta: -100 });
     state = gameReducer(state, { type: "CONFIRM_COMBATANT" });
     expect(state.ui.screen).toBe("victory");

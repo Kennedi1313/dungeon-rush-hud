@@ -15,7 +15,7 @@ export default function RoomPreparationPage() {
   }, [state.ui.screen, state.game?.currentRoom]);
 
   if (state.ui.screen === "defeat") return <OutcomeScreen result="defeat" onBackToHome={() => {
-    dispatch({ type: "END_DUNGEON" }); router.push("/");
+    dispatch({ type: "END_DUNGEON" }); router.replace("/");
   }} />;
 
   if (state.ui.screen === "door-challenge") {
@@ -42,7 +42,7 @@ export default function RoomPreparationPage() {
       onToggleMonster={(monsterId) => dispatch({ type: "TOGGLE_MONSTER", monsterId })}
       onStartCombat={() => {
         dispatch({ type: "START_COMBAT" });
-        router.push("/new-game/battle");
+        router.replace("/new-game/battle");
       }}
       onSkipRoom={() => dispatch({ type: "REQUEST_SKIP_ROOM" })}
       onCancelConfirmation={() => dispatch({ type: "CANCEL_CONFIRMATION" })}
@@ -50,7 +50,7 @@ export default function RoomPreparationPage() {
       onRequestEndDungeon={() => dispatch({ type: "REQUEST_END_DUNGEON" })}
       onConfirmEndDungeon={() => {
         dispatch({ type: "CONFIRM_END_DUNGEON" });
-        router.push("/");
+        router.replace("/");
       }}
     />
   );

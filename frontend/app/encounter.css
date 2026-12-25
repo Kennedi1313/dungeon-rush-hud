@@ -2024,3 +2024,53 @@ html:has(.hud-overlay) {
 .revive-list button[aria-pressed="true"] { border-color: #e6be79; background: #342a21; color: #ffdf99; }
 .revive-list button > span:last-child { font: 700 13px system-ui; }
 .deck-entry-action:disabled { opacity: .4; cursor: default; }
+
+.pause-game {
+  display: flex;
+  justify-content: center;
+  padding: 4px 12px calc(22px + env(safe-area-inset-bottom));
+}
+.pause-game button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #c3b69e;
+  font: 600 13px system-ui;
+  cursor: pointer;
+}
+.pause-game svg { width: 17px; stroke: currentColor; stroke-width: 3; }
+.pause-game button:hover { color: #ffe1a0; }
+.pause-game button:disabled, .combat-status-option button:disabled { opacity: .45; cursor: default; }
+.hud-overlay[inert] { visibility: hidden; pointer-events: none; }
+
+.route-enter:has(+ .pause-game) .app-shell { min-height: calc(100svh - 76px); }
+.combat-edit-counter > div { min-width: 0; }
+.combat-edit-counter input.stat-direct {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 92px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-bottom-color: color-mix(in srgb, var(--stat) 45%, transparent);
+  border-radius: 5px;
+  background: transparent;
+  color: #fff0d7;
+  font: 700 clamp(24px, 5vw, 32px)/1.2 system-ui;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.combat-edit-counter input.stat-direct:focus {
+  outline: 1px solid var(--stat);
+  background: #140f1a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .battle-turn-info .turn-jump strong { display: inline-block; animation: active-name .22s ease-out; }
+  .combatant-card.is-current-turn .initiative-number { animation: initiative-pulse .55s ease-out; }
+  @keyframes active-name { from { opacity: .35; transform: translateY(4px); } }
+  @keyframes initiative-pulse { from { box-shadow: 0 0 0 0 #f9cc75aa; } to { box-shadow: 0 0 0 10px #f9cc7500; } }
+}

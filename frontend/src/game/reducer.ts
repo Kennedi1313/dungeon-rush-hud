@@ -1,3 +1,4 @@
+import { createInitialState } from "../domain/initial-state";
 import { getCardDetails } from "../features/cards/card-details";
 import { roomLevel, BOSS_ROOM, ROOM_COUNT, defaultThreatBudget, threatBudgets, doorThreatTier, hasFreeTrap } from "../domain/dungeon";
 import type { AppState, GamePhase, StatusName, TrapId } from "../domain/types";
@@ -101,16 +102,10 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       }
       return { ...saved, game: { ...saved.game, abilityUses: { ...uses, echo } } };
     }
-    case "NEW_GAME":
-      return {
-        ...state,
-        ui: { ...state.ui, screen: "lobby", selectedId: null },
-        game: null,
-        selectedHeroIds: [],
-        selectedMonsterIds: [],
-        completedRooms: [],
-        combatants: [],
-      };
+    case "NEW_GAME": {
+      const fresh = createInitialState();
+      return { ...fresh, ui: { ...fresh.ui, screen: "lobby" } };
+    }
     case "OPEN_HERO_SELECTION":
       return { ...state, ui: { ...state.ui, screen: screenFor("hero-selection") } };
     case "TOGGLE_HERO": {
@@ -276,6 +271,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       };
     }
     case "START_COMBAT": {
+      if (state.ui.screen === "battle" || !state.game) return state;
       const heroProgress = { ...(state.game?.heroProgress ?? {}) };
       const heroes = heroCatalog.filter((hero) => state.selectedHeroIds.includes(hero.id));
       const enemies = (state.game?.currentRoom === BOSS_ROOM ? bossCatalog : monsterCatalog).filter(
@@ -330,7 +326,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
         },
       };
     case "CONFIRM_SKIP_ROOM":
-      if (state.game?.currentRoom === BOSS_ROOM) return state;
+      if (state.ui.screen === "door-challenge" || state.game?.currentRoom === BOSS_ROOM) return state;
       return advanceRoom({ ...state, ui: { ...state.ui, confirmation: null } }, "treasure");
     case "SELECT_COMBATANT": {
       const combatant = state.combatants.find((entry) => entry.id === action.combatantId);
@@ -370,6 +366,8 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
     case "SET_AC":
       return updateModalDraft(state, (draft) => ({ ...draft, ac: action.value }));
     case "TOGGLE_STATUS":
+      if (action.status === "Atordoado" && !state.ui.modalDraft?.statuses.includes(action.status) &&
+          state.combatants.some(unit => unit.id === state.ui.selectedId && unit.type === "boss")) return state;
       return updateModalDraft(state, (draft) => {
         const removing = draft.statuses.includes(action.status);
         return { ...draft,
@@ -437,7 +435,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
     case "CONFIRM_COMBATANT":
       return commitModalDraft(state);
     case "ADVANCE_ROOM":
-      if (state.game?.currentRoom === BOSS_ROOM) return state;
+      if (state.ui.screen === "door-challenge" || state.game?.currentRoom === BOSS_ROOM) return state;
       return advanceRoom(state, "battle");
     case "END_DUNGEON":
       return {

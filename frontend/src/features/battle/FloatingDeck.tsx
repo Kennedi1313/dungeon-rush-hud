@@ -41,12 +41,7 @@ export function FloatingDeck({
           onDismiss={close}
           tone={title === "Poções" ? "potion" : "trap"}
         >
-          <div
-            className="deck-content"
-            onClick={(event) => {
-              if ((event.target as Element).closest(".deck-entry-action")) close();
-            }}
-          >
+          <div className="deck-content">
             {children}
           </div>
         </HudDialog>
