@@ -167,24 +167,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: center 4% / cover;
+  background: center top / cover;
   mask-image: radial-gradient(ellipse 51% 78% at 50% 44%, #000 52%, transparent 98%);
   animation: focus-in 0.38s ease-out;
-}
-.draft-art:is(
-  [data-hero="brok"],
-  [data-hero="cedric"],
-  [data-hero="thorgar"],
-  [data-hero="echo"],
-  [data-hero="morghena"],
-  [data-hero="atlas"]
-) {
-  background-position: center top;
-}
-.draft-art[data-hero="lysenda"] {
-  background-position: center 12%;
-}
-.draft-art {
   transform-origin: center top;
 }
 @keyframes focus-in {

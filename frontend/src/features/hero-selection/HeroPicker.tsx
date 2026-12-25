@@ -30,7 +30,6 @@ export function HeroPicker({
         {selected && (
           <div
             className="draft-art"
-            data-hero={selected.id}
             style={{ backgroundImage: `url("${src}")` }}
           />
         )}
@@ -70,7 +69,7 @@ export function HeroPicker({
         })}
       </div>
       {card && (
-        <CardViewer cardName={card === "Kael’thyr" ? "Kaelthyr" : card} onClose={() => show("")} />
+        <CardViewer cardName={card} onClose={() => show("")} />
       )}
     </>
   );

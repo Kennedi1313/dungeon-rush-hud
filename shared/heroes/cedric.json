@@ -1,0 +1,55 @@
+{
+  "id": "cedric",
+  "name": "Cedric",
+  "className": "Guerreiro",
+  "race": "Humano",
+  "hp": 30,
+  "ac": 10,
+  "initiative": 4,
+  "bonus": "+3",
+  "order": 13,
+  "art": "/art/characters/2.webp",
+  "cardOrder": 2,
+  "groups": [
+    {
+      "title": "Nível 1 · Duelista",
+      "abilities": [
+        {
+          "name": "Espada Longa",
+          "text": "Causa 1d8 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Ataque Preciso · ação bônus",
+          "text": "Realize um ataque básico com Vantagem.",
+          "perRoom": 2
+        },
+        {
+          "name": "Manobra de Combate · ação bônus",
+          "text": "Após acertar um ataque, escolha Golpe Desarmante (o alvo fica Restrito até o fim do próximo turno do alvo) ou Golpe Violento (+1d8 de dano).",
+          "perRoom": 2
+        },
+        {
+          "name": "Golpe de Comando · ação bônus",
+          "text": "Escolha um aliado. Ele ganha imediatamente um turno extra.",
+          "perRoom": 1
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Mestre de Guerra",
+      "abilities": [
+        {
+          "name": "Ataque Extra · ação bônus",
+          "text": "Após atacar, realize mais um ataque básico contra o mesmo inimigo.",
+          "perRoom": 2
+        },
+        {
+          "name": "Ripostar · reação",
+          "text": "Quando um inimigo declarar ataque contra Cedric, anule o ataque e cause 1d8 de dano contra ele.",
+          "perRoom": 2
+        }
+      ]
+    }
+  ]
+}

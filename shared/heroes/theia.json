@@ -1,0 +1,61 @@
+{
+  "id": "theia",
+  "name": "Theia",
+  "className": "Clériga",
+  "race": "Humana",
+  "hp": 25,
+  "ac": 10,
+  "initiative": 2,
+  "bonus": "+2",
+  "order": 4,
+  "art": "/art/characters/5.webp",
+  "cardOrder": 5,
+  "groups": [
+    {
+      "title": "Nível 1 · Iluminada",
+      "abilities": [
+        {
+          "name": "Cajado Sagrado",
+          "text": "Causa 1d6 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Cura Divina",
+          "text": "Cure 1 aliado em 1d6 + bônus.",
+          "perRoom": 3
+        },
+        {
+          "name": "Bênção da Deusa · reação",
+          "text": "Quando um aliado receber um efeito negativo, remova esse efeito.",
+          "perRoom": 1
+        },
+        {
+          "name": "Escudo da Fé · reação",
+          "text": "Quando um inimigo declarar um ataque, esse ataque é realizado com Desvantagem.",
+          "perRoom": 2
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Bênção Maior",
+      "abilities": [
+        {
+          "name": "Canalizar Divindade",
+          "text": "Cura 1d8 + bônus a todos os aliados.",
+          "perRoom": 1
+        },
+        {
+          "name": "Arma espiritual",
+          "text": "Conjure uma Espada Espiritual que causa 1d8 + bônus de dano a um alvo.",
+          "perRoom": 2,
+          "attackRoll": true
+        },
+        {
+          "name": "Ressurreição",
+          "text": "Escolha 1 aliado derrotado na sala atual. Ele retorna com 1 PV e recebe Vantagem nos ataques até o fim do próximo turno do alvo.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

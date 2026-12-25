@@ -40,3 +40,10 @@ if (project.hasProperty('online')) {
         from('../frontend/out') { into 'BOOT-INF/classes/static' }
     }
 }
+
+tasks.named('processResources') {
+    from('../shared/heroes') {
+        include '*.json'
+        into 'heroes'
+    }
+}

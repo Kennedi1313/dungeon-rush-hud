@@ -1,0 +1,60 @@
+{
+  "id": "thorgar",
+  "name": "Thorgar",
+  "className": "Paladino",
+  "race": "Meio-Orc",
+  "hp": 35,
+  "ac": 12,
+  "initiative": 2,
+  "bonus": "+2",
+  "order": 11,
+  "art": "/art/characters/12.webp",
+  "cardOrder": 12,
+  "groups": [
+    {
+      "title": "Nível 1 · Escudo Sagrado",
+      "abilities": [
+        {
+          "name": "Martelo da Justiça",
+          "text": "Causa 1d8 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Imposição das Mãos",
+          "text": "Cura 1 aliado em 1d6 + bônus.",
+          "perRoom": 1
+        },
+        {
+          "name": "Marca do Desafio",
+          "text": "Escolha 1 inimigo. Enquanto Thorgar estiver vivo, ataques desse inimigo contra aliados recebem Desvantagem.",
+          "perRoom": 1
+        },
+        {
+          "name": "Intervenção · reação",
+          "text": "Quando um inimigo declarar ataque contra um aliado, Thorgar recebe esse ataque no lugar dele.",
+          "perRoom": 2
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Juramento Eterno",
+      "abilities": [
+        {
+          "name": "Golpe Divino · ação bônus",
+          "text": "Após acertar Martelo da Justiça, cause +1d8 de dano extra.",
+          "perRoom": 3
+        },
+        {
+          "name": "Aura de Coragem · ação bônus",
+          "text": "Escolha um aliado. Os ataques do aliado têm Vantagem até o fim do próximo turno do aliado.",
+          "perRoom": 1
+        },
+        {
+          "name": "Inquebrável · reação",
+          "text": "Ao chegar em 0 PV, permanece com 1 PV.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

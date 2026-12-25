@@ -1,0 +1,49 @@
+{
+  "id": "kael-thyr",
+  "name": "Kael’thyr",
+  "className": "Arqueiro",
+  "race": "Elfo Negro",
+  "hp": 25,
+  "ac": 10,
+  "initiative": 5,
+  "bonus": "+3",
+  "order": 5,
+  "art": "/art/characters/7.webp",
+  "cardOrder": 7,
+  "groups": [
+    {
+      "title": "Nível 1 · Atirador",
+      "abilities": [
+        {
+          "name": "Tiro ao alvo",
+          "text": "Causa 1d6 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Marca do Caçador · ação bônus",
+          "text": "Escolha 1 inimigo. Até o fim da sala, seus ataques contra ele causam +1d6 de dano.",
+          "perRoom": 1
+        },
+        {
+          "name": "Tiro cuidadoso · passiva",
+          "text": "Uma vez por turno, pode rerrolar um dado de dano ou um dado de ataque que tenha resultado em erro."
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Precisão Mortal",
+      "abilities": [
+        {
+          "name": "Rajada de Flechas · ação bônus",
+          "text": "Realize até 3 ataques básicos neste turno, cada um contra um alvo diferente.",
+          "perRoom": 1
+        },
+        {
+          "name": "Disparo Preciso · ação bônus",
+          "text": "Seu próximo ataque é realizado com Vantagem.",
+          "perRoom": 2
+        }
+      ]
+    }
+  ]
+}

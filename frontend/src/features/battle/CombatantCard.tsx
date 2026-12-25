@@ -174,7 +174,7 @@ export function CombatantCard({
           aria-label={`Ver carta de ${combatant.name}`}
           title="Ver carta"
           onClick={() =>
-            onViewCard(combatant.name === "Kael’thyr" ? "Kaelthyr" : combatant.name, combatant.id)
+            onViewCard(combatant.name, combatant.id)
           }
         >
           <HudIcon name="card" /> <span className="action-label">Carta</span>

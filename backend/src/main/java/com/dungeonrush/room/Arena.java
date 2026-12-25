@@ -7,22 +7,7 @@ import java.util.*;
 
 /** Arena matches run on the server. Private seat credentials never enter a room frame. */
 final class Arena {
-    record Hero(String name, int hp, int ac, int initiative) {}
-    static final Map<String,Hero> heroes = Map.ofEntries(
-        Map.entry("eldrin",new Hero("Eldrin",25,10,3)),
-        Map.entry("cedric",new Hero("Cedric",30,10,4)),
-        Map.entry("nyssa",new Hero("Nyssa",25,10,5)),
-        Map.entry("brok",new Hero("Brok",30,12,4)),
-        Map.entry("theia",new Hero("Theia",25,10,2)),
-        Map.entry("atlas",new Hero("Atlas",40,12,2)),
-        Map.entry("kael-thyr",new Hero("Kael’thyr",25,10,5)),
-        Map.entry("lysenda",new Hero("Lysenda",30,10,2)),
-        Map.entry("lysara",new Hero("Lysara",25,10,3)),
-        Map.entry("kai-tung",new Hero("Kai Tung",25,12,5)),
-        Map.entry("echo",new Hero("Echo",25,10,3)),
-        Map.entry("thorgar",new Hero("Thorgar",35,12,2)),
-        Map.entry("morghena",new Hero("Morghena",25,10,3))
-    );
+    static final Map<String,HeroCatalog.Hero> heroes = HeroCatalog.load();
     record Seat(int slot, String hero, boolean ready) {
         String id() { return "seat-" + slot; }
     }
@@ -32,16 +17,10 @@ final class Arena {
     record Stats(int ac, List<String> statuses, List<String> timed, List<Marker> markers) {}
     private final Map<String,Stats> stats = new HashMap<>();
     private final boolean physical;
-    private static final JsonNode LIMITS;
-    static {
-        try(var input=Arena.class.getResourceAsStream("/arena-uses.json")) {
-            LIMITS=new ObjectMapper().readTree(input);
-        } catch(java.io.IOException e) { throw new ExceptionInInitializerError(e); }
-    }
     private final Map<String,Map<String,Integer>> uses=new HashMap<>();
     private boolean use(String id,JsonNode p) {
         String name=p.path("ability").asText();
-        int limit=LIMITS.path(seat(id).hero()).path(name).asInt(), delta=p.path("delta").asInt();
+        int limit=hero(id).limits().getOrDefault(name, 0), delta=p.path("delta").asInt();
         if(limit<1 || (delta!=1 && delta!=-1)) return false;
         var counts=new HashMap<>(uses.getOrDefault(id,Map.of()));
         int used=counts.getOrDefault(name,0)+delta;
@@ -138,7 +117,7 @@ final class Arena {
         return seats.values().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow();
     }
     private int side(String id) { return seat(id).slot()/2; }
-    private Hero hero(String id) { return heroes.get(seat(id).hero()); }
+    private HeroCatalog.Hero hero(String id) { return heroes.get(seat(id).hero()); }
     private String label(String id) { return hero(id).name() + (side(id)==0 ? " (Lua)" : " (Sol)"); }
     private void log(String text) {
         events.add(0,text);

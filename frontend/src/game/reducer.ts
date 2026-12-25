@@ -87,22 +87,8 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       }
       return gameReducer(next, { type: "SET_DOOR_ROLL", roll: event.roll! });
     }
-    case "HYDRATE": {
-      const saved = action.state;
-      const uses = saved.game?.abilityUses;
-      if (!saved.game || !uses?.echo) return saved;
-      // Os contadores de partidas salvas usam o título completo da habilidade.
-      const echo = { ...uses.echo };
-      for (const [oldTitle, title] of [
-        ["Riso Descontrolado · ação bônus · 2x por sala", "Riso Descontrolado · 2x por sala"],
-        ["Solo Final · 1x por sala", "Solo Final · 2x por sala"],
-      ]) {
-        if (echo[oldTitle] === undefined) continue;
-        echo[title] = Math.max(echo[title] ?? 0, echo[oldTitle]);
-        delete echo[oldTitle];
-      }
-      return { ...saved, game: { ...saved.game, abilityUses: { ...uses, echo } } };
-    }
+    case "HYDRATE":
+      return action.state;
     case "NEW_GAME": {
       const fresh = createInitialState();
       return { ...fresh, ui: { ...fresh.ui, screen: "lobby" } };

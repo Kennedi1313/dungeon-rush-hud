@@ -3,13 +3,17 @@
   "version": "0.1.0",
   "private": false,
   "scripts": {
+    "predev": "node src/data/build-catalog.mjs",
     "dev": "next dev",
+    "prebuild": "node src/data/build-catalog.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write app src *.ts *.mjs",
     "format:check": "prettier --check app src *.ts *.mjs",
+    "pretest": "node src/data/build-catalog.mjs",
     "test": "vitest run",
+    "pretypecheck": "node src/data/build-catalog.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

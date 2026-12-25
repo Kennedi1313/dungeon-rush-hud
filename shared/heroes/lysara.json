@@ -1,0 +1,55 @@
+{
+  "id": "lysara",
+  "name": "Lysara",
+  "className": "Feiticeira",
+  "race": "Tritão",
+  "hp": 25,
+  "ac": 10,
+  "initiative": 3,
+  "bonus": "+2",
+  "order": 8,
+  "art": "/art/characters/9.webp",
+  "cardOrder": 9,
+  "groups": [
+    {
+      "title": "Nível 1 · Chamado das Águas",
+      "abilities": [
+        {
+          "name": "Onda Cortante",
+          "text": "Causa 1d6 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Metamagia · ação bônus",
+          "text": "Ao usar Onda Cortante, escolha Onda Potente (+1d6 de dano) ou Onda Gêmea (ataque também um segundo inimigo).",
+          "perRoom": 3
+        },
+        {
+          "name": "Canto Hipnótico",
+          "text": "Um inimigo fica Atordoado até o fim do próximo turno do alvo.",
+          "perRoom": 2
+        },
+        {
+          "name": "Correnteza · reação",
+          "text": "Quando um inimigo declarar ataque contra Lysara, o ataque é realizado com Desvantagem.",
+          "perRoom": 2
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Forma Verdadeira",
+      "abilities": [
+        {
+          "name": "Inundação",
+          "text": "Durante 5 turnos, Lysara assume sua forma de sereia, recebe +2 CA e ataca com Vantagem.",
+          "perRoom": 1
+        },
+        {
+          "name": "Controle das Marés",
+          "text": "Enquanto estiver na Inundação, escolha um inimigo. O alvo fica Restrito enquanto a Inundação durar.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

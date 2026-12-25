@@ -1,0 +1,55 @@
+{
+  "id": "eldrin",
+  "name": "Eldrin",
+  "className": "Mago",
+  "race": "Humano",
+  "hp": 25,
+  "ac": 10,
+  "initiative": 3,
+  "bonus": "+3",
+  "order": 1,
+  "art": "/art/characters/1.webp",
+  "cardOrder": 1,
+  "groups": [
+    {
+      "title": "Nível 1 · Evocador",
+      "abilities": [
+        {
+          "name": "Raio de Fogo",
+          "text": "Causa 1d10 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Amarras mágicas",
+          "text": "Um inimigo fica Restrito até o fim do próximo turno do alvo.",
+          "perRoom": 2
+        },
+        {
+          "name": "Escudo · reação",
+          "text": "Quando um inimigo declarar ataque contra você, receba +5 CA até o fim do ataque.",
+          "perRoom": 1
+        },
+        {
+          "name": "Mísseis Mágicos",
+          "text": "Causa 2d6 + bônus de dano. Não erra.",
+          "perRoom": 2
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Primor Arcano",
+      "abilities": [
+        {
+          "name": "Imobilizar criatura",
+          "text": "Um inimigo fica Atordoado até o fim do próximo turno do alvo.",
+          "perRoom": 1
+        },
+        {
+          "name": "Borrão · reação",
+          "text": "Quando um inimigo declarar ataque contra você, ele ataca com Desvantagem.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "morghena",
+  "name": "Morghena",
+  "className": "Bruxa",
+  "race": "Tiefling",
+  "hp": 25,
+  "ac": 10,
+  "initiative": 3,
+  "bonus": "+2",
+  "order": 12,
+  "art": "/art/characters/14.webp",
+  "cardOrder": 14,
+  "groups": [
+    {
+      "title": "Nível 1 · Marca do Abismo",
+      "abilities": [
+        {
+          "name": "Rajada Sombria",
+          "text": "Causa 1d10 + bônus. Se o dado de ataque for 12 ou mais, o alvo recebe Desvantagem nos ataques até o fim do próximo turno do alvo.",
+          "attackRoll": true
+        },
+        {
+          "name": "Drenar Essência · ação bônus",
+          "text": "Após acertar um ataque, recupere PV igual à metade do dano causado.",
+          "perRoom": 2
+        },
+        {
+          "name": "Pacto Retaliador · reação",
+          "text": "Quando um inimigo causar dano a Morghena com um ataque, cause o mesmo dano ao atacante.",
+          "perRoom": 2
+        },
+        {
+          "name": "Pacto Sombrio · passiva",
+          "text": "Morghena é imune a efeitos que impõem Desvantagem nos ataques."
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Vozes do Pacto",
+      "abilities": [
+        {
+          "name": "Maldição Hex",
+          "text": "Escolha 1 inimigo. Até o fim da sala, ele sofre +1d6 de dano de todos os ataques.",
+          "perRoom": 1
+        },
+        {
+          "name": "Rajada Profana",
+          "text": "Causa 2d8 + bônus de dano a um inimigo. O alvo atingido recebe Desvantagem nos ataques até o fim do próximo turno do alvo.",
+          "perRoom": 2,
+          "attackRoll": true
+        }
+      ]
+    }
+  ]
+}

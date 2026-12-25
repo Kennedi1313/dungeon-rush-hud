@@ -1,0 +1,58 @@
+{
+  "id": "lysenda",
+  "name": "Lysenda",
+  "className": "Druida",
+  "race": "Elfa Silvestre",
+  "hp": 30,
+  "ac": 10,
+  "initiative": 2,
+  "bonus": "+2",
+  "order": 7,
+  "art": "/art/characters/8.webp",
+  "cardOrder": 8,
+  "groups": [
+    {
+      "title": "Nível 1 · Forma Urso",
+      "abilities": [
+        {
+          "name": "Patada de urso",
+          "text": "Causa 1d6 + bônus. Se o dado de ataque for 12 ou mais, o alvo fica Atordoado até o fim do próximo turno do alvo.",
+          "attackRoll": true
+        },
+        {
+          "name": "Pele de urso · passiva",
+          "text": "CA +2."
+        },
+        {
+          "name": "Rugido de urso · ação bônus",
+          "text": "Causa 1d6 + bônus de dano a um inimigo e o alvo recebe Desvantagem nos ataques até o fim do próximo turno do alvo. Não erra.",
+          "perRoom": 2
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Forma Tigre",
+      "abilities": [
+        {
+          "name": "Forma Selvagem · ação bônus",
+          "text": "Pode trocar entre Forma Urso e Forma Tigre.",
+          "perRoom": 2
+        },
+        {
+          "name": "Patada de tigre",
+          "text": "Causa 1d12 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Pele de tigre · passiva",
+          "text": "Bônus +1."
+        },
+        {
+          "name": "Instinto predador · reação",
+          "text": "Quando um inimigo causar dano a Lysenda, realize uma Patada contra ele.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

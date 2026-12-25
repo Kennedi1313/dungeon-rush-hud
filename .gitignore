@@ -7,3 +7,4 @@ tsconfig.tsbuildinfo
 *.log
 backend/build/
 backend/bin/
+frontend/src/data/hero-catalog.generated.json

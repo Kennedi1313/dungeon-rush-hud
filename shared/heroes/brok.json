@@ -1,0 +1,50 @@
+{
+  "id": "brok",
+  "name": "Brok",
+  "className": "Bárbaro",
+  "race": "Anão",
+  "hp": 30,
+  "ac": 12,
+  "initiative": 4,
+  "bonus": "+2",
+  "order": 3,
+  "art": "/art/characters/4.webp",
+  "cardOrder": 4,
+  "groups": [
+    {
+      "title": "Nível 1 · Força Bruta",
+      "abilities": [
+        {
+          "name": "Machado Grande",
+          "text": "Causa 1d12 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Fúria · ação bônus",
+          "text": "+3 de dano durante 3 turnos.",
+          "perRoom": 1
+        },
+        {
+          "name": "Ataque Imprudente · ação bônus",
+          "text": "Seu próximo ataque tem Vantagem. O próximo ataque contra você também tem Vantagem.",
+          "perRoom": 3
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Carniceiro de Masmorras",
+      "abilities": [
+        {
+          "name": "Ataque Extra · ação bônus",
+          "text": "Após atacar, realize mais um ataque básico contra o mesmo inimigo.",
+          "perRoom": 3
+        },
+        {
+          "name": "Ímpeto Selvagem · reação",
+          "text": "Quando um inimigo causar dano a um aliado com um ataque, cause 1d12 de dano ao atacante.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

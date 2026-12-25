@@ -1,0 +1,50 @@
+{
+  "id": "atlas",
+  "name": "Atlas",
+  "className": "Cavaleiro",
+  "race": "Humano",
+  "hp": 40,
+  "ac": 12,
+  "initiative": 2,
+  "bonus": "+2",
+  "order": 6,
+  "art": "/art/characters/6.webp",
+  "cardOrder": 6,
+  "groups": [
+    {
+      "title": "Nível 1 · Linha de Frente",
+      "abilities": [
+        {
+          "name": "Golpe de Escudo",
+          "text": "Causa 1d6 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Interceptar · reação",
+          "text": "Quando um inimigo declarar ataque contra um aliado, receba esse ataque no lugar dele.",
+          "perRoom": 2
+        },
+        {
+          "name": "Proteção · reação",
+          "text": "Quando um inimigo declarar ataque contra um aliado, aumente a CA do aliado em 5 até o fim desse ataque.",
+          "perRoom": 2
+        },
+        {
+          "name": "Chamado desafiante · ação bônus",
+          "text": "Escolha 1 inimigo. Até o fim do próximo turno dele, ataques contra aliados recebem Desvantagem.",
+          "perRoom": 2
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Muralha Inabalável",
+      "abilities": [
+        {
+          "name": "Fique atrás de Atlas",
+          "text": "Até o início do próximo turno de Atlas, todos os inimigos devem atacá-lo. Nesse período, Atlas não pode atacar nem usar outras habilidades.",
+          "perRoom": 3
+        }
+      ]
+    }
+  ]
+}

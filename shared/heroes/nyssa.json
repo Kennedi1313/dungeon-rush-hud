@@ -1,0 +1,52 @@
+{
+  "id": "nyssa",
+  "name": "Nyssa",
+  "className": "Ladina",
+  "race": "Humana",
+  "hp": 25,
+  "ac": 10,
+  "initiative": 5,
+  "bonus": "+3",
+  "order": 2,
+  "art": "/art/characters/3.webp",
+  "cardOrder": 3,
+  "groups": [
+    {
+      "title": "Nível 1 · Trapaceira",
+      "abilities": [
+        {
+          "name": "Adagas duplas",
+          "text": "Causa 2d6 + bônus.",
+          "attackRoll": true
+        },
+        {
+          "name": "Ataque Furtivo · passiva",
+          "text": "+1d6 de dano se estiver em Vantagem."
+        },
+        {
+          "name": "Astúcia assassina · passiva",
+          "text": "Seus ataques contra inimigos com Desvantagem nos ataques têm Vantagem."
+        },
+        {
+          "name": "Traiçoeira · reação",
+          "text": "Quando um inimigo causar dano a Nyssa com um ataque, cause 1d6 de dano a ele.",
+          "perRoom": 2
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Mobilidade Sombria",
+      "abilities": [
+        {
+          "name": "Ação ardilosa: Esconder · ação bônus",
+          "text": "Receba Vantagem no próximo ataque. Até atacar, inimigos têm Desvantagem ao atacar você.",
+          "perRoom": 2
+        },
+        {
+          "name": "Golpe Fatal · passiva",
+          "text": "Se rolar 18+ no ataque, cause dano crítico."
+        }
+      ]
+    }
+  ]
+}

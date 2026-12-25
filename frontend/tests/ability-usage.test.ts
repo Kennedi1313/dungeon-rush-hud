@@ -34,15 +34,3 @@ describe("contadores de habilidades", () => {
     expect(state.game?.abilityUses).toEqual({});
   });
 });
-
-it("mantém usos do Echo ao retomar uma sala anterior à mudança das cartas", () => {
-  let state = gameReducer(createInitialState(), { type: "TOGGLE_HERO", heroId: "echo" });
-  state = gameReducer(state, { type: "START_DUNGEON" });
-  const echo = { "Riso Descontrolado · ação bônus · 2x por sala": 1, "Solo Final · 1x por sala": 1 };
-  const saved = { ...state, game: { ...state.game!, currentRoom: 3, abilityUses: { echo } } };
-  const restored = gameReducer(state, { type: "HYDRATE", state: saved });
-  expect(restored.game?.abilityUses?.echo).toEqual({
-    "Riso Descontrolado · 2x por sala": 1, "Solo Final · 2x por sala": 1,
-  });
-  expect(abilityUseLimit("Echo", "Solo Final · 2x por sala")).toBe(2);
-});

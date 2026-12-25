@@ -5,8 +5,8 @@ import { HudOverlay } from "../../components/ui/HudOverlay";
 import type { CardUsage } from "../../domain/ability-usage";
 import { GameCardFace } from "./GameCardFace";
 
-import { cardAssetPath, cardNames } from "./card-assets";
-export { cardAssetPath, cardNames, characterArtPath, itemArtPath, basePath } from "./card-assets";
+import { cardNames } from "./card-assets";
+export { cardNames, characterArtPath, itemArtPath, basePath } from "./card-assets";
 
 export function CardViewer({
   cardName,
@@ -46,10 +46,7 @@ export function CardViewer({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-  const cardIndex = cardNames.indexOf(cardName);
-  if (cardIndex < 0) return null;
-  const cardFile = cardAssetPath(cardName);
-  if (!cardFile) return null;
+  if (!cardNames.includes(cardName)) return null;
   return (
     <HudOverlay className="card-lightbox" label={`Carta de ${cardName}`} onDismiss={onClose}>
       <div className="card-viewer-panel" data-hud-dialog-panel tabIndex={-1}>

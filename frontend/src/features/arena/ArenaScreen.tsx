@@ -248,7 +248,7 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
       )}
       {card && (
         <CardViewer
-          cardName={card.name === "Kael’thyr" ? "Kaelthyr" : card.name}
+          cardName={card.name}
           onClose={() => setCard(null)}
           usage={
             card.id && !lobby

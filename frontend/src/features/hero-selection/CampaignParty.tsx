@@ -95,7 +95,7 @@ export function CampaignParty({
         <div className="draft-actions">{children}</div>
       </section>
       {card && (
-        <CardViewer cardName={card === "Kael’thyr" ? "Kaelthyr" : card} onClose={() => show("")} />
+        <CardViewer cardName={card} onClose={() => show("")} />
       )}
     </main>
   );
