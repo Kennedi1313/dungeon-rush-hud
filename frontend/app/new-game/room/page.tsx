@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { startTransition, useEffect } from "react";
 import { RoomPreparationScreen } from "../../../src/features/room-preparation/RoomPreparationScreen";
 import { useGame } from "../../../src/game/GameProvider";
 import { DoorChallengeScreen } from "../../../src/features/door-challenge/DoorChallengeScreen";
@@ -14,9 +14,9 @@ export default function RoomPreparationPage() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [state.ui.screen, state.game?.currentRoom]);
 
-  if (state.ui.screen === "defeat") return <OutcomeScreen result="defeat" onBackToHome={() => {
+  if (state.ui.screen === "defeat") return <OutcomeScreen result="defeat" onBackToHome={() => startTransition(() => {
     dispatch({ type: "END_DUNGEON" }); router.replace("/");
-  }} />;
+  })} />;
 
   if (state.ui.screen === "door-challenge") {
     return <DoorChallengeScreen key={state.game?.currentRoom} room={state.game?.currentRoom ?? 1}
@@ -40,18 +40,18 @@ export default function RoomPreparationPage() {
     <RoomPreparationScreen
       state={state}
       onToggleMonster={(monsterId) => dispatch({ type: "TOGGLE_MONSTER", monsterId })}
-      onStartCombat={() => {
+      onStartCombat={() => startTransition(() => {
         dispatch({ type: "START_COMBAT" });
         router.replace("/new-game/battle");
-      }}
+      })}
       onSkipRoom={() => dispatch({ type: "REQUEST_SKIP_ROOM" })}
       onCancelConfirmation={() => dispatch({ type: "CANCEL_CONFIRMATION" })}
       onConfirmSkipRoom={() => dispatch({ type: "CONFIRM_SKIP_ROOM" })}
       onRequestEndDungeon={() => dispatch({ type: "REQUEST_END_DUNGEON" })}
-      onConfirmEndDungeon={() => {
+      onConfirmEndDungeon={() => startTransition(() => {
         dispatch({ type: "CONFIRM_END_DUNGEON" });
         router.replace("/");
-      }}
+      })}
     />
   );
 }

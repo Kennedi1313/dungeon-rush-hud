@@ -1,21 +1,23 @@
 "use client";
 
+import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BattleScreen } from "../../../src/features/battle/BattleScreen";
 import { useGame } from "../../../src/game/GameProvider";
 import { OutcomeScreen } from "../../../src/features/outcome/OutcomeScreen";
 
 export default function BattlePage() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch, restored } = useGame();
   const router = useRouter();
+  if (!restored) return null;
   if (state.ui.screen === "victory" || state.ui.screen === "defeat")
     return (
       <OutcomeScreen
         result={state.ui.screen}
-        onBackToHome={() => {
+        onBackToHome={() => startTransition(() => {
           dispatch({ type: "END_DUNGEON" });
           router.replace("/");
-        }}
+        })}
       />
     );
   return (
@@ -35,15 +37,15 @@ export default function BattlePage() {
       onAdvanceTurn={() => dispatch({ type: "ADVANCE_TURN" })}
       onAckTurnNotice={() => dispatch({ type: "ACK_TURN_NOTICE" })}
       onAckTrapNotice={() => dispatch({ type: "ACK_TRAP_NOTICE" })}
-      onAdvanceRoom={() => {
+      onAdvanceRoom={() => startTransition(() => {
         dispatch({ type: "ADVANCE_ROOM" });
         router.replace("/new-game/room");
-      }}
+      })}
       onCancelConfirmation={() => dispatch({ type: "CANCEL_CONFIRMATION" })}
-      onConfirmEndDungeon={() => {
+      onConfirmEndDungeon={() => startTransition(() => {
         dispatch({ type: "CONFIRM_END_DUNGEON" });
         router.replace("/");
-      }}
+      })}
     />
   );
 }

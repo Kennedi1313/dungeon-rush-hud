@@ -29,7 +29,7 @@ import type { RoomState } from "../features/room/room-client";
 import { RoomInvite } from "../features/room/RoomInvite";
 import { connectRoom } from "../features/room/room-connection";
 
-type GameContextValue = { state: AppState; dispatch: React.Dispatch<GameAction> };
+type GameContextValue = { restored: boolean; state: AppState; dispatch: React.Dispatch<GameAction> };
 const GameContext = createContext<GameContextValue | null>(null);
 
 function roomUpdate(state: AppState, digital?: boolean) {
@@ -44,7 +44,8 @@ export function GameProvider({ children }: PropsWithChildren) {
   // Never persist the placeholder rendered before browser storage is read.
   const [placeholder] = useState(createInitialState);
   const [state, dispatch] = useReducer(gameReducer, placeholder);
-  const [access, setAccess] = useState<RoomAccess | null>(null);
+  // undefined until both the saved game and room access have been read.
+  const [access, setAccess] = useState<RoomAccess | null>();
   const [connection, setConnection] = useState("Conectando");
   const [table, setTable] = useState<RoomState | null>(null);
   const [viewers, setViewers] = useState(0);
@@ -150,7 +151,7 @@ export function GameProvider({ children }: PropsWithChildren) {
     </section></main>;
   }
   return (
-    <GameContext.Provider value={{ state, dispatch }}>
+    <GameContext.Provider value={{ state, dispatch, restored: access !== undefined }}>
       {access?.role === "MASTER" && (
         <div className="master-room-indicator" role="status">
           Sala <strong>{access.roomCode}</strong>

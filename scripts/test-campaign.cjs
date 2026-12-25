@@ -6,7 +6,7 @@ const button = (page, name) => page.getByRole("button", { name }).first();
 const tap = (page, name) => button(page, name).click();
 const errors = [];
 async function run() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-backgrounding-occluded-windows"] });
   const profile = await browser.newContext({
     viewport: { width: 360, height: 740 },
     isMobile: true,
@@ -22,6 +22,17 @@ async function run() {
     p.setDefaultTimeout(16000);
     p.on("pageerror", (e) => errors.push(e.message));
   }
+  await host.exposeFunction("reportEmptyBattle", () => errors.push("Empty battle flashed"));
+  await host.addInitScript(() => {
+    function checkFrame() {
+      if (document.querySelector(".empty-battle")?.getClientRects().length) {
+        window.reportEmptyBattle();
+        return;
+      }
+      requestAnimationFrame(checkFrame);
+    }
+    requestAnimationFrame(checkFrame);
+  });
   const click = (name) => tap(host, name);
   const roll = async (value) => {
     await host.locator("#physical-roll").fill(String(value));
@@ -46,6 +57,9 @@ async function run() {
     await click(/^Confirmar$/);
     await click(/Rato Gigante/);
     await click(/Iniciar Combate/i);
+    await host.locator(".battle-screen").waitFor();
+    await host.reload();
+    await host.locator(".battle-screen").waitFor();
     await fit();
     await click(/Ajustar Brok/i);
     await click(/−5 PV/);
@@ -58,46 +72,48 @@ async function run() {
     await close();
     await click(/Pausar partida/);
     await button(host, /Continuar · Sala 1/).waitFor();
-    await click(/Multiplayer/);
-    await click(/Dados digitais/i);
-    await click(/Criar sala como mestre/i);
-    const code = await host
-      .locator(".master-room-indicator strong")
-      .innerText();
-    const invite = origin + "/room/?invite=" + code;
-    await friend.goto(invite);
-    await friend.waitForLoadState("networkidle");
-    await tap(friend, /^Entrar$/);
-    await tap(friend, /Cedric/);
-    await tap(friend, /Estou pronto/);
-    await click(/Iniciar Dungeon/i);
-    await button(friend, /Testar a sorte/).waitFor();
-    await click(/Pausar partida/);
-    await button(host, /Continuar · Sala 1/).waitFor();
-    await friend
-      .getByText(/Mestre desconectado/)
-      .first()
-      .waitFor();
-    await click(/Multiplayer/);
-    await click(/Retomar sala/);
-    await button(friend, /Testar a sorte/).waitFor();
-    await friend.goto("about:blank");
-    await friend.goto(invite);
-    await friend.waitForLoadState("networkidle");
-    await tap(friend, /^Retomar$/);
-    await button(friend, /Testar a sorte/).waitFor();
-    await tap(friend, /Testar a sorte/);
-    await host.locator(".roll-medallion").waitFor();
-    console.log("Host pause, rejoin by invite and door OK");
-    const other = await host.context().newPage();
-    await other.goto(origin + "/room/");
-    await tap(other, /Retomar sala/);
-    await other.locator(".roll-medallion").waitFor();
-    await host.getByText("Sala aberta em outra aba").waitFor();
-    await click(/Voltar ao menu/);
-    await tap(other,/Pausar partida/);
-    await other.close();
-    console.log("Duplicate master tab handled");
+    if (!process.argv.includes("--local-only")) {
+      await click(/Multiplayer/);
+      await click(/Dados digitais/i);
+      await click(/Criar sala como mestre/i);
+      const code = await host
+        .locator(".master-room-indicator strong")
+        .innerText();
+      const invite = origin + "/room/?invite=" + code;
+      await friend.goto(invite);
+      await friend.waitForLoadState("networkidle");
+      await tap(friend, /^Entrar$/);
+      await tap(friend, /Cedric/);
+      await tap(friend, /Estou pronto/);
+      await click(/Iniciar Dungeon/i);
+      await button(friend, /Testar a sorte/).waitFor();
+      await click(/Pausar partida/);
+      await button(host, /Continuar · Sala 1/).waitFor();
+      await friend
+        .getByText(/Mestre desconectado/)
+        .first()
+        .waitFor();
+      await click(/Multiplayer/);
+      await click(/Retomar sala/);
+      await button(friend, /Testar a sorte/).waitFor();
+      await friend.goto("about:blank");
+      await friend.goto(invite);
+      await friend.waitForLoadState("networkidle");
+      await tap(friend, /^Retomar$/);
+      await button(friend, /Testar a sorte/).waitFor();
+      await tap(friend, /Testar a sorte/);
+      await host.locator(".roll-medallion").waitFor();
+      console.log("Host pause, rejoin by invite and door OK");
+      const other = await host.context().newPage();
+      await other.goto(origin + "/room/");
+      await tap(other, /Retomar sala/);
+      await other.locator(".roll-medallion").waitFor();
+      await host.getByText("Sala aberta em outra aba").waitFor();
+      await click(/Voltar ao menu/);
+      await tap(other,/Pausar partida/);
+      await other.close();
+      console.log("Duplicate master tab handled");
+    }
     await click(/Continuar · Sala 1/);
     await host
       .locator('[aria-label="Vida de Brok"][aria-valuenow="25"]')
@@ -155,6 +171,10 @@ async function run() {
     await click(/Echo/);
     await click(/^Confirmar$/);
     await host.locator('.finale[data-result="defeat"]').waitFor();
+    const empty = await browser.newPage();
+    await empty.goto(origin + "/new-game/battle/");
+    await empty.locator(".empty-battle").waitFor();
+    await empty.close();
     assert.deepEqual(errors, []);
     console.log(
       "Local save, rewards, traps, level, skip, victory and defeat OK",
