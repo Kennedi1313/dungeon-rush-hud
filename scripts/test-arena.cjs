@@ -49,7 +49,7 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
     );
     await host.screenshot({ path: "/tmp/arena-lobby.png" });
     await Promise.all(pages.map((p) => click(p, "Estou pronto")));
-    await friend.getByText("Sua vez", { exact: true }).waitFor();
+    await friend.getByText("Lua × Sol", { exact: true }).waitFor();
     await host.screenshot({ path: "/tmp/arena-mobile.png" });
     await friend.screenshot({ path: "/tmp/arena-wide.png" });
     for (const p of pages)
@@ -61,10 +61,15 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
     await click(friend, "Abrir dados");
     await friend.getByRole("button", { name: /Rolar 1d20/ }).click();
     await host.locator(".dice-flash").waitFor();
-    await click(friend, "Passar vez");
-    await pages[2].getByText("Sua vez", { exact: true }).waitFor();
+    assert.equal(await host.getByText("Passar vez").count(), 0);
+    await click(pages[2], "Abrir dados");
+    await pages[2].getByRole("button", { name: /Rolar 1d20/ }).click();
+    const brok = host
+      .locator(".ar-fighter[aria-current]")
+      .filter({ hasText: "Brok" });
+    await brok.waitFor();
     await host.reload();
-    await host.getByText("Vez de Brok").waitFor();
+    await brok.waitFor();
     for (const p of pages.slice(2)) {
       await click(p, "Ajustar meus PV");
       for (let i = 0; i < 8; i++) await click(p, "-5");

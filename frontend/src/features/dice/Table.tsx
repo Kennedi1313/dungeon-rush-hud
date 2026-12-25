@@ -121,7 +121,7 @@ export function TableProvider({
   if (!room || !d) return <>{children}</>;
   const active = room.combatants.find((c) => c.id === room.presentation?.turn?.combatantId);
   const ready = connected && room.masterOnline && !d.busy;
-  const canAct = !!(
+  const canAct = room.arena ? ready && !!room.combatants.find(c=>c.id===d.mine && c.hp>0) : !!(
     ready &&
     active &&
     active.hp > 0 &&
@@ -317,7 +317,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
   const [mode, setMode] = useState("normal");
   const paired = sides === 20 && mode !== "normal";
   const quantity = paired ? 2 : count;
-  const active = room.presentation?.turn?.combatantId;
+  const active = room.arena ? d.mine : room.presentation?.turn?.combatantId;
   const free =
     room.phase === "BATTLE" &&
     connected &&
@@ -356,7 +356,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
             </header>
             {active && (
               <p>
-                {canAct && !master ? "Sua vez · " : "Turno de "}
+                {room.arena ? "" : canAct && !master ? "Sua vez · " : "Turno de "}
                 {nameOf(room, active)}
               </p>
             )}

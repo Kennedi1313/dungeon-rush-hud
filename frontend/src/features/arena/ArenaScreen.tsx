@@ -47,13 +47,12 @@ function Life({ hp, max, close }: { hp: number; max: number; close: () => void }
   );
 }
 export function ArenaScreen({ leave }: { leave: () => void }) {
-  const { room, d, canAct, connected, play } = useTable()!;
+  const { room, d, connected, play } = useTable()!;
   const a = room.arena!,
     me = a.seats.find((s) => s.slot === a.slot),
     lobby = !a.round,
     over = a.winner >= 0;
-  const actor = room.presentation?.turn?.combatantId,
-    current = a.seats.find((s) => "seat-" + s.slot === actor);
+  const actor = room.presentation?.turn?.combatantId;
   const self = room.combatants.find((c) => c.id === d.mine);
   const [card, show] = useState(""),
     [editing, edit] = useState(false);
@@ -71,7 +70,7 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
           <RoomInvite code={room.roomCode} />
         </nav>
         <header aria-live="polite">
-          <small>⚔　Arena 2×2　·　{lobby ? count + "/4 prontos" : "Rodada " + a.round}</small>
+          <small>⚔　Arena 2×2　·　{lobby ? count + "/4 prontos" : "Duelo " + a.match}</small>
           <h1>
             {over
               ? "Vitória da " + teams[a.winner]
@@ -83,9 +82,7 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
                   : a.seats.length === 4
                     ? "Espectador"
                     : "Escolha sua dupla"
-                : canAct
-                  ? "Sua vez"
-                  : "Vez de " + room.combatants.find((c) => c.id === actor)?.name}
+                : "Lua × Sol"}
           </h1>
         </header>
         {lobby && (
@@ -220,7 +217,9 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
                               : !seat.online
                                 ? "Offline"
                                 : actor === c.id
-                                  ? "◆ Agora"
+                                  ? d.rolls.at(-1)?.who === actor
+                                    ? "◆ Rolou"
+                                    : "◆ Iniciativa"
                                   : next === c.id
                                     ? "Próximo"
                                     : ""}
@@ -254,19 +253,6 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
                       Ajustar meus PV
                     </button>
                   )}
-                  {canAct && (
-                    <button className="ar-gold" onClick={() => play("end")}>
-                      Passar vez
-                    </button>
-                  )}
-                  {current &&
-                    !current.online &&
-                    me &&
-                    Math.floor(me.slot / 2) === Math.floor(current.slot / 2) && (
-                      <button disabled={!connected} onClick={() => play("passOffline")}>
-                        Pular ausente
-                      </button>
-                    )}
                   {over && a.host && (
                     <button
                       className="ar-gold"
