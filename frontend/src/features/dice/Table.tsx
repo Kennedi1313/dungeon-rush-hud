@@ -144,7 +144,7 @@ export function TableProvider({
     <Context.Provider value={table}>
       {children}
       <Effects key={room.arena?.match ?? room.currentRoom} {...table} />
-      {!room.arena && d.locked && room.phase === "BATTLE" && !room.presentation?.pendingTrapNotice && (
+      {d.locked && room.phase === "BATTLE" && !room.presentation?.pendingTrapNotice && (
         <Tray key={d.turn} {...table} />
       )}
     </Context.Provider>
@@ -299,10 +299,6 @@ export function TrapRoll({ dc }: { dc: number }) {
     </div>
   );
 }
-export function ArenaTray(){
-  const table=useTable()!;
-  return <Tray key={table.d.turn} {...table}/>;
-}
 function Tray({ room, d, master, play, canAct, connected }: Table) {
   const mine = room.arena?.seats.find(s=>s.slot===room.arena?.slot)?.hero ?? d.mine;
   const heroBonus = master ? 0 : Number(heroCatalog.find(hero => hero.id === mine)?.bonus ?? 0);
@@ -328,7 +324,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
     (canAct || master) &&
     !room.presentation?.pendingTrapNotice &&
     !room.presentation?.turnNotice;
-  const content = (
+  return createPortal(
     <>
       <button
         className="dice-fab"
@@ -467,7 +463,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
           </section>
         </HudOverlay>
       )}
-    </>
+    </>,
+    document.body,
   );
-  return room.arena ? content : createPortal(content, document.body);
 }

@@ -61,6 +61,17 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+    for (const page of pages) {
+      const fab = page.getByRole("button", { name: "Abrir dados" });
+      assert.equal(
+        await fab.evaluate((el) => getComputedStyle(el).position),
+        "fixed",
+      );
+      const box = await fab.boundingBox();
+      const viewport = page.viewportSize();
+      assert(viewport.width - box.x - box.width <= 16);
+      assert(viewport.height - box.y - box.height <= 16);
+    }
     await click(friend, "Abrir dados");
     await friend.getByRole("button", { name: /Rolar 1d20/ }).click();
     await host.locator(".dice-flash").waitFor();

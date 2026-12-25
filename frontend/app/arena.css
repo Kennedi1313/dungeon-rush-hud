@@ -328,19 +328,6 @@
     transition: none;
   }
 }
-.arena-duel .battle-section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-}
-.arena-duel .battle-section-heading .dice-fab {
-  position: static;
-  width: 48px;
-  height: 48px;
-  flex: none;
-  z-index: auto;
-}
 @media (min-width: 705px) {
   .arena-duel.battle-screen .combat-list .combatant-actions {
     min-width: 94px;

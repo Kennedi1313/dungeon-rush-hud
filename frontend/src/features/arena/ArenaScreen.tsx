@@ -4,7 +4,7 @@ import { HudIcon } from "../../components/ui/HudIcon";
 import { CharacterPortrait } from "../../components/ui/CharacterPortrait";
 import { Button } from "../../components/ui/Button";
 import { heroCatalog } from "../../data/heroes";
-import { ArenaTray, useTable } from "../dice/Table";
+import { useTable } from "../dice/Table";
 import { CardViewer, characterArtPath } from "../cards/CardViewer";
 import { RoomInvite } from "../room/RoomInvite";
 import { HudDialog } from "../battle/HudDialog";
@@ -216,7 +216,6 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
             <div>
               <h2>{over ? "Vitória da " + teams[a.winner] : "Ordem de iniciativa"}</h2>
             </div>
-            {!over && <ArenaTray />}
           </div>
           <BattleTurnBar
             turn={turn}
