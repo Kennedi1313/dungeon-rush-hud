@@ -102,7 +102,7 @@ export function CombatantModal({
   );
 }
 
-function StatEditor({
+export function StatEditor({
   label,
   value,
   detail,

@@ -39,17 +39,17 @@ class ArenaTest {
         }
         assertEquals("seat-0",view().at("/presentation/turn/combatantId").asText());
         var roll=command("free").put("count",2).put("sides",20).put("mode","advantage");
-        assertTrue(send(1,roll));
+        assertFalse(send(1,roll));
         assertFalse(send(0,command("attack").put("target","atlas")));
         assertTrue(send(0,roll));
         assertEquals(40,arena.save().hp().get("seat-3"));
         var pass=command("end");
         assertFalse(send(2,pass));
-        assertEquals("seat-0",view().at("/presentation/turn/combatantId").asText());
+        assertTrue(send(0,pass));
         assertFalse(send(0,pass));
         assertTrue(send(3,command("adjust").put("hp",0)));
         arena=new Arena(mapper.readValue(mapper.writeValueAsBytes(arena.save()),Arena.Save.class));
-        assertEquals(2,view().at("/digital/rolls").size());
+        assertEquals(1,view().at("/digital/rolls").size());
         assertEquals(0,arena.save().hp().get("seat-3"));
         assertTrue(send(2,command("adjust").put("hp",0)));
         assertEquals(0,arena.save().winner());

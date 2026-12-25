@@ -1,283 +1,272 @@
 "use client";
-import { HudIcon } from "../../components/ui/HudIcon";
 import { useState } from "react";
+import { HudIcon } from "../../components/ui/HudIcon";
+import { CharacterPortrait } from "../../components/ui/CharacterPortrait";
+import { Button } from "../../components/ui/Button";
 import { heroCatalog } from "../../data/heroes";
-import { CharacterSelectCard } from "../../components/ui/CharacterSelectCard";
-import { useTable } from "../dice/Table";
+import { ArenaTray, useTable } from "../dice/Table";
 import { CardViewer, characterArtPath } from "../cards/CardViewer";
 import { RoomInvite } from "../room/RoomInvite";
 import { HudDialog } from "../battle/HudDialog";
-import { Button } from "../../components/ui/Button";
+import { StatEditor } from "../battle/CombatantModal";
+import { CombatantCard } from "../battle/CombatantCard";
+import { BattleTurnBar } from "../battle/BattleTurnBar";
+import type { SharedCombatant } from "../room/room-client";
 
 const teams = ["Lua", "Sol"];
-function Life({ hp, max, close }: { hp: number; max: number; close: () => void }) {
+const team = (slot: number) => teams[Math.floor(slot / 2)];
+const hero = (id?: string) => heroCatalog.find((h) => h.id === id);
+function Life({ unit, close }: { unit: SharedCombatant; close: () => void }) {
   const { play, connected } = useTable()!;
-  const [n, set] = useState(hp);
+  const [hp, set] = useState(unit.hp);
   return (
     <HudDialog
-      title="Meus PV"
-      eyebrow="Arena"
-      icon="♥"
+      title={unit.name}
+      eyebrow="Ajustar combatente"
+      icon={<CharacterPortrait name={unit.name} />}
       onDismiss={close}
       showClose
       actions={
         <Button
-          disabled={!connected || n === hp}
+          disabled={!connected || hp === unit.hp}
           onClick={() => {
-            play("adjust", { hp: n });
+            play("adjust", { hp });
             close();
           }}
         >
-          {n === 0 ? "Confirmar nocaute" : "Confirmar"}
+          {hp === 0 ? "Confirmar nocaute" : "Confirmar"}
         </Button>
       }
     >
-      <div className="ar-life">
-        <strong>
-          {n} / {max}
-        </strong>
-        {[-5, -1, 1, 5].map((i) => (
-          <button key={i} onClick={() => set(Math.max(0, Math.min(max, n + i)))}>
-            {i > 0 ? "+" : ""}
-            {i}
-          </button>
-        ))}
+      <div className="combat-edit-body">
+        <StatEditor
+          label="Pontos de vida"
+          value={hp}
+          detail={"de " + unit.maxHp + " PV"}
+          icon="heart"
+          onAdjust={(delta) => set((v) => Math.min(unit.maxHp, Math.max(0, v + delta)))}
+          max={unit.maxHp}
+        />
       </div>
     </HudDialog>
   );
 }
-export function ArenaScreen({ leave }: { leave: () => void }) {
-  const { room, d, connected, play } = useTable()!;
+
+function Draft({ show }: { show: (name: string) => void }) {
+  const { room, connected, play } = useTable()!;
   const a = room.arena!,
-    me = a.seats.find((s) => s.slot === a.slot),
-    lobby = !a.round,
-    over = a.winner >= 0;
-  const actor = room.presentation?.turn?.combatantId;
-  const self = room.combatants.find((c) => c.id === d.mine);
-  const [card, show] = useState(""),
-    [editing, edit] = useState(false);
-  const living = room.combatants.filter((c) => c.hp > 0);
-  const next = actor
-    ? living[(living.findIndex((c) => c.id === actor) + 1) % living.length]?.id
-    : null;
+    me = a.seats.find((s) => s.slot === a.slot);
+  const selected = hero(me?.hero);
   const count = a.seats.filter((s) => s.ready && s.online).length;
   return (
-    <main className="ar" data-fight={!lobby}>
-      <div className="ar-wrap">
-        <nav>
-          <button onClick={leave}>‹ Sair</button>
-          <b>{room.roomCode}</b>
-          <RoomInvite code={room.roomCode} />
-        </nav>
-        <header aria-live="polite">
-          <small>⚔　Arena 2×2　·　{lobby ? count + "/4 prontos" : "Duelo " + a.match}</small>
-          <h1>
-            {over
-              ? "Vitória da " + teams[a.winner]
-              : lobby
-                ? me
-                  ? me.ready
-                    ? "Aguardando jogadores"
-                    : "Escolha seu herói"
+    <div className="draft">
+      <div className="draft-teams">
+        {teams.map((name, i) => (
+          <section key={name}>
+            <h2>
+              {i ? "☀" : "☾"} {name}
+            </h2>
+            {[2 * i, 2 * i + 1].map((slot) => {
+              const s = a.seats.find((t) => t.slot === slot),
+                h = hero(s?.hero);
+              if (!s)
+                return (
+                  <button
+                    key={slot}
+                    className="ar-seat empty"
+                    disabled={!connected || me?.ready}
+                    aria-label={"Entrar na " + name + " " + ((slot % 2) + 1)}
+                    onClick={() => play("seat", { slot })}
+                  >
+                    ＋ Entrar
+                  </button>
+                );
+              const release = !s.online && a.host;
+              return (
+                <button
+                  key={slot}
+                  className="ar-seat"
+                  data-mine={s === me}
+                  disabled={!h && !release}
+                  onClick={() => (release ? play("release", { slot }) : show(h?.name ?? ""))}
+                >
+                  {h && <CharacterPortrait name={h.name} />}
+                  <span>
+                    <b>{h?.name ?? "Escolhendo…"}</b>
+                    <small>
+                      {s === me ? "Você · " : ""}
+                      {release
+                        ? "Liberar vaga"
+                        : !s.online
+                          ? "Offline"
+                          : s.ready
+                            ? "✓ Pronto"
+                            : "Em seleção"}
+                    </small>
+                  </span>
+                </button>
+              );
+            })}
+          </section>
+        ))}
+      </div>
+      <div className="draft-stage">
+        <div className="draft-focus" key={selected?.id}>
+          {selected && (
+            <div
+              className="draft-art"
+              style={{ backgroundImage: "url(" + characterArtPath(selected.name) + ")" }}
+            />
+          )}
+          <div>
+            <small>{selected ? selected.race + " · " + selected.className : "Arena 2×2"}</small>
+            <h1>
+              {selected?.name ??
+                (me
+                  ? "Escolha seu herói"
                   : a.seats.length === 4
                     ? "Espectador"
-                    : "Escolha sua dupla"
-                : "Lua × Sol"}
-          </h1>
-        </header>
-        {lobby && (
-          <div className="ar-teams">
-            {teams.map((name, i) => (
-              <section key={name}>
-                <h2>
-                  {i ? "☀" : "☾"} {name}
-                </h2>
-                {[2 * i, 2 * i + 1].map((slot) => {
-                  const s = a.seats.find((t) => t.slot === slot),
-                    h = heroCatalog.find((t) => t.id === s?.hero);
-                  if (!s)
-                    return (
-                      <button
-                        key={slot}
-                        className="ar-empty"
-                        disabled={!connected || me?.ready}
-                        aria-label={"Entrar na " + name + " " + ((slot % 2) + 1)}
-                        onClick={() => play("seat", { slot })}
-                      >
-                        ＋ Entrar
-                      </button>
-                    );
-                  const release = lobby && !s.online && a.host;
-                  return (
-                    <button
-                      key={slot}
-                      className="ar-seat"
-
-                      disabled={!h && !release}
-                      onClick={() => (release ? play("release", { slot }) : show(h?.name ?? ""))}
-                    >
-                      {h && (
-                        <span
-                          style={{ backgroundImage: "url(" + characterArtPath(h.name) + ")" }}
-                        />
-                      )}
-                      <div>
-                        <b>{h?.name ?? "Escolhendo…"}</b>
-                        <small>
-                          {s === me ? "Você · " : ""}
-                          {release
-                            ? "Liberar vaga"
-                            : !s.online
-                              ? "Offline"
-                              : s.ready
-                                ? "✓ Pronto"
-                                : "Em seleção"}
-                        </small>
-                      </div>
-                    </button>
-                  );
-                })}
-              </section>
-            ))}
+                    : "Escolha sua dupla")}
+            </h1>
+            {selected && (
+              <div className="draft-stats">
+                <HudIcon name="heart" />
+                {selected.hp}
+                <HudIcon name="shield" />
+                {selected.ac}
+                <HudIcon name="initiative" />
+                {selected.initiative}
+                <button aria-label="Ver carta" onClick={() => show(selected.name)}>
+                  <HudIcon name="card" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="draft-grid">
+          {heroCatalog.map((h) => {
+            const blocked = a.seats.some(
+              (s) => s.hero === h.id && s !== me && team(s.slot) === team(a.slot),
+            );
+            return (
+              <button
+                key={h.id}
+                aria-pressed={h === selected}
+                disabled={!connected || !me || me.ready || blocked}
+                data-blocked={blocked}
+                onClick={() => play("pick", { target: h.id })}
+              >
+                <CharacterPortrait name={h.name} />
+                <span>{h.name}</span>
+              </button>
+            );
+          })}
+        </div>
+        {me && (
+          <div className="draft-actions">
+            <button disabled={!connected} onClick={() => play("leave")}>
+              Deixar vaga
+            </button>
+            <Button
+              disabled={!connected || !selected}
+              onClick={() => play("ready", { ready: !me.ready })}
+            >
+              {me.ready ? "Mudar escolha" : "Estou pronto"}
+            </Button>
+            <small>{count}/4</small>
           </div>
         )}
-        {lobby && me && (
-          <>
-            <div className="ar-actions">
-              <button disabled={!connected} onClick={() => play("leave")}>
-                Deixar vaga
-              </button>
-              <button
-                className="ar-gold"
-                disabled={!connected || !me.hero}
-                onClick={() => play("ready", { ready: !me.ready })}
-              >
-                {me.ready ? "Mudar escolha" : "Estou pronto"}
-              </button>
-            </div>
-            {!me.ready && (
-              <div className="screen ar-picker">
-                <div className="selection-grid">
-                  {heroCatalog.map((h) => (
-                    <CharacterSelectCard
-                      key={h.id}
-                      name={h.name}
-                      subtitle={h.className}
-                      hp={h.hp}
-                      ac={h.ac}
-                      initiative={h.initiative}
-                      selected={d.mine === h.id}
-                      disabled={
-                        !connected ||
-                        (a.seats.some(
-                          (s) =>
-                            s.hero === h.id && Math.floor(s.slot / 2) === Math.floor(me.slot / 2),
-                        ) &&
-                          d.mine !== h.id)
-                      }
-                      onClick={() => play("pick", { target: h.id })}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </>
-        )}
-        {!lobby && (
-          <>
-            <div className="ar-battle">
-              <div className="ar-lines">
-                {room.combatants.map((c, i) => {
-                  const seat = a.seats.find((s) => "seat-" + s.slot === c.id)!;
-                  const sun = seat.slot >= 2;
-                  return (
-                    <button
-                      key={c.id}
-                      className="ar-fighter"
-                      onClick={() => show(c.name)}
-                      data-sun={sun}
-                      data-ko={!c.hp}
-                      aria-current={actor === c.id ? "step" : undefined}
-                    >
-                      <span
-                        className="ar-art"
-                        style={{ backgroundImage: "url(" + characterArtPath(c.name) + ")" }}
-                      >
-                        <em>{i + 1}</em>
-                      </span>
-                      <span className="ar-info">
-                        <span className="ar-meta">
-                          <span>
-                            {sun ? "☀ Sol" : "☾ Lua"}
-                            {seat === me ? " · Você" : ""}
-                          </span>
-                          <strong>
-                            {!c.hp
-                              ? "Nocaute"
-                              : !seat.online
-                                ? "Offline"
-                                : actor === c.id
-                                  ? d.rolls.at(-1)?.who === actor
-                                    ? "◆ Rolou"
-                                    : "◆ Iniciativa"
-                                  : next === c.id
-                                    ? "Próximo"
-                                    : ""}
-                          </strong>
-                        </span>
-                        <span className="ar-name">
-                          <b>{c.name}</b>
-                          <span>
-                            <HudIcon name="shield" />
-                            {c.ac} <HudIcon name="initiative" />
-                            {c.initiative}
-                          </span>
-                        </span>
-                        <span className="ar-hp">
-                          <span>
-                            <i style={{ width: (100 * c.hp) / c.maxHp + "%" }} />
-                          </span>
-                          <b>
-                            {c.hp} / {c.maxHp}
-                          </b>
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="ar-side">
-                <div className="ar-actions">
-                  {!over && self && (
-                    <button disabled={!connected} onClick={() => edit(true)}>
-                      Ajustar meus PV
-                    </button>
-                  )}
-                  {over && a.host && (
-                    <button
-                      className="ar-gold"
-                      disabled={!connected}
-                      onClick={() => play("rematch")}
-                    >
-                      Revanche
-                    </button>
-                  )}
-                </div>
-                <h2>Registro do duelo</h2>
-                <ol>
-                  {a.events.map((line, i) => (
-                    <li key={i}>{line}</li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-            {editing && self && !over && (
-              <Life hp={self.hp} max={self.maxHp} close={() => edit(false)} />
-            )}
-          </>
-        )}
-        {card && <CardViewer cardName={card} onClose={() => show("")} />}
       </div>
+    </div>
+  );
+}
+
+export function ArenaScreen({ leave }: { leave: () => void }) {
+  const { room, d, connected, canAct, play } = useTable()!;
+  const a = room.arena!,
+    lobby = !a.round,
+    over = a.winner >= 0;
+  const turn = room.presentation?.turn,
+    actor = turn?.combatantId;
+  const seat = (id?: string) => a.seats.find((s) => "seat-" + s.slot === id);
+  const active = seat(actor),
+    self = room.combatants.find((c) => c.id === d.mine);
+  const [card, show] = useState(""),
+    [editing, edit] = useState(false);
+  const maySkip =
+    connected && active && !active.online && self && team(active.slot) === team(a.slot);
+  const nav = (
+    <nav className="arena-nav">
+      <button onClick={leave}>‹ Sair</button>
+      <b>Arena 2×2 · {room.roomCode}</b>
+      <RoomInvite code={room.roomCode} />
+    </nav>
+  );
+  return (
+    <main className={lobby ? "arena-draft" : "app-shell"}>
+      {lobby ? (
+        <>
+          {nav}
+          <Draft show={show} />
+        </>
+      ) : (
+        <section className="screen battle-screen arena-duel">
+          {nav}
+          <div className="battle-section-heading">
+            <div>
+              <h2>{over ? "Vitória da " + teams[a.winner] : "Ordem de iniciativa"}</h2>
+            </div>
+            {!over && <ArenaTray />}
+          </div>
+          <BattleTurnBar
+            turn={turn}
+            activeName={active ? hero(active.hero)?.name + " · " + team(active.slot) : undefined}
+            onAdvance={canAct ? () => play("end") : maySkip ? () => play("passOffline") : undefined}
+          />
+          <div className="combat-list">
+            {room.combatants.map((c, i) => {
+              const s = seat(c.id)!,
+                name = team(s.slot);
+              return (
+                <CombatantCard
+                  key={c.id}
+                  team={name}
+                  combatant={{
+                    ...c,
+                    baseAc: c.ac,
+                    race: name,
+                    className: !s.online
+                      ? "Offline"
+                      : self === c
+                        ? "Você"
+                        : hero(s.hero)?.className,
+                  }}
+                  position={i + 1}
+                  currentTurn={c.id === actor}
+                  readOnly={over || !connected || self !== c}
+                  onSelect={() => edit(true)}
+                  onViewCard={show}
+                />
+              );
+            })}
+          </div>
+          {over && a.host && (
+            <Button disabled={!connected} onClick={() => play("rematch")}>
+              Revanche
+            </Button>
+          )}
+          <details className="duel-log">
+            <summary>Registro do duelo</summary>
+            {a.events.map((line, i) => (
+              <p key={i}>{line}</p>
+            ))}
+          </details>
+          {editing && self && !over && <Life unit={self} close={() => edit(false)} />}
+        </section>
+      )}
+      {card && (
+        <CardViewer cardName={card === "Kael’thyr" ? "Kaelthyr" : card} onClose={() => show("")} />
+      )}
     </main>
   );
 }

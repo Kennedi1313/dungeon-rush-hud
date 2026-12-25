@@ -121,7 +121,7 @@ export function TableProvider({
   if (!room || !d) return <>{children}</>;
   const active = room.combatants.find((c) => c.id === room.presentation?.turn?.combatantId);
   const ready = connected && room.masterOnline && !d.busy;
-  const canAct = room.arena ? ready && !!room.combatants.find(c=>c.id===d.mine && c.hp>0) : !!(
+  const canAct = !!(
     ready &&
     active &&
     active.hp > 0 &&
@@ -144,7 +144,7 @@ export function TableProvider({
     <Context.Provider value={table}>
       {children}
       <Effects key={room.arena?.match ?? room.currentRoom} {...table} />
-      {d.locked && room.phase === "BATTLE" && !room.presentation?.pendingTrapNotice && (
+      {!room.arena && d.locked && room.phase === "BATTLE" && !room.presentation?.pendingTrapNotice && (
         <Tray key={d.turn} {...table} />
       )}
     </Context.Provider>
@@ -299,6 +299,10 @@ export function TrapRoll({ dc }: { dc: number }) {
     </div>
   );
 }
+export function ArenaTray(){
+  const table=useTable()!;
+  return <Tray key={table.d.turn} {...table}/>;
+}
 function Tray({ room, d, master, play, canAct, connected }: Table) {
   const mine = room.arena?.seats.find(s=>s.slot===room.arena?.slot)?.hero ?? d.mine;
   const heroBonus = master ? 0 : Number(heroCatalog.find(hero => hero.id === mine)?.bonus ?? 0);
@@ -317,14 +321,14 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
   const [mode, setMode] = useState("normal");
   const paired = sides === 20 && mode !== "normal";
   const quantity = paired ? 2 : count;
-  const active = room.arena ? d.mine : room.presentation?.turn?.combatantId;
+  const active = room.presentation?.turn?.combatantId;
   const free =
     room.phase === "BATTLE" &&
     connected &&
     (canAct || master) &&
     !room.presentation?.pendingTrapNotice &&
     !room.presentation?.turnNotice;
-  return createPortal(
+  const content = (
     <>
       <button
         className="dice-fab"
@@ -356,7 +360,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
             </header>
             {active && (
               <p>
-                {room.arena ? "" : canAct && !master ? "Sua vez · " : "Turno de "}
+                {canAct && !master ? "Sua vez · " : "Turno de "}
                 {nameOf(room, active)}
               </p>
             )}
@@ -463,7 +467,7 @@ function Tray({ room, d, master, play, canAct, connected }: Table) {
           </section>
         </HudOverlay>
       )}
-    </>,
-    document.body,
+    </>
   );
+  return room.arena ? content : createPortal(content, document.body);
 }

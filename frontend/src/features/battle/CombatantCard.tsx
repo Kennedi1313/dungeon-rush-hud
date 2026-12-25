@@ -8,6 +8,7 @@ import { CombatMarkerSymbol } from "./CombatMarkerSymbol";
 type Props = {
   combatant: Combatant;
   position: number;
+  team?: string;
   readOnly?: boolean;
   currentTurn?: boolean;
   onSelect: (id: string) => void;
@@ -17,6 +18,7 @@ type Props = {
 export function CombatantCard({
   combatant,
   position,
+  team,
   readOnly = false,
   currentTurn = false,
   onSelect,
@@ -32,6 +34,7 @@ export function CombatantCard({
   return (
     <article
       className={`combatant-card ${combatant.type} ${combatant.hp <= 0 ? "is-defeated" : ""} ${currentTurn ? "is-current-turn" : ""}`}
+      data-team={team}
       aria-current={currentTurn ? "step" : undefined}
       aria-label={`${combatant.name}, posição ${position} na iniciativa`}
     >

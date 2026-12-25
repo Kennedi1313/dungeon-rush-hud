@@ -46,7 +46,7 @@ final class Arena {
                 match,List.copyOf(events),dice.save());
     }
     private String actor() { return order.isEmpty() || winner >= 0 ? "" : order.get(index); }
-    private String turn() { return match + "/" + (winner>=0?"done":round==0?"lobby":"fight"); }
+    private String turn() { return match + "/" + round + "/" + actor(); }
     private Seat seat(String id) {
         return seats.values().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow();
     }
@@ -85,7 +85,9 @@ final class Arena {
 
     synchronized boolean play(String token, boolean host, JsonNode p, Set<String> online) {
         if (p==null || p.path("room").asInt()!=1) return false;
-        if (!turn().equals(p.path("turn").asText())) return false;
+        String sentTurn = p.path("turn").asText();
+        if (!turn().equals(sentTurn) && !(round>0 && p.path("op").asText().equals("adjust") &&
+                sentTurn.startsWith(match + "/") && !sentTurn.startsWith(match + "/0/"))) return false;
         var mine=seats.get(token);
         String op=p.path("op").asText();
         String target=p.path("target").asText();
@@ -127,6 +129,12 @@ final class Arena {
         }
         if (mine==null) return false;
         String id=mine.id();
+        if (op.equals("passOffline") && side(id)==side(actor()) && seats.entrySet().stream()
+                .noneMatch(e->e.getValue().id().equals(actor()) && online.contains(e.getKey()))) {
+            log(label(actor())+" · desconectado, turno passado");
+            advance();
+            return true;
+        }
         if (op.equals("adjust")) {
             int value=p.path("hp").asInt(-1);
             if (value<0 || value>hero(id).hp() || value==hp.get(id)) return false;
@@ -134,12 +142,16 @@ final class Arena {
             if (!alive(id) && (id.equals(actor()) || order.stream().noneMatch(h->alive(h)&&side(h)==side(id)))) advance();
             return true;
         }
-        if (op.equals("free") && alive(id)) {
+        if (!id.equals(actor())) return false;
+        if (op.equals("end")) {
+            log(label(id)+" passou a vez");
+            advance();
+            return true;
+        }
+        if (op.equals("free")) {
             var before=dice.save();
             dice.freeRoll(token,false,id,p);
-            if (before.equals(dice.save())) return false;
-            index=order.indexOf(id);
-            return true;
+            return !before.equals(dice.save());
         }
         return false;
     }

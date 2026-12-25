@@ -23,7 +23,7 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
     await host.goto(base + "/room/");
     await host.getByRole("button", { name: /Arena 2/ }).click();
     await click(host, "Criar arena 2×2");
-    const code = await host.locator(".ar nav b").innerText();
+    const code = (await host.locator(".arena-nav b").innerText()).slice(-6);
     await Promise.all(
       pages.slice(1).map(async (p) => {
         await p.goto(base + "/room/?invite=" + code);
@@ -37,7 +37,7 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
           "Entrar na " + (i < 2 ? "Lua" : "Sol") + " " + ((i % 2) + 1),
         );
         await p
-          .locator(".selection-grid button")
+          .locator(".draft-grid button")
           .filter({ hasText: ["Eldrin", "Nyssa", "Brok", "Atlas"][i] })
           .click();
         await p
@@ -48,8 +48,11 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       }),
     );
     await host.screenshot({ path: "/tmp/arena-lobby.png" });
+    await friend.screenshot({ path: "/tmp/draft-wide.png" });
     await Promise.all(pages.map((p) => click(p, "Estou pronto")));
-    await friend.getByText("Lua × Sol", { exact: true }).waitFor();
+    await friend.getByLabel("Próximo turno").waitFor();
+    await host.locator(".combatant-card").last().waitFor();
+    await host.waitForTimeout(1100);
     await host.screenshot({ path: "/tmp/arena-mobile.png" });
     await friend.screenshot({ path: "/tmp/arena-wide.png" });
     for (const p of pages)
@@ -61,18 +64,16 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
     await click(friend, "Abrir dados");
     await friend.getByRole("button", { name: /Rolar 1d20/ }).click();
     await host.locator(".dice-flash").waitFor();
-    assert.equal(await host.getByText("Passar vez").count(), 0);
-    await click(pages[2], "Abrir dados");
-    await pages[2].getByRole("button", { name: /Rolar 1d20/ }).click();
-    const brok = host
-      .locator(".ar-fighter[aria-current]")
-      .filter({ hasText: "Brok" });
-    await brok.waitFor();
+    await click(friend, "Próximo turno");
+    await pages[2].getByLabel("Próximo turno").waitFor();
     await host.reload();
-    await brok.waitFor();
+    await host
+      .locator(".combatant-card[aria-current]")
+      .filter({ hasText: "Brok" })
+      .waitFor();
     for (const p of pages.slice(2)) {
-      await click(p, "Ajustar meus PV");
-      for (let i = 0; i < 8; i++) await click(p, "-5");
+      await p.getByRole("button", { name: /^Ajustar / }).click();
+      for (let i = 0; i < 8; i++) await click(p, "−5 PV");
       await click(p, "Confirmar nocaute");
     }
     await Promise.all(
@@ -81,7 +82,7 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
     await click(host, "Revanche");
     await Promise.all(pages.map((p) => p.getByText("Estou pronto").waitFor()));
     const eldrin = (p) =>
-      p.locator(".selection-grid button").filter({ hasText: "Eldrin" });
+      p.locator(".draft-grid button").filter({ hasText: "Eldrin" });
     assert(await eldrin(friend).isDisabled());
     await eldrin(pages[2]).click();
     await host
@@ -90,13 +91,25 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       .nth(1)
       .waitFor();
     await Promise.all(pages.map((p) => click(p, "Estou pronto")));
-    await click(host, "Ajustar meus PV");
-    await click(host, "-5");
+    await click(host, "Ajustar Eldrin");
+    await click(host, "−5 PV");
     await click(host, "Confirmar");
-    const twins = friend.locator(".ar-fighter").filter({ hasText: "Eldrin" });
-    await twins.filter({ hasText: "20 / 25" }).waitFor();
-    assert.equal(await twins.filter({ hasText: "25 / 25" }).count(), 1);
-    assert.equal(await friend.locator(".ar-fighter[aria-current]").count(), 1);
+    const twins = friend
+      .locator(".combatant-card")
+      .filter({ hasText: "Eldrin" });
+    await twins
+      .filter({ has: friend.locator('[aria-valuenow="20"]') })
+      .waitFor();
+    assert.equal(
+      await twins
+        .filter({ has: friend.locator('[aria-valuenow="25"]') })
+        .count(),
+      1,
+    );
+    assert.equal(
+      await friend.locator(".combatant-card[aria-current]").count(),
+      1,
+    );
     assert.deepEqual(errors, []);
     console.log("Arena OK");
   } catch (e) {

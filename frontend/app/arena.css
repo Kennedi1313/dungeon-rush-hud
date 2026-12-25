@@ -1,382 +1,354 @@
-.ar {
-  min-height: 100dvh;
-  background:
-    linear-gradient(#120f1680, #100f14 680px),
-    url(/art/dungeon-hall.webp) center top/cover fixed;
-  color: #fff1d2;
-  padding: 18px 14px 110px;
-}
-.ar-wrap {
-  max-width: 900px;
-  margin: auto;
-}
-.ar nav,
-.ar-actions,
-.ar-life,
-.ar-order {
+.arena-nav,
+.draft-actions,
+.draft-stats {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 10px;
 }
-.ar nav {
-  justify-content: space-between;
-  letter-spacing: 0.18em;
-  color: #f6d397;
+.arena-nav {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  color: #eed29a;
+  font: 700 clamp(12px, 2vw, 17px) Georgia;
+  letter-spacing: 0.08em;
 }
-.ar button:not(.selection-grid *),
-.ar-life button {
-  background: #201d24ed;
-  color: inherit;
-  border: 1px solid #846c49;
-  border-radius: 10px;
-  padding: 10px 14px;
-  min-height: 44px;
-  font-weight: 700;
+.arena-nav button,
+.draft-actions > button:first-child,
+.draft-stats button {
+  font: 600 14px system-ui;
+  color: #f1d7ac;
+  background: #18151bea;
+  border: 1px solid #765e40;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 9px;
   cursor: pointer;
 }
-.ar button:disabled {
-  cursor: default;
+.battle-screen.arena-duel {
+  padding-bottom: 95px;
 }
-.ar header {
-  text-align: center;
-  padding: clamp(22px, 5vh, 58px) 0 20px;
-  text-shadow: 0 2px 10px black;
+.battle-screen.arena-duel .combat-list .combatant-card.hero[data-team="Lua"]:not(.is-current-turn) {
+  --row: #1c3043;
+  --edge: #4c7792;
 }
-.ar header small,
-.ar h2 {
-  color: #efc481;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 13px;
-  font-weight: bold;
+.battle-screen.arena-duel .combat-list .combatant-card.hero[data-team="Sol"]:not(.is-current-turn) {
+  --row: #422424;
+  --edge: #96604b;
 }
-.ar h1 {
-  font: 700 clamp(26px, 5vw, 48px) Georgia;
-  margin: 8px 0;
+.arena-duel [data-team="Lua"] .combatant-subtitle {
+  color: #9fdaff;
 }
-.ar-teams {
+.arena-duel [data-team="Sol"] .combatant-subtitle {
+  color: #ffb587;
+}
+.duel-log {
+  color: #c4af91;
+  font-size: 14px;
+  padding: 12px 4px;
+}
+.duel-log summary {
+  cursor: pointer;
+}
+.arena-draft {
+  min-height: 100dvh;
+  background:
+    linear-gradient(90deg, #05182af0, #0b0c13a8 42%, #0b0c13b0 58%, #2e130df0),
+    url(/art/dungeon-hall.webp) center/cover fixed;
+  color: #fff2d6;
+  padding: 20px 3vw 36px;
+}
+.draft {
+  max-width: 1160px;
+  margin: auto;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 2vw, 24px);
+  grid-template-columns: 1fr minmax(450px, 2.7fr) 1fr;
+  gap: 2vw;
+  align-items: center;
 }
-.ar-teams section {
-  --accent: #8edaff;
-  --tint: #183452;
+.draft-teams {
+  display: contents;
+}
+.draft-teams section {
+  --team: #9cdcff;
+  --tint: #183552;
   display: grid;
-  gap: 9px;
+  gap: 14px;
   min-width: 0;
   grid-template-columns: 100%;
 }
-.ar-teams section + section {
-  --accent: #ffad82;
-  --tint: #582928;
+.draft-teams section + section {
+  --team: #ffb082;
+  --tint: #51231c;
+  grid-column: 3;
+  grid-row: 1;
 }
-.ar h2 {
+.draft h2,
+.draft-focus small {
+  font: 700 15px Georgia;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
   text-align: center;
-  color: var(--accent);
-  margin: 0 0 4px;
+  color: var(--team, #edcc90);
+  margin: 0;
 }
-.ar .ar-teams button.ar-seat,
-.ar .ar-teams button.ar-empty {
+.ar-seat {
   display: flex;
   align-items: center;
-  overflow: hidden;
   text-align: left;
+  width: 100%;
+  height: 92px;
   padding: 0;
-  height: clamp(78px, 11vw, 110px);
-  background: linear-gradient(110deg, var(--tint), #13141bf5);
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-  transition: box-shadow 0.25s;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--team) 52%, transparent);
+  background: linear-gradient(120deg, var(--tint), #10121c);
+  color: #fff0d3;
+  overflow: hidden;
+  cursor: pointer;
 }
-.ar .ar-teams button.ar-empty {
+.ar-seat.empty {
   border-style: dashed;
   justify-content: center;
-  color: var(--accent);
+  color: var(--team);
 }
-.ar-seat span {
+.ar-seat[data-mine="true"] {
+  box-shadow: 0 0 14px #d9b05544;
+  border-color: #e8c688;
+}
+.ar-seat .character-portrait,
+.draft-grid .character-portrait {
   height: 100%;
-  width: 34%;
-  background: center 20% / cover;
-  mask-image: linear-gradient(90deg, black 72%, transparent);
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  background-size: cover;
+  background-position: center 15%;
 }
-.ar-seat div {
-  padding: 0 6%;
-  flex: 1;
+.ar-seat .character-portrait {
+  width: 38%;
+  flex: 0 0 38%;
+  mask-image: linear-gradient(90deg, black 75%, transparent);
+}
+.ar-seat span:last-child {
+  padding-left: 6px;
   min-width: 0;
 }
 .ar-seat b {
-  font: 700 clamp(14px, 2.3vw, 23px) Georgia;
+  font: 700 clamp(14px, 1.45vw, 19px) Georgia;
 }
 .ar-seat small {
   display: block;
-  color: var(--accent);
-  font-size: clamp(10px, 1.6vw, 14px);
-  margin-top: 4px;
+  margin-top: 5px;
+  color: var(--team);
+  font-size: 12px;
 }
-.ar meter {
-  width: 100%;
-  display: block;
-  height: 14px;
-  accent-color: #7cd797;
+.draft-stage {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
 }
-.ar-seat[data-active="true"] {
-  box-shadow:
-    0 0 20px #ffc85b55,
-    inset 0 0 0 2px #ffdc82;
-}
-.ar-seat[data-ko="true"] {
-  filter: grayscale(1);
-  opacity: 0.65;
-}
-.ar-actions,
-.ar-order {
-  margin: 18px auto;
-  flex-wrap: wrap;
-}
-.ar .ar-actions button.ar-gold {
-  background: linear-gradient(#fada98, #be863e);
-  color: #241508;
-}
-.ar-actions button:disabled {
-  opacity: 0.5;
-}
-.ar-order {
-  font-size: 13px;
-  color: #b4a799;
-}
-.ar-order span[aria-current="true"] {
-  color: #ffda86;
-  font-weight: bold;
-}
-.ar ol {
-  padding: 0;
-  list-style: none;
-  background: #141319dd;
-  border-radius: 12px;
-  max-height: 210px;
-  overflow: auto;
-}
-.ar li {
-  padding: 12px 18px;
-  border-bottom: 1px solid #ffffff12;
-  color: #ccbfad;
-}
-.ar-life {
-  flex-wrap: wrap;
-}
-.ar-life strong {
-  width: 100%;
-  text-align: center;
-  font-size: 28px;
-}
-.ar .selection-grid {
-  max-height: none;
-  overflow: visible;
-}
-@media (max-width: 520px) {
-  .ar-seat div {
-    padding: 0 3%;
-  }
-  .ar {
-    padding-inline: 9px;
-  }
-  .ar-actions {
-    font-size: 14px;
-  }
-  .ar-seat small {
-    line-height: 1.25;
-  }
-}
-.ar .ar-picker {
-  display: contents;
-}
-.ar .ar-picker .selection-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 10px;
-}
-.ar[data-fight="true"] {
-  background:
-    linear-gradient(90deg, #06172dc2, #110d12a6, #301509bf),
-    linear-gradient(transparent, #0d0a0c 95%),
-    url(/art/dungeon-hall.webp) center/cover;
-}
-.ar[data-fight="true"] header {
-  padding: 22px 0;
-}
-.ar-battle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 22px;
-}
-.ar-lines {
-  display: grid;
-  gap: 10px;
-}
-.ar .ar-lines button.ar-fighter {
-  --tone: #94d7ff;
-  --shade: #183449;
-  display: flex;
-  align-items: stretch;
-  text-align: left;
-  padding: 0;
-  height: clamp(90px, 13vh, 120px);
-  overflow: hidden;
+.draft-focus {
+  height: clamp(205px, 35vh, 450px);
   position: relative;
-  border: 1px solid color-mix(in srgb, var(--tone) 45%, #120e11);
-  background: linear-gradient(115deg, var(--shade), #16141afa);
-  box-shadow: 0 5px 14px #0006;
-  transition: box-shadow 0.3s;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  isolation: isolate;
+  text-shadow:
+    0 2px 5px black,
+    0 0 18px black;
+  padding: 18px 0;
+  background: radial-gradient(ellipse closest-side, #dcaa5536, transparent);
 }
-.ar .ar-lines button[data-sun="true"] {
-  --tone: #ffb27c;
-  --shade: #522418;
-}
-.ar .ar-lines button[aria-current="step"] {
-  border-color: #ffda88;
-  box-shadow:
-    0 0 0 1px #f9b54b,
-    0 0 28px #ffb23950;
-}
-.ar-fighter[aria-current]::after {
-  content: "";
+.draft-art {
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 25%, #ffe7a433, transparent 75%);
-  animation: ar-glint 0.8s ease-out both;
+  z-index: -1;
+  background: center 18% / cover;
+  mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent 100%);
+  animation: focus-in 0.38s ease-out;
 }
-@keyframes ar-glint {
+@keyframes focus-in {
   from {
-    transform: translateX(-100%);
+    opacity: 0.2;
+    transform: scale(1.045);
   }
-  to {
-    transform: translateX(100%);
+}
+.draft-focus h1 {
+  font: 700 clamp(26px, 3vw, 44px) Georgia;
+  margin: 6px 0;
+}
+.draft-stats {
+  justify-content: center;
+  font-weight: 700;
+  gap: 6px;
+}
+.draft-stats svg {
+  width: 18px;
+  height: 18px;
+  color: #f5cc84;
+  margin-left: 7px;
+}
+.draft-stats button {
+  display: grid;
+  place-items: center;
+  padding: 0 9px;
+  min-height: 34px;
+  margin-left: 12px;
+}
+.draft-stats button svg {
+  margin: 0;
+}
+.draft-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.draft-grid button {
+  position: relative;
+  flex: 0 0 calc((100% - 48px) / 7);
+  aspect-ratio: 0.78;
+  border: 1px solid #a28758;
+  background: #14151d;
+  color: #ffefce;
+  border-radius: 5px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.draft-grid .character-portrait {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-size: 150%;
+  background-position: center 8%;
+}
+.draft-grid button span:last-child {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 14px 0 5px;
+  background: linear-gradient(transparent, #080911f7 72%);
+  font: 700 clamp(10px, 1vw, 14px) Georgia;
+}
+.draft-grid button[aria-pressed="true"],
+.draft-grid button:enabled:hover {
+  box-shadow:
+    0 0 0 2px #ffda88,
+    0 0 16px #ffbe419c;
+  transform: translateY(-3px);
+}
+.draft-grid button[data-blocked="true"] {
+  filter: grayscale(1);
+  opacity: 0.42;
+}
+.draft-grid button:disabled,
+.ar-seat:disabled {
+  cursor: default;
+}
+.draft-actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+.draft-actions button {
+  width: auto;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .arena-draft {
+    padding: 12px;
+  }
+  .draft {
+    display: block;
+    max-width: 620px;
+  }
+  .draft-teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 6px;
+  }
+  .draft-teams section {
+    gap: 6px;
+  }
+  .draft-teams section + section {
+    grid-column: 2;
+  }
+  .ar-seat {
+    height: 54px;
+  }
+  .ar-seat .character-portrait {
+    flex-basis: 30%;
+    width: 30%;
+  }
+  .ar-seat small {
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  .draft h2,
+  .draft-focus small {
+    font-size: 12px;
+  }
+  .draft-focus {
+    height: clamp(130px, 23vh, 240px);
+    padding: 6px 0;
+  }
+  .draft-focus h1 {
+    margin: 2px 0;
+  }
+  .draft-grid {
+    gap: 6px;
+  }
+  .draft-grid button {
+    flex-basis: calc((100% - 24px) / 5);
+    aspect-ratio: 0.86;
+  }
+  .draft-actions {
+    margin: 12px 0;
+    gap: 7px;
+  }
+  .draft-actions button {
+    font-size: 13px;
+    padding: 0 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ar-fighter[aria-current]::after {
-    display: none;
+  .draft-art {
+    animation: none;
+  }
+  .draft-grid button {
+    transition: none;
   }
 }
-.ar-fighter[data-ko="true"] {
-  filter: grayscale(1);
-  opacity: 0.63;
-}
-.ar-art {
-  width: 26%;
-  background: center 16% / cover;
-  mask-image: linear-gradient(90deg, #000 74%, transparent);
-}
-.ar-art em {
-  display: grid;
-  place-items: center;
-  background: #100f14e0;
-  color: var(--tone);
-  width: 24px;
-  height: 24px;
-  font: 700 14px Georgia;
-  border-radius: 0 0 8px 0;
-}
-.ar-info {
-  display: grid;
-  flex: 1;
-  padding: 10px 5% 10px 3%;
-  align-content: space-between;
-}
-.ar-meta,
-.ar-name,
-.ar-hp,
-.ar-name span {
+.arena-duel .battle-section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 5px;
 }
-.ar-meta {
-  font-size: 11px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--tone);
+.arena-duel .battle-section-heading .dice-fab {
+  position: static;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  z-index: auto;
 }
-.ar-meta strong {
-  color: #ffda88;
-}
-.ar-name b {
-  font: 700 clamp(19px, 4vw, 26px) Georgia;
-}
-.ar-name span {
-  font-size: 14px;
-  gap: 4px;
-}
-.ar-name svg {
-  width: 16px;
-  height: 16px;
-  color: #e0c194;
-  margin-left: 6px;
-}
-.ar-hp span {
-  flex: 1;
-  background: #0d0b0c;
-  height: 9px;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.ar-hp i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(#93d686, #559252);
-  transition: width 0.4s;
-}
-.ar-hp b {
-  font-size: 13px;
-  margin-left: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.ar-side {
-  background: #110e11eb;
-  border: 1px solid #5f4734;
-  padding: 14px;
-  border-radius: 12px;
-}
-.ar-side h2 {
-  color: #efc481;
-  margin: 24px 0 12px;
-}
-.ar-side .ar-actions {
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr;
-}
-.ar-side ol {
-  max-height: 260px;
-  font-size: 14px;
-}
-@media (max-width: 760px) {
-  .ar-battle {
-    display: block;
+@media (min-width: 705px) {
+  .arena-duel.battle-screen .combat-list .combatant-actions {
+    min-width: 94px;
+    justify-content: flex-end;
   }
-  .ar-side {
-    margin-top: 14px;
-    padding: 0;
-    background: none;
-    border: 0;
-  }
-  .ar-side .ar-actions {
-    display: flex;
-  }
-  .ar-lines {
-    gap: 8px;
-  }
-  .ar .ar-lines button.ar-fighter {
-    height: clamp(83px, 12vh, 100px);
-  }
-  .ar[data-fight="true"] header {
-    padding: 14px 0;
-  }
-  .ar-meta {
-    font-size: 10px;
-  }
-  .ar-info {
-    padding-right: 4%;
+}
+@media (min-width: 991px) {
+  .arena-duel.battle-screen .combat-list .combatant-actions {
+    min-width: 205px;
   }
 }
