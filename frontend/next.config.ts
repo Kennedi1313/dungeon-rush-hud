@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 import { hostname, networkInterfaces } from "node:os";
 
@@ -8,7 +11,22 @@ const lanHosts = Object.values(networkInterfaces()).flatMap((addresses) =>
     .map((address) => address.address),
 );
 
+const versions: Record<string, string> = {};
+for (const folder of ["art", "assets"]) {
+  const dir = join(process.cwd(), "public", folder);
+  for (const file of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+    if (!/\.(webp|png)$/i.test(file)) continue;
+    const path = "/" + folder + "/" + file.replaceAll("\\", "/").normalize("NFC");
+    versions[path] = createHash("sha256").update(readFileSync(join(dir, file))).digest("hex").slice(0, 12);
+  }
+}
+
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_ART_VERSIONS: JSON.stringify(versions),
+    NEXT_PUBLIC_ART_ORIGIN: process.env.NEXT_PUBLIC_ONLINE === "true"
+      ? "https://dungeon-rush-hud-art.pages.dev" : "",
+  },
   reactStrictMode: true,
   devIndicators: false,
   allowedDevOrigins: ["localhost", hostname().toLowerCase(), ...lanHosts,

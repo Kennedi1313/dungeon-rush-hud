@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "../../components/ui/GameImage";
 import { useState, type FormEvent } from "react";
 import {
   BOSS_ROOM,

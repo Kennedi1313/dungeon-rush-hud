@@ -1882,7 +1882,7 @@ html:has(.hud-overlay) {
 
 .finale {
   --glow: #ffcc73;
-  --scene: url("../public/assets/sala-do-trono.webp");
+  --scene: var(--art-sala-do-trono);
   --sky: #dc831449;
   position: relative;
   isolation: isolate;
@@ -1898,7 +1898,7 @@ html:has(.hud-overlay) {
 }
 .finale[data-result="defeat"] {
   --glow: #ffab91;
-  --scene: url("../public/art/calabouco.webp");
+  --scene: var(--art-calabouco);
   --sky: #40577066;
 }
 .finale::before, .finale-air {

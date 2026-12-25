@@ -1,3 +1,4 @@
+import { ArtScenes } from "../src/components/ui/GameImage";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./adventure.css";
@@ -14,6 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" data-scroll-behavior="smooth">
+      <head>
+        {process.env.NEXT_PUBLIC_ART_ORIGIN && <link rel="preconnect" href={process.env.NEXT_PUBLIC_ART_ORIGIN} />}
+        <ArtScenes />
+      </head>
       <body>
         <GameProvider>{children}</GameProvider>
       </body>

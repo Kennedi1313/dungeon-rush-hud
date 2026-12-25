@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "../ui/GameImage";
 import { roomArt } from "../../domain/room-art";
 import { BOSS_ROOM } from "../../domain/dungeon";
 import { roomDetails } from "../../domain/rooms";

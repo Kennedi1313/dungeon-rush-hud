@@ -2,7 +2,7 @@
 
 import { online } from "./room-client";
 
-import Image from "next/image";
+import Image from "../../components/ui/GameImage";
 import { useState, useRef, useSyncExternalStore, useEffect, type FormEvent } from "react";
 import { Button } from "../../components/ui/Button";
 import { HudIcon } from "../../components/ui/HudIcon";

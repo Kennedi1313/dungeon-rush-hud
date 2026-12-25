@@ -17,7 +17,7 @@
   z-index: -1;
 }
 .tavern::before {
-  background: url("../public/art/sala-de-tortura.webp") center/cover;
+  background: var(--art-sala-de-tortura) center/cover;
   opacity: 0.26;
 }
 .champion {
@@ -301,7 +301,7 @@ body:has(.selection-screen, .cards-screen, .multiplayer-entry),
 .manual-page {
   background:
     linear-gradient(#0b0914a6, #080710ee),
-    url("../public/art/sala-de-tortura.webp") center/cover fixed;
+    var(--art-sala-de-tortura) center/cover fixed;
 }
 .app-shell :is(.selection-screen, .cards-screen).panel,
 .app-shell .multiplayer-entry {

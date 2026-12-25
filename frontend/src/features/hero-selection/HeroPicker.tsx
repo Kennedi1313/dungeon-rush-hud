@@ -1,3 +1,4 @@
+import { useArt } from "../../components/ui/GameImage";
 import { useState } from "react";
 import { heroCatalog } from "../../data/heroes";
 import { HudIcon } from "../../components/ui/HudIcon";
@@ -21,6 +22,7 @@ export function HeroPicker({
   onPick: (id: string) => void;
 }) {
   const selected = heroCatalog.find((h) => h.id === focus);
+  const src = useArt(selected ? characterArtPath(selected.name) : null);
   const [card, show] = useState("");
   return (
     <>
@@ -29,7 +31,7 @@ export function HeroPicker({
           <div
             className="draft-art"
             data-hero={selected.id}
-            style={{ backgroundImage: "url(" + characterArtPath(selected.name) + ")" }}
+            style={{ backgroundImage: `url("${src}")` }}
           />
         )}
         <div>

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "./GameImage";
 import { itemArtPath } from "../../features/cards/card-assets";
 import { HudIcon } from "./HudIcon";
 

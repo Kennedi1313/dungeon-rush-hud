@@ -1,0 +1,6 @@
+/art/*
+  Cache-Control: public, max-age=604800
+  Timing-Allow-Origin: *
+/assets/*
+  Cache-Control: public, max-age=604800
+  Timing-Allow-Origin: *

@@ -55,7 +55,7 @@
   min-height: 100dvh;
   background:
     linear-gradient(90deg, #05182af0, #0b0c13a8 42%, #0b0c13b0 58%, #2e130df0),
-    url(/art/dungeon-hall.webp) center/cover fixed;
+    var(--art-dungeon-hall) center/cover fixed;
   color: #fff2d6;
   padding: 20px 3vw 36px;
 }
@@ -472,7 +472,7 @@
 .campaign-party {
   background:
     linear-gradient(90deg, #07151ded, #101118b8, #07151ded),
-    url(/art/dungeon-hall.webp) center/cover fixed;
+    var(--art-dungeon-hall) center/cover fixed;
 }
 .party-heading {
   display: flex;

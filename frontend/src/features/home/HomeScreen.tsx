@@ -1,5 +1,6 @@
+import { useArt, preloadArt } from "../../components/ui/GameImage";
 import { ConfirmationDialog } from "../battle/ConfirmationDialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HudIcon } from "../../components/ui/HudIcon";
 import { heroCatalog } from "../../data/heroes";
 import { characterArtPath } from "../cards/card-assets";
@@ -24,6 +25,15 @@ export function HomeScreen({
   const [index, select] = useState(0);
   const [open, show] = useState(false);
   const hero = heroCatalog[index];
+  const src = useArt(characterArtPath(hero.name));
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const adjacent = [-1, 1].map((step) =>
+        characterArtPath(heroCatalog[(index + step + heroCatalog.length) % heroCatalog.length].name));
+      preloadArt(adjacent);
+    }, 1100);
+    return () => clearTimeout(timer);
+  }, [index]);
   const move = (step: number) =>
     select((i) => (i + step + heroCatalog.length) % heroCatalog.length);
   return (
@@ -31,7 +41,7 @@ export function HomeScreen({
       <div
         key={hero.id}
         className="champion"
-        style={{ backgroundImage: `url("${characterArtPath(hero.name)}")` }}
+        style={{ backgroundImage: `url("${src}")` }}
       />
       <header>
         <div className="crest">

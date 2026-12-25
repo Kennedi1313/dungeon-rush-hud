@@ -1,5 +1,5 @@
 import { roomLevel } from "../../domain/dungeon";
-import Image from "next/image";
+import Image from "../../components/ui/GameImage";
 import type { CardUsage } from "../../domain/ability-usage";
 import { HudIcon } from "../../components/ui/HudIcon";
 import { getCardDetails } from "./card-details";

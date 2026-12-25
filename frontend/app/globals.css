@@ -1344,7 +1344,7 @@ body { zoom: 1; }
 /* Stonework behind room, door and combat screens. */
 body:has(.battle-screen, .room-screen, .door-screen, .room-entry-screen) {
   background-color: #403a34;
-  background-image: url("../public/art/crypt-stone.webp");
+  background-image: var(--art-crypt-stone);
   background-blend-mode: multiply;
   background-size: cover;
   background-position: center;
