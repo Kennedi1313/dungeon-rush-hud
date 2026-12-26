@@ -3,7 +3,7 @@ import Image from "../../components/ui/GameImage";
 import type { CardUsage } from "../../domain/ability-usage";
 import { HudIcon } from "../../components/ui/HudIcon";
 import { getCardDetails } from "./card-details";
-import { characterArtPath, itemArtPath } from "./card-assets";
+import { cardArtPosition, characterArtPath, itemArtPath } from "./card-assets";
 import { AbilityMarkers } from "./AbilityMarkers";
 
 const statNames: Record<string, string> = { PV: "Pontos de vida", CA: "Classe de armadura", INI: "Iniciativa" };
@@ -49,7 +49,10 @@ export function GameCardFace({
       {side === "front" ? (
         <>
           <div className="game-card-art">
-            {art && <Image src={art} alt="" width={695} height={690} unoptimized />}
+            {art && (
+              <Image src={art} alt="" width={695} height={690} unoptimized
+                style={{ objectPosition: cardArtPosition(card.name) }} />
+            )}
             {card.quote && <p className="game-card-quote">“{card.quote}”</p>}
           </div>
           {card.stats.some((stat) => stat.label !== "Bônus") && (

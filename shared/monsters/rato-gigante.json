@@ -9,6 +9,7 @@
   "ability": "Enxame · passiva: Se houver 2 ou mais monstros vivos na sala, o Rato Gigante ganha +1 de CA.",
   "order": 1,
   "cardOrder": 19,
+  "cardFocusX": 20,
   "art": "/art/characters/rato-gigante.webp",
   "basicAttack": "Mordida de Rato"
 }

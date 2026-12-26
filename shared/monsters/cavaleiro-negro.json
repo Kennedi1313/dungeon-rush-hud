@@ -9,6 +9,7 @@
   "ability": "Guarda · passiva: Enquanto vivo, todos os monstros ganham +1 de CA.",
   "order": 8,
   "cardOrder": 26,
+  "cardFocusX": 76,
   "art": "/art/characters/cavaleiro-negro.webp",
   "basicAttack": "Espadada Sombria"
 }

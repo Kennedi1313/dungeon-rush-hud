@@ -9,6 +9,7 @@
   "ability": "Deslocamento Ilusório · passiva: O primeiro ataque de cada inimigo contra o Deslocador recebe Desvantagem.",
   "order": 15,
   "cardOrder": 33,
+  "cardFocusX": 68,
   "art": "/art/characters/besta-deslocadora.webp",
   "basicAttack": "Garras Deslocantes"
 }

@@ -9,6 +9,7 @@
   "ability": "Frenesi · passiva: Se atacar um personagem que está abaixo da metade dos PV, cause +1d4 de dano.",
   "order": 12,
   "cardOrder": 29,
+  "cardFocusX": 39,
   "art": "/art/characters/gnoll-saqueador.webp",
   "basicAttack": "Talho Saqueador"
 }

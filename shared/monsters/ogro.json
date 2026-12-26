@@ -9,6 +9,7 @@
   "ability": "Golpe Demolidor · passiva: Ao acertar com 15+ no dado de ataque, o alvo fica Atordoado até o fim do próximo turno do alvo.",
   "order": 7,
   "cardOrder": 25,
+  "cardFocusX": 88,
   "art": "/art/characters/ogro.webp",
   "basicAttack": "Clava Colossal"
 }

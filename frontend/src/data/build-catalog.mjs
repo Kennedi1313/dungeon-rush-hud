@@ -76,6 +76,7 @@ function read(category) {
         !/^[a-z][a-z0-9-]*$/.test(id) ||
         file !== id + ".json" ||
         ids.has(id) ||
+        (s.cardFocusX !== undefined && (!Number.isInteger(s.cardFocusX) || s.cardFocusX < 0 || s.cardFocusX > 100)) ||
         !key ||
         names.has(key) ||
         (!(category === "potions" && s.archived && !art) &&
