@@ -1,6 +1,7 @@
 {
   "id": "illithid",
   "name": "Illithid",
+  "quote": "Que pensamento curioso. Pena que seja o último.",
   "hp": 65,
   "ac": 13,
   "initiative": 5,

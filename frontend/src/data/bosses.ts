@@ -1,7 +1,9 @@
 import type { Enemy } from "../domain/types";
 import catalog from "./catalog.generated.json";
 
-export const bossCatalog: Enemy[] = catalog.bosses.map(
+export const bossSheets = catalog.bosses;
+
+export const bossCatalog: Enemy[] = bossSheets.map(
   ({ id, name, hp, ac, initiative, threat, bonus }) => ({
     id,
     name,

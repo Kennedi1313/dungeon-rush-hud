@@ -35,13 +35,25 @@ const cards = categories.flatMap(category => {
       const identity = page.locator(".card-plane-front .game-card-identity span");
       const quote = page.locator(".card-plane-front .game-card-quote");
       assert.equal(await back.locator(".game-card-quote").count(), 0);
-      if (card.race && card.className) {
+      if (card.quote) {
         assert.equal(await quote.innerText(), `“${card.quote}”`);
         assert(await quote.evaluate(el => el.offsetTop >= 0 && el.scrollWidth <= el.clientWidth), card.name);
-        assert.equal(await identity.innerText(), `${card.race} · ${card.className}`);
       } else {
         assert.equal(await quote.count(), 0);
+      }
+      if (card.race && card.className) {
+        assert.equal(await identity.innerText(), `${card.race} · ${card.className}`);
+      } else {
         assert.equal(await identity.count(), 0);
+      }
+      if (card.initiative !== undefined) {
+        const stats = page.locator(".card-plane-front .game-card-stats");
+        assert(await stats.evaluate(row => {
+          const [left, middle, right] = row.children;
+          const center = middle.offsetLeft - row.offsetLeft + middle.offsetWidth / 2;
+          const edges = left.offsetLeft + right.offsetLeft - 2 * row.offsetLeft + right.offsetWidth;
+          return Math.abs(center - row.clientWidth / 2) <= 1 && Math.abs(edges - row.clientWidth) <= 1;
+        }), card.name);
       }
       const img = page.locator(".card-plane-front .game-card-art img");
       await img.evaluate(image => image.decode());

@@ -1,6 +1,6 @@
 import { heroCatalog, heroSheets } from "../../data/heroes";
 import { monsterCatalog, monsterBasicAttacks } from "../../data/monsters";
-import { bossCatalog } from "../../data/bosses";
+import { bossCatalog, bossSheets } from "../../data/bosses";
 import { trapCatalog } from "../../data/traps";
 import { rewardCatalog } from "../../data/rewards";
 import { heroAbilities, type AbilityGroup } from "../../data/hero-abilities";
@@ -37,7 +37,7 @@ export function getCardDetails(name: string): CardDetails | undefined {
       ] }];
     return {
       name: unit.name,
-      quote: hero && heroSheets.find(sheet => sheet.id === hero.id)?.quote,
+      quote: unit.type === "monster" ? undefined : (hero ? heroSheets : bossSheets).find(sheet => sheet.id === unit.id)?.quote,
       subtitle: hero ? `${hero.race} · ${hero.className}` : undefined,
       type: unit.type,
       stats: [

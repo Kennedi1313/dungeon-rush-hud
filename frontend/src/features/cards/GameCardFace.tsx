@@ -6,6 +6,8 @@ import { getCardDetails } from "./card-details";
 import { characterArtPath, itemArtPath } from "./card-assets";
 import { AbilityMarkers } from "./AbilityMarkers";
 
+const statNames: Record<string, string> = { PV: "Pontos de vida", CA: "Classe de armadura", INI: "Iniciativa" };
+
 export function GameCardFace({
   name,
   side,
@@ -55,9 +57,9 @@ export function GameCardFace({
               {card.stats
                 .filter((stat) => stat.label !== "Bônus")
                 .map((stat) => (
-                  <div key={stat.label} title={stat.label}>
+                  <div key={stat.label} title={statNames[stat.label] ?? stat.label}>
                     <HudIcon name={stat.icon} />
-                    <span>{stat.label}</span>
+                    <span>{statNames[stat.label] ?? stat.label} </span>
                     <strong>{stat.value}</strong>
                   </div>
                 ))}

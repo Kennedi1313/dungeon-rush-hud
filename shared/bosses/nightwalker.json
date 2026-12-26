@@ -1,6 +1,7 @@
 {
   "id": "nightwalker",
   "name": "Nightwalker",
+  "quote": "Não haverá ninguém para lembrar seus nomes.",
   "hp": 65,
   "ac": 13,
   "initiative": 3,

@@ -1,6 +1,7 @@
 {
   "id": "balor",
   "name": "Balor",
+  "quote": "Suas cinzas serão meu único troféu.",
   "hp": 65,
   "ac": 13,
   "initiative": 4,

@@ -713,12 +713,29 @@ html:has(.hud-overlay) {
   text-shadow: 0 1px 4px #000;
   pointer-events: none;
 }
-.card-viewer-panel .game-card-stats {
-  border: 0;
-  padding: 14px 8px;
-  background: #1d1a25;
-  flex-wrap: wrap;
+.game-card-boss .game-card-quote {
+  color: #eadbff;
 }
+.card-viewer-panel .game-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  border: 0;
+  padding: 14px max(16px, calc(100% / 6 - 31px));
+  background: #1d1a25;
+  font-variant-numeric: tabular-nums;
+}
+.game-card-stats > div:first-child { justify-self: start; }
+.game-card-stats > div:last-child { justify-self: end; }
+.game-card-stats > div > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.card-viewer-panel .game-card-stats strong { font-size: 20px; }
 .card-viewer-panel .game-card-art img {
   object-position: center 20%;
 }
@@ -824,12 +841,11 @@ html:has(.hud-overlay) {
   .card-viewer-panel .game-card-abilities {
     padding: 15px;
   }
-  .card-viewer-panel .game-card-stats > div {
-    font-size: 12px;
-    gap: 3px;
+  .card-viewer-panel .game-card-stats {
+    padding-inline: max(16px, calc(100% / 6 - 26px));
   }
   .card-viewer-panel .game-card-stats strong {
-    font-size: 15px;
+    font-size: 17px;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -865,7 +881,7 @@ html:has(.hud-overlay) {
     object-fit: contain;
   }
   .card-viewer-panel .game-card-stats {
-    padding: 6px;
+    padding-block: 6px;
   }
 }
 
