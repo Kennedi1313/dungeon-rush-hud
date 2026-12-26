@@ -1,0 +1,55 @@
+{
+  "id": "azrael",
+  "name": "Azrael",
+  "className": "Hemomante",
+  "race": "Vampiro",
+  "hp": 35,
+  "ac": 10,
+  "initiative": 3,
+  "bonus": "+3",
+  "order": 14,
+  "art": "/art/characters/azrael.webp",
+  "cardOrder": 15,
+  "groups": [
+    {
+      "title": "Nível 1 · Magia de Sangue",
+      "abilities": [
+        {
+          "name": "Lança Carmesim",
+          "text": "Causa 1d8 + bônus de dano.",
+          "attackRoll": true
+        },
+        {
+          "name": "Pacto de Sangue · ação bônus",
+          "text": "Sacrifique 5 PV. Seu próximo ataque causa +1d12 de dano.",
+          "perRoom": 2
+        },
+        {
+          "name": "Sede Insaciável · passiva",
+          "text": "Sempre que acertar um inimigo, recupere 1d6 PV."
+        },
+        {
+          "name": "Coagulação · reação",
+          "text": "Quando for sofrer dano, reduza o dano em 1d10.",
+          "perRoom": 1
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Senhor Carmesim",
+      "abilities": [
+        {
+          "name": "Hemorragia",
+          "text": "Causa 2d8 + bônus de dano. Você perde 3 PV.",
+          "attackRoll": true,
+          "perRoom": 2
+        },
+        {
+          "name": "Sacrifício Supremo",
+          "text": "Sacrifique metade dos seus PV atuais, arredondando para baixo. Cause dano igual aos PV sacrificados + 1d12. Não erra.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

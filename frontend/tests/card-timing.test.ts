@@ -33,3 +33,21 @@ describe("metadados das habilidades", () => {
     }
   });
 });
+
+it("dá ao aliado de Cedric um ataque básico no próprio turno", () => {
+  const command = getCardDetails("Cedric")!.groups[0].abilities.find(a => a.name.startsWith("Golpe de Comando"))!;
+  expect(abilityMarkers(command.name)).toMatchObject({ timing: ["reaction"], perRoom: 1 });
+  expect(command.text).toContain("no próprio turno");
+  expect(command.text).toContain("mais um ataque básico");
+  expect(command.attackRoll).toBe(false);
+});
+
+it("mantém a cura por acerto de Azrael como passiva ilimitada", () => {
+  const [first, second] = getCardDetails("Azrael")!.groups;
+  const thirst = first.abilities.find(a => a.name.startsWith("Sede Insaciável"))!;
+  expect(abilityMarkers(thirst.name).timing).toEqual(["passive"]);
+  expect(abilityMarkers(thirst.name).perRoom).toBeUndefined();
+  expect(thirst.text).toContain("acertar um inimigo, recupere 1d6 PV");
+  expect(first.abilities.filter(a => a.attackRoll).map(a => a.name)).toEqual(["Lança Carmesim"]);
+  expect(second.abilities.map(a => a.attackRoll)).toEqual([true, false]);
+});

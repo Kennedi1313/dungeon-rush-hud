@@ -30,8 +30,8 @@
           "perRoom": 2
         },
         {
-          "name": "Golpe de Comando · ação bônus",
-          "text": "Escolha um aliado. Ele ganha imediatamente um turno extra.",
+          "name": "Golpe de Comando · reação",
+          "text": "Quando um aliado acertar um ataque no próprio turno, ele pode realizar imediatamente mais um ataque básico.",
           "perRoom": 1
         }
       ]
