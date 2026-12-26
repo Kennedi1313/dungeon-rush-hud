@@ -28,7 +28,12 @@ export function GameCardFace({
     >
       <header className="game-card-heading">
         {side === "back" && art && <Image src={art} width={48} height={48} alt="" unoptimized />}
-        <h2>{card.name}</h2>
+        {side === "front" && card.subtitle ? (
+          <div className="game-card-identity">
+            <h2>{card.name}</h2>
+            <span>{card.subtitle}</span>
+          </div>
+        ) : <h2>{card.name}</h2>}
         {side === "back" &&
           card.stats
             .filter((stat) => stat.label === "Bônus")

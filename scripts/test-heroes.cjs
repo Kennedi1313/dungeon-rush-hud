@@ -27,6 +27,12 @@ const cards = categories.flatMap(category => {
       assert.equal(await back.locator(".game-card-ability").count(),
         card.groups?.flatMap(group => group.abilities).length ?? (card.basicAttack ? 2 : 1), card.name);
       await page.getByLabel("Ver frente").click();
+      const identity = page.locator(".card-plane-front .game-card-identity span");
+      if (card.race && card.className) {
+        assert.equal(await identity.innerText(), `${card.race} · ${card.className}`);
+      } else {
+        assert.equal(await identity.count(), 0);
+      }
       const img = page.locator(".card-plane-front .game-card-art img");
       await img.evaluate(image => image.decode());
       assert.equal(new URL(await img.getAttribute("src"), base).pathname, card.art);

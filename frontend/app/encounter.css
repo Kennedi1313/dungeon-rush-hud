@@ -673,6 +673,16 @@ html:has(.hud-overlay) {
   background: linear-gradient(110deg, color-mix(in srgb, var(--card-accent) 14%, #181520), #181520);
   border-color: #ffffff26;
 }
+.card-viewer-panel .game-card-identity h2 {
+  margin: 0;
+  line-height: 1.1;
+}
+.game-card-identity span {
+  display: block;
+  margin-top: 3px;
+  color: var(--card-accent);
+  font: 500 14px/1.2 system-ui, sans-serif;
+}
 .game-card-heading img {
   border-radius: 10px;
   object-fit: cover;

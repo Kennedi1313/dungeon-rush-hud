@@ -11,6 +11,7 @@ const normalize = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036
 
 export type CardDetails = {
   name: string;
+  subtitle?: string;
   type: "hero" | "monster" | "boss" | "item";
   itemKind?: "potion" | "trap";
   stats: { label: string; value: string | number; icon: "heart" | "shield" | "initiative" | "threat" | "plus" }[];
@@ -35,6 +36,7 @@ export function getCardDetails(name: string): CardDetails | undefined {
       ] }];
     return {
       name: unit.name,
+      subtitle: hero ? `${hero.race} · ${hero.className}` : undefined,
       type: unit.type,
       stats: [
         { label: "PV", value: unit.maxHp, icon: "heart" },
