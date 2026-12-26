@@ -47,7 +47,7 @@ it("mantém a cura por acerto de Azrael como passiva ilimitada", () => {
   const thirst = first.abilities.find(a => a.name.startsWith("Sede Insaciável"))!;
   expect(abilityMarkers(thirst.name).timing).toEqual(["passive"]);
   expect(abilityMarkers(thirst.name).perRoom).toBeUndefined();
-  expect(thirst.text).toContain("acertar um inimigo, recupere 1d6 PV");
+  expect(thirst.text).toContain("acertar um inimigo, recupere 1d4 PV");
   expect(first.abilities.filter(a => a.attackRoll).map(a => a.name)).toEqual(["Lança Carmesim"]);
   expect(second.abilities.map(a => a.attackRoll)).toEqual([true, false]);
 });
