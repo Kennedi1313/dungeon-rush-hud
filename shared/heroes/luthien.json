@@ -39,7 +39,7 @@
       "abilities": [
         {
           "name": "Devorar Alma · ação bônus",
-          "text": "Gaste 2 Almas. Um herói vivo recupera 1d10 + bônus de PV."
+          "text": "Gaste 2 Almas. Um herói vivo recupera 1d6 + bônus de PV."
         },
         {
           "name": "Legião dos Condenados",
