@@ -751,7 +751,6 @@ html:has(.hud-overlay) {
   border-color: color-mix(in srgb, currentColor 38%, transparent);
 }
 .game-card-abilities .ability-use-counter.has-control {
-  height: 40px;
   flex-basis: 82px;
   font-size: 16px;
 }
