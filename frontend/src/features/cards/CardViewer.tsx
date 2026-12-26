@@ -10,16 +10,18 @@ export { cardNames, characterArtPath, itemArtPath, basePath } from "./card-asset
 
 export function CardViewer({
   cardName,
+  initialSide = "back",
   onClose,
   usage,
   room,
 }: {
   room?: number;
   cardName: string;
+  initialSide?: "front" | "back";
   onClose: () => void;
   usage?: CardUsage;
 }) {
-  const [side, setSide] = useState<"front" | "back">("back");
+  const [side, setSide] = useState<"front" | "back">(initialSide);
   useEffect(() => {
     const body = document.body;
     const scrollY = window.scrollY;

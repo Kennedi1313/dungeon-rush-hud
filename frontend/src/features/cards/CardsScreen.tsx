@@ -108,7 +108,7 @@ export function CardsScreen({ onBack }: { onBack: () => void }) {
           ))}
         </div>
       </section>
-      {selectedCard && <CardViewer cardName={selectedCard} onClose={() => setSelectedCard(null)} />}
+      {selectedCard && <CardViewer cardName={selectedCard} initialSide="front" onClose={() => setSelectedCard(null)} />}
     </main>
   );
 }

@@ -22,11 +22,16 @@ const cards = categories.flatMap(category => {
     assert.equal(await page.locator(".catalog-card").count(), cards.length);
     for (const card of cards) {
       await page.locator(".catalog-card").filter({ has: page.getByText(card.name, { exact: true }) }).click();
+      const rotor = page.locator(".card-rotor");
+      assert.equal(await rotor.getAttribute("data-side"), "front", card.name);
+      await page.getByLabel("Ver verso").click();
+      assert.equal(await rotor.getAttribute("data-side"), "back", card.name);
       const back = page.locator(".card-plane-back");
       await back.waitFor();
       assert.equal(await back.locator(".game-card-ability").count(),
         card.groups?.flatMap(group => group.abilities).length ?? (card.basicAttack ? 2 : 1), card.name);
       await page.getByLabel("Ver frente").click();
+      assert.equal(await rotor.getAttribute("data-side"), "front", card.name);
       const identity = page.locator(".card-plane-front .game-card-identity span");
       const quote = page.locator(".card-plane-front .game-card-quote");
       assert.equal(await back.locator(".game-card-quote").count(), 0);
