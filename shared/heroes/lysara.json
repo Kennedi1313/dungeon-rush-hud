@@ -1,6 +1,7 @@
 {
   "id": "lysara",
   "name": "Lysara",
+  "quote": "Até os reis se ajoelham diante da maré.",
   "className": "Feiticeira",
   "race": "Tritão",
   "hp": 25,

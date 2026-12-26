@@ -1,4 +1,4 @@
-import { heroCatalog } from "../../data/heroes";
+import { heroCatalog, heroSheets } from "../../data/heroes";
 import { monsterCatalog, monsterBasicAttacks } from "../../data/monsters";
 import { bossCatalog } from "../../data/bosses";
 import { trapCatalog } from "../../data/traps";
@@ -12,6 +12,7 @@ const normalize = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036
 export type CardDetails = {
   name: string;
   subtitle?: string;
+  quote?: string;
   type: "hero" | "monster" | "boss" | "item";
   itemKind?: "potion" | "trap";
   stats: { label: string; value: string | number; icon: "heart" | "shield" | "initiative" | "threat" | "plus" }[];
@@ -36,6 +37,7 @@ export function getCardDetails(name: string): CardDetails | undefined {
       ] }];
     return {
       name: unit.name,
+      quote: hero && heroSheets.find(sheet => sheet.id === hero.id)?.quote,
       subtitle: hero ? `${hero.race} · ${hero.className}` : undefined,
       type: unit.type,
       stats: [

@@ -48,6 +48,7 @@ export function GameCardFace({
         <>
           <div className="game-card-art">
             {art && <Image src={art} alt="" width={695} height={690} unoptimized />}
+            {card.quote && <p className="game-card-quote">“{card.quote}”</p>}
           </div>
           {card.stats.some((stat) => stat.label !== "Bônus") && (
             <div className="game-card-stats">

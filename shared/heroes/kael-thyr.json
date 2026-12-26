@@ -1,6 +1,7 @@
 {
   "id": "kael-thyr",
   "name": "Kael’thyr",
+  "quote": "Corra. Gosto de alvos em movimento.",
   "className": "Arqueiro",
   "race": "Elfo Negro",
   "hp": 25,

@@ -1,6 +1,7 @@
 {
   "id": "luthien",
   "name": "Luthien",
+  "quote": "Os mortos me contam coisas que os vivos escondem.",
   "className": "Necromante",
   "race": "Elfa",
   "hp": 25,

@@ -1,6 +1,7 @@
 {
   "id": "morghena",
   "name": "Morghena",
+  "quote": "Toda magia tem um preço. Prefiro que outros paguem.",
   "className": "Bruxa",
   "race": "Tiefling",
   "hp": 25,

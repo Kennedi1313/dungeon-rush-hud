@@ -3,6 +3,7 @@ import catalog from "./catalog.generated.json";
 
 type HeroSheet = Omit<Hero, "type" | "maxHp"> & {
   art: string;
+  quote: string;
   order?: number;
   cardOrder?: number;
   groups: {

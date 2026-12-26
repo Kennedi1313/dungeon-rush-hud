@@ -1,6 +1,7 @@
 {
   "id": "lysenda",
   "name": "Lysenda",
+  "quote": "A floresta também tem presas.",
   "className": "Druida",
   "race": "Elfa Silvestre",
   "hp": 30,

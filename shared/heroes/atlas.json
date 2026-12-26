@@ -1,6 +1,7 @@
 {
   "id": "atlas",
   "name": "Atlas",
+  "quote": "Não se preocupem. Eu estou aqui!",
   "className": "Cavaleiro",
   "race": "Humano",
   "hp": 40,

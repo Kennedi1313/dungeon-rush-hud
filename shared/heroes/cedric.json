@@ -1,6 +1,7 @@
 {
   "id": "cedric",
   "name": "Cedric",
+  "quote": "Uma batalha se vence antes do primeiro golpe.",
   "className": "Guerreiro",
   "race": "Humano",
   "hp": 30,

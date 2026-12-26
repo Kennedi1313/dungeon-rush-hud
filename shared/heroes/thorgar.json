@@ -1,6 +1,7 @@
 {
   "id": "thorgar",
   "name": "Thorgar",
+  "quote": "Escolhi a luz quando ela não me escolheu.",
   "className": "Paladino",
   "race": "Meio-Orc",
   "hp": 35,

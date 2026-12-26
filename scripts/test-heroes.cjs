@@ -14,7 +14,7 @@ const cards = categories.flatMap(category => {
 (async () => {
   const browser = await chromium.launch({ args: ["--disable-gpu"] });
   try {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    const page = await browser.newPage({ viewport: { width: Number(process.argv[3] || 390), height: Number(process.argv[4] || 844) }, reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(base + "/cards/");
@@ -28,9 +28,14 @@ const cards = categories.flatMap(category => {
         card.groups?.flatMap(group => group.abilities).length ?? (card.basicAttack ? 2 : 1), card.name);
       await page.getByLabel("Ver frente").click();
       const identity = page.locator(".card-plane-front .game-card-identity span");
+      const quote = page.locator(".card-plane-front .game-card-quote");
+      assert.equal(await back.locator(".game-card-quote").count(), 0);
       if (card.race && card.className) {
+        assert.equal(await quote.innerText(), `“${card.quote}”`);
+        assert(await quote.evaluate(el => el.offsetTop >= 0 && el.scrollWidth <= el.clientWidth), card.name);
         assert.equal(await identity.innerText(), `${card.race} · ${card.className}`);
       } else {
+        assert.equal(await quote.count(), 0);
         assert.equal(await identity.count(), 0);
       }
       const img = page.locator(".card-plane-front .game-card-art img");

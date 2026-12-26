@@ -1,6 +1,7 @@
 {
   "id": "echo",
   "name": "Echo",
+  "quote": "Essa parte da história eu vou exagerar.",
   "className": "Bardo",
   "race": "Kenku",
   "hp": 25,

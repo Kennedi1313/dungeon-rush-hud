@@ -1,6 +1,7 @@
 {
   "id": "eldrin",
   "name": "Eldrin",
+  "quote": "Impossível é uma palavra de quem leu pouco.",
   "className": "Mago",
   "race": "Humano",
   "hp": 25,

@@ -31,7 +31,7 @@ function validateGroups(groups, file) {
 }
 
 const valid = {
-  heroes: (s) => s.race && s.className && /^[+-]?\d+$/.test(s.bonus) && s.groups?.length === 2,
+  heroes: (s) => typeof s.quote === "string" && s.quote.trim() && s.race && s.className && /^[+-]?\d+$/.test(s.bonus) && s.groups?.length === 2,
   bosses: (s) => s.groups?.length && positive(s.threat),
   monsters: (s) => s.basicAttack && s.damage && s.ability && positive(s.threat),
   traps: (s) =>
