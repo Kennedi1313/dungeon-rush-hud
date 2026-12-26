@@ -59,7 +59,9 @@ A campanha local fica no navegador. O mestre pode pausar uma sala multiplayer se
 frontend/app/                rotas do Next.js App Router
 frontend/src/                componentes, dados, domínio e estado do frontend
 frontend/tests/              testes do frontend
-frontend/public/assets/      imagens usadas pelo HUD
+frontend/public/art/         ilustrações das cartas e cenários
+frontend/public/assets/      porta e sala do trono
+frontend/assets/             originais e versões antigas fora do site
 backend/src/                 aplicação Spring Boot
 backend/Dockerfile           imagem usada no deploy do backend
 ```

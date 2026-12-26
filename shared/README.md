@@ -1,6 +1,6 @@
 # Fichas de heróis
 
-Cada arquivo em `heroes/` define um herói para a campanha, as cartas e a Arena. Para adicionar um personagem, copie uma ficha, use um identificador único em letras minúsculas com números ou hífens e dê ao arquivo o nome `<id>.json`. Adicione a arte WebP em `frontend/public/art/characters/` e use o caminho público em `art`. Não é necessário criar uma carta PNG.
+Cada arquivo em `heroes/` define um herói para a campanha, as cartas e a Arena. Para adicionar um personagem, copie uma ficha, use um identificador único em letras minúsculas com números ou hífens e dê ao arquivo o nome `<id>.json`. Adicione a arte WebP em `frontend/public/art/characters/` e use o caminho público em `art`. Use um nome descritivo, como `kai-tung.webp`. Não é necessário criar uma carta PNG. Guarde originais em `frontend/assets/cards/` e variantes fora de uso em `frontend/assets/unused/`.
 
 - `hp` determina os PV iniciais e máximos. `ac`, `initiative` e `bonus` são os valores básicos.
 - `order` e `cardOrder` são opcionais. Sem eles, o herói aparece no fim das listas.

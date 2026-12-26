@@ -25,5 +25,5 @@ export function characterArtPath(name: string) {
 
 export function itemArtPath(name: string) {
   const sheet = items.find((s) => s.name === name);
-  return sheet ? basePath + sheet.art : null;
+  return sheet?.art ? basePath + sheet.art : null;
 }

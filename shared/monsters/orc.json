@@ -9,6 +9,6 @@
   "ability": "Fúria Brutal · passiva: Quando estiver abaixo de metade do PV, recebe +2 de dano fixo nos ataques.",
   "order": 6,
   "cardOrder": 24,
-  "art": "/art/characters/24.webp",
+  "art": "/art/characters/orc.webp",
   "basicAttack": "Machadada Brutal"
 }

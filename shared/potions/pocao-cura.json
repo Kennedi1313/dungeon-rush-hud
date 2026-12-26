@@ -3,7 +3,7 @@
   "name": "Poção de Cura",
   "effect": "Cura {dice}d{sides} PV de cada herói vivo.",
   "order": 1,
-  "art": "/art/items/35.webp",
+  "art": "/art/items/pocao-cura.webp",
   "kind": "heal",
   "dice": 2,
   "sides": 8,

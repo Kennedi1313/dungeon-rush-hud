@@ -1,31 +1,24 @@
-import { readdir, mkdir } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import path from "node:path";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
+import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
-const source = path.join(root, "public/assets");
-const destination = path.join(root, "public/art/characters");
+// Recreate the original portraits separately so newer artwork is never overwritten.
+const source = new URL("../assets/cards/", import.meta.url);
+const destination = new URL("../assets/extracted/", import.meta.url);
 await mkdir(destination, { recursive: true });
-const itemDestination = path.join(root, "public/art/items");
-await mkdir(itemDestination, { recursive: true });
-
-for (const file of await readdir(source)) {
-  const match = /^(\d+) - .+\.png$/.exec(file);
-  if (!match) continue;
-  const id = Number(match[1]);
-  if (id >= 35 && id <= 38) {
-    await sharp(path.join(source, file))
-      .extract({ left: 65, top: 200, width: 695, height: 690 })
+const originals = new Set(await readdir(source));
+for (const [category, top] of Object.entries({ heroes: 243, bosses: 248, monsters: 159, potions: 200 })) {
+  const sheets = new URL("../../shared/" + category + "/", import.meta.url);
+  for (const file of await readdir(sheets)) {
+    if (!file.endsWith(".json")) continue;
+    const { art, archived } = JSON.parse(await readFile(new URL(file, sheets), "utf8"));
+    if (archived || !art) continue;
+    const name = art.split("/").pop();
+    const png = name.replace(/\.webp$/, ".png");
+    if (!originals.has(png)) continue;
+    await sharp(fileURLToPath(new URL(png, source)))
+      .extract({ left: 65, top, width: 695, height: 690 })
       .webp({ quality: 85 })
-      .toFile(path.join(itemDestination, `${id}.webp`));
-    continue;
+      .toFile(fileURLToPath(new URL(name, destination)));
   }
-  if (id < 1 || id > 34 || id === 13) continue;
-  // The cards have separate artwork areas for heroes, bosses and monsters.
-  const top = id <= 14 ? 243 : id <= 18 ? 248 : 159;
-  await sharp(path.join(source, file))
-    .extract({ left: 65, top, width: 695, height: 690 })
-    .webp({ quality: 85 })
-    .toFile(path.join(destination, `${id}.webp`));
 }

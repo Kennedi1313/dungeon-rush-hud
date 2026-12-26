@@ -9,6 +9,6 @@
   "ability": "Vai teia · passiva: Ao acertar um ataque, o alvo fica Restrito até o fim do próximo turno do alvo.",
   "order": 11,
   "cardOrder": 28,
-  "art": "/art/characters/28.webp",
+  "art": "/art/characters/aranha-gigante.webp",
   "basicAttack": "Mordida de Aranha"
 }

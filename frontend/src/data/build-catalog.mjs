@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const usedArt = new Set();
 const ids = new Set(),
   names = new Set();
 const positive = (n) => Number.isInteger(n) && n > 0;
@@ -77,9 +78,10 @@ function read(category) {
         ids.has(id) ||
         !key ||
         names.has(key) ||
-        !art.startsWith(prefix) ||
-        !/^[a-z0-9-]+\.webp$/.test(art.slice(prefix.length)) ||
-        !existsSync(new URL("../../public" + art, import.meta.url)) ||
+        (!(category === "potions" && s.archived && !art) &&
+          (!art?.startsWith(prefix) ||
+           !/^[a-z][a-z0-9-]*\.webp$/.test(art.slice(prefix.length)) ||
+           !existsSync(new URL("../../public" + art, import.meta.url)))) ||
         (item ? !s.effect : !positive(hp) || ![ac, initiative].every(Number.isInteger)) ||
         !valid[category](s)
       )
@@ -91,6 +93,7 @@ function read(category) {
           return String(s[key]);
         });
       }
+      if (art && !s.archived) usedArt.add(art);
       ids.add(id);
       names.add(key);
       return s;
@@ -105,6 +108,12 @@ const catalog = {
   potions: read("potions"),
   traps: Object.fromEntries(read("traps").map((t) => [t.id, t])),
 };
+for (const folder of ["/art/characters/", "/art/items/"]) {
+  for (const file of readdirSync(new URL("../../public" + folder, import.meta.url))) {
+    if (file.endsWith(".webp") && !usedArt.has(folder + file))
+      throw new Error("Arte sem ficha ativa: " + folder + file);
+  }
+}
 const output = new URL("./catalog.generated.json", import.meta.url);
 const data = JSON.stringify(catalog);
 if (!existsSync(output) || readFileSync(output, "utf8") !== data) writeFileSync(output, data);

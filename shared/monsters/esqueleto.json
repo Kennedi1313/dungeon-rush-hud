@@ -9,6 +9,6 @@
   "ability": "Ossos estilhaçados · passiva: Ao morrer, causa 1 de dano ao jogador que o matou.",
   "order": 3,
   "cardOrder": 21,
-  "art": "/art/characters/21.webp",
+  "art": "/art/characters/esqueleto.webp",
   "basicAttack": "Golpe Ósseo"
 }

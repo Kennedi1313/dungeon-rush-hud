@@ -18,6 +18,6 @@ describe("condições de combate", () => {
 
   it("inclui a Poção da Vida no baralho com arte própria", () => {
     expect(rewardCatalog.find((item) => item.id === "pocao-vida")?.effect).toContain("1 PV");
-    expect(itemArtPath("Poção da Vida")).toContain("41.webp");
+    expect(itemArtPath("Poção da Vida")).toContain("pocao-vida.webp");
   });
 });
