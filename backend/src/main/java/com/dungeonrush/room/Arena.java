@@ -13,7 +13,7 @@ final class Arena {
     }
     record Save(Map<String,Seat> seats, List<String> order, Map<String,Integer> hp, int index,
                 int round, int winner, int match, List<String> events, DigitalTable.Save dice, boolean physical, Map<String,Stats> stats, Map<String,Map<String,Integer>> uses) {}
-    record Marker(String id, String kind, String icon, String color, Integer value) {}
+    record Marker(String id, String kind, String icon, String color, Integer value, String name, Integer max) {}
     record Stats(int ac, List<String> statuses, List<String> timed, List<Marker> markers) {}
     private final Map<String,Stats> stats = new HashMap<>();
     private final boolean physical;
@@ -24,10 +24,10 @@ final class Arena {
         if(limit<1 || (delta!=1 && delta!=-1)) return false;
         var counts=new HashMap<>(uses.getOrDefault(id,Map.of()));
         int used=counts.getOrDefault(name,0)+delta;
-        if(used<0 || used>limit) return false;
+        if(limit-used>99 || used>limit) return false;
         counts.put(name,used);
         uses.put(id,Map.copyOf(counts));
-        log(label(id)+" · "+name.split(" · ")[0]+" · "+(limit-used)+"/"+limit);
+        log(label(id)+" · "+name.split(" · ")[0]+" · "+(limit-used));
         return true;
     }
     private static final Set<String> CONDITIONS=Set.of("Atordoado","Restrito","Vantagem","Desvantagem");
@@ -51,11 +51,20 @@ final class Arena {
         if (!p.has("markers")) markers.addAll(old.markers());
         for (var m:p.path("markers")) {
             String key=m.path("id").asText(""), icon=m.path("icon").asText(""), color=m.path("color").asText("");
-            Integer duration=m.hasNonNull("value")?m.get("value").asInt():null;
+            String kind = m.path("kind").asText("duration");
+            boolean counter = "counter".equals(kind);
+            if (!counter && !"duration".equals(kind)) return false;
+            if (m.hasNonNull("value") && !m.get("value").isInt()) return false;
+            if (m.hasNonNull("max") && !m.get("max").isInt()) return false;
+            Integer amount = m.hasNonNull("value") ? m.get("value").asInt() : null;
+            Integer max = counter && m.hasNonNull("max") ? m.get("max").asInt() : null;
+            String name = counter ? m.path("name").asText("").strip() : "";
             if (markers.size()>=32 || !key.matches("[a-zA-Z0-9_-]{1,64}") || !ICONS.contains(icon)
-                    || !color.matches("#[0-9a-fA-F]{6}") || (duration!=null && (duration<1 || duration>99))
+                    || !color.matches("#[0-9a-fA-F]{6}") || name.length()>24 || name.chars().anyMatch(Character::isISOControl)
+                    || (max!=null && (max<1 || max>99)) || (counter && amount==null)
+                    || (amount!=null && (amount < (counter ? 0 : 1) || amount > (max==null ? 99 : max)))
                     || markers.stream().anyMatch(t->t.id().equals(key))) return false;
-            markers.add(new Marker(key,"duration",icon,color,duration));
+            markers.add(new Marker(key,kind,icon,color,amount,name.isEmpty()?null:name,max));
         }
         var changes=new ArrayList<String>();
         if (value!=hp.get(id)) changes.add(hp.get(id)+" → "+value+" PV");
@@ -64,8 +73,14 @@ final class Arena {
         for (var st:status) if (!old.statuses().contains(st)||old.timed().contains(st)!=timed.contains(st))
             changes.add("+"+st+(timed.contains(st)?"":" ∞"));
         if (!markers.equals(old.markers())) {
-            for(var m:old.markers()) if(!markers.contains(m)) changes.add("−"+markerLabel(m));
-            for(var m:markers) if(!old.markers().contains(m)) changes.add("+"+markerLabel(m));
+            for (var m : old.markers()) {
+                if (markers.stream().noneMatch(next -> next.id().equals(m.id()))) changes.add("−"+markerLabel(m));
+            }
+            for (var m : markers) {
+                var previous = old.markers().stream().filter(t -> t.id().equals(m.id())).findFirst().orElse(null);
+                if (previous == null) changes.add("+"+markerLabel(m));
+                else if (!previous.equals(m)) changes.add(markerLabel(previous)+" → "+m.value());
+            }
         }
         if (changes.isEmpty()) return false;
         hp.put(id,value);
@@ -75,18 +90,18 @@ final class Arena {
         return true;
     }
     private String markerLabel(Marker m) {
-        return switch(m.icon()){
+        return (m.name()!=null ? m.name() : switch(m.icon()){
             case "flame" -> "Chama"; case "wave" -> "Onda"; case "shield" -> "Escudo";
             case "star" -> "Estrela"; case "skull" -> "Crânio"; case "diamond" -> "Diamante";
             case "moon" -> "Lua"; case "bolt" -> "Raio"; default -> "Alvo";
-        }+" "+(m.value()==null?"∞":m.value());
+        })+" "+(m.value()==null?"∞":m.value());
     }
     private void finish(String id) {
         var old=stats(id);
         var markers=new ArrayList<Marker>();
         for(var m:old.markers()) {
-            if (m.value()==null) markers.add(m);
-            else if (m.value()>1) markers.add(new Marker(m.id(),m.kind(),m.icon(),m.color(),m.value()-1));
+            if (!"duration".equals(m.kind()) || m.value()==null) markers.add(m);
+            else if (m.value()>1) markers.add(new Marker(m.id(),m.kind(),m.icon(),m.color(),m.value()-1,m.name(),m.max()));
         }
         stats.put(id,new Stats(old.ac(),old.statuses().stream().filter(st->!old.timed().contains(st)).toList(),
                 List.of(),List.copyOf(markers)));
@@ -246,6 +261,8 @@ final class Arena {
             for(var m:st.markers()) {
                 ObjectNode entry=mapper.valueToTree(m);
                 if(m.value()==null) entry.remove("value");
+                if(m.name()==null) entry.remove("name");
+                if(m.max()==null) entry.remove("max");
                 markers.add(entry);
             }
             roster.add(unit);

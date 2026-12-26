@@ -209,7 +209,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       const unitUses = uses[action.combatantId] ?? {};
       const used = changeAbilityUse(unitUses[action.abilityName] ?? 0, action.delta, limit);
       if(used===(unitUses[action.abilityName]??0))return state;
-      return { ...state, game: { ...state.game, history:logBattle(state.game,unit.name+" · "+action.abilityName.split(" · ")[0]+" · "+(limit-used)+"/"+limit), abilityUses: { ...uses,
+      return { ...state, game: { ...state.game, history:logBattle(state.game,unit.name+" · "+action.abilityName.split(" · ")[0]+" · "+(limit-used)), abilityUses: { ...uses,
         [action.combatantId]: { ...unitUses, [action.abilityName]: used },
       } } };
     }

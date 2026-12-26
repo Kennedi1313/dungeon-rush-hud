@@ -36,7 +36,11 @@ export function editSummary(before: Combatant, after: Combatant) {
       changes.push("+" + s + (after.statusExpiry?.[s] === null ? " ∞" : ""));
   for (const m of before.markers ?? [])
     if (!after.markers?.some((x) => x.id === m.id)) changes.push("−" + markerText(m));
-  for (const m of after.markers ?? [])
-    if (!before.markers?.some((x) => x.id === m.id)) changes.push("+" + markerText(m));
+  for (const m of after.markers ?? []) {
+    const old = before.markers?.find(x => x.id === m.id);
+    if (!old) changes.push("+" + markerText(m));
+    else if (m.kind === "counter" && old.value !== m.value)
+      changes.push(markerText(old) + " → " + m.value);
+  }
   return changes.length ? [before.name, ...changes].join(" · ") : "";
 }

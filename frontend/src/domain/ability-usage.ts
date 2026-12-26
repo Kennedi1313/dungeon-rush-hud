@@ -28,6 +28,9 @@ export function abilityUseLimit(cardName: string, abilityName: string): number |
   return markers.perRoom ?? (markers.kiPool ? markers.ki : undefined);
 }
 
+// Keep existing saves: positive values are spent uses, negative values are extras.
+export const maxRemainingUses = 99;
+
 export function changeAbilityUse(used: number, delta: number, limit: number) {
-  return Math.max(0, Math.min(limit, used + delta));
+  return Math.max(limit - maxRemainingUses, Math.min(limit, used + delta));
 }

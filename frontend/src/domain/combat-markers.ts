@@ -9,6 +9,7 @@ export type CombatMarker = {
   color: MarkerColor;
   kind: "marker" | "counter" | "duration";
   value?: number;
+  max?: number;
 };
 
 export const markerIconLabels: Record<MarkerIcon, string> = {

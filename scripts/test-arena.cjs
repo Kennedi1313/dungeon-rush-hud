@@ -113,14 +113,23 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
     await click(friend, "Vantagem");
     await click(friend, "+ Adicionar marcador");
     await click(friend, "Aplicar");
+    await click(friend, "+ Adicionar marcador");
+    await click(friend, "Contador");
+    await click(friend, "Crânio");
+    await friend.getByLabel("Nome", {exact:true}).fill("Almas");
+    await friend.getByLabel("Inicial", {exact:true}).fill("0");
+    await friend.getByLabel("Máximo", {exact:true}).fill("5");
+    await click(friend, "Aplicar");
+    await click(friend, "Aumentar Almas");
     await click(friend, "Confirmar");
     await host.locator(".ac-buffed").waitFor();
     await host
       .locator('.combatant-indicators [aria-label="Vantagem"]')
       .waitFor();
-    await host.locator(".combatant-marker-chip").waitFor();
+    await host.locator(".combatant-marker-chip.duration").waitFor();
     await click(friend, "Próximo turno");
-    await host.locator(".combatant-marker-chip").waitFor({ state: "hidden" });
+    await host.locator(".combatant-marker-chip.duration").waitFor({ state: "hidden" });
+    await host.locator(".combatant-marker-chip.counter").getByText("1", {exact:true}).waitFor();
     await pages[2].getByLabel("Próximo turno").waitFor();
     await host.reload();
     await host
@@ -161,7 +170,7 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       .click();
     await friend
       .locator(".ability-use-counter")
-      .filter({ has: friend.locator('[aria-label="1 de 2 restantes"]') })
+      .filter({ has: friend.locator('[aria-label="Amarras mágicas, 1 restante"]') })
       .first()
       .waitFor();
     await click(friend, "Fechar carta");
@@ -171,13 +180,15 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
       .click();
     await friend.locator(".ability-use-counter").first().waitFor();
     assert.equal(
-      await friend.locator('[aria-label="1 de 2 restantes"]').count(),
+      await friend.locator('[aria-label="Amarras mágicas, 1 restante"]').count(),
       0,
     );
     await click(host, "Devolver uso de Amarras mágicas");
     await host
       .getByRole("button", { name: "Devolver uso de Amarras mágicas" })
       .waitFor({ state: "hidden" });
+    await click(host, "Adicionar uso de Amarras mágicas");
+    await host.locator('[aria-label="Amarras mágicas, 3 restantes"]').first().waitFor();
     await click(host, "Fechar carta");
     await click(friend, "Fechar carta");
     for (const p of pages.slice(2)) {

@@ -34,6 +34,14 @@ class ArenaTest {
         edit.putArray("statuses").add("Vantagem");
         edit.putArray("timedStatuses").add("Vantagem");
         edit.putArray("markers").addObject().put("id","one").put("icon","wave").put("color","#78bde8").put("value",2);
+        var counter = edit.withArray("markers").addObject().put("id","two").put("kind","counter")
+            .put("name","Almas").put("icon","skull").put("color","#a9d391").put("max",5);
+        assertFalse(send(0,edit));
+        counter.put("value",6);
+        assertFalse(send(0,edit));
+        counter.put("value",0);
+        assertTrue(send(0,edit));
+        counter.put("value",3);
         assertTrue(send(0,edit));
         var skill=command("use").put("ability","Ataque Preciso · ação bônus · 2x por sala").put("delta",1);
         assertTrue(send(0,skill)); assertTrue(send(0,skill)); assertFalse(send(0,skill));
@@ -41,12 +49,19 @@ class ArenaTest {
         assertEquals(15,arena.save().stats().get("seat-0").ac());
         assertEquals(2,arena.save().uses().get("seat-0").get(skill.get("ability").asText()));
         assertFalse(arena.save().uses().containsKey("seat-2"));
+        skill.put("delta",-1);
+        for (int i=0; i<3; i++) assertTrue(send(0,skill));
+        assertEquals(-1,arena.save().uses().get("seat-0").get(skill.get("ability").asText()));
         for(int n=0;n<4;n++){
             int i=Integer.parseInt(view().at("/presentation/turn/combatantId").asText().substring(5));
             assertTrue(send(i,command("end")));
         }
         assertTrue(arena.save().stats().get("seat-0").statuses().isEmpty());
         assertEquals(1,arena.save().stats().get("seat-0").markers().get(0).value());
+        var savedCounter = arena.save().stats().get("seat-0").markers().get(1);
+        assertEquals("Almas",savedCounter.name());
+        assertEquals(3,savedCounter.value());
+        assertEquals(5,savedCounter.max());
         assertEquals(30,arena.save().hp().get("seat-2"));
         assertEquals(10,arena.save().hp().get("seat-0"));
     }

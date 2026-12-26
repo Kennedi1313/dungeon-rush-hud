@@ -97,7 +97,7 @@ export function CombatantCard({
         </span>
       </div>
       {(combatant.statuses.length > 0 ||
-        !!combatant.markers?.some((marker) => marker.kind === "duration")) && (
+        !!combatant.markers?.some((marker) => marker.kind !== "marker")) && (
         <div className="combatant-indicators" aria-label="Condições e marcadores">
           {combatant.statuses.map((status) => (
             <span
@@ -114,7 +114,7 @@ export function CombatantCard({
             </span>
           ))}
           {combatant.markers
-            ?.filter((marker) => marker.kind === "duration")
+            ?.filter((marker) => marker.kind !== "marker")
             .map((marker) => {
               const content = (
                 <>

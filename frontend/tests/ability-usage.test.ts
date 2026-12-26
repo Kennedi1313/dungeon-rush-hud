@@ -10,7 +10,9 @@ describe("contadores de habilidades", () => {
     expect(abilityUseLimit("Kai Tung", "Ki · passiva · 4 por sala")).toBe(4);
     expect(abilityUseLimit("Kai Tung", "Golpe Atordoante · ação bônus · 1 Ki")).toBeUndefined();
     expect(changeAbilityUse(2, 1, 2)).toBe(2);
-    expect(changeAbilityUse(0, -1, 2)).toBe(0);
+    expect(changeAbilityUse(0, -1, 2)).toBe(-1);
+    expect(changeAbilityUse(-1, 1, 2)).toBe(0);
+    expect(changeAbilityUse(-97, -1, 2)).toBe(-97);
   });
 
   it("conta por combatente, sincroniza e reinicia na próxima sala", () => {
@@ -30,6 +32,10 @@ describe("contadores de habilidades", () => {
     state = gameReducer(state, { type: "CHANGE_ABILITY_USE", combatantId: "eldrin", abilityName, delta: -1 });
     expect(state.game?.abilityUses?.eldrin[abilityName]).toBe(1);
     expect(gameReducer(state, { type: "CHANGE_ABILITY_USE", combatantId: "eldrin", abilityName: "inexistente", delta: 1 })).toBe(state);
+    for (let i = 0; i < 2; i++) state = gameReducer(state, {
+      type: "CHANGE_ABILITY_USE", combatantId: "eldrin", abilityName, delta: -1,
+    });
+    expect(publicRoomView(state).presentation.abilityUses?.eldrin[abilityName]).toBe(-1);
     state = gameReducer(state, { type: "ADVANCE_ROOM" });
     expect(state.game?.abilityUses).toEqual({});
   });

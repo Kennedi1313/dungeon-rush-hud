@@ -1,4 +1,4 @@
-import type { CardUsage } from "../../domain/ability-usage";
+import { maxRemainingUses, type CardUsage } from "../../domain/ability-usage";
 import type { AbilityTiming } from "./ability-markers";
 import { abilityMarkers } from "./ability-markers";
 
@@ -35,11 +35,15 @@ export function AbilityMarkers({ title, attackRoll, usage, defaultAction = false
       {limit !== undefined && usage ? <span
         className={`ability-marker ability-use-counter ${usage.onChange ? "has-control" : ""} ${markers.kiPool ? "marker-ki" : "marker-room"}`}
         title={markers.kiPool ? "Ki restante" : "Usos restantes"}>
-          {usage.onChange && remaining !== undefined && remaining < limit && <button type="button" aria-label={`Devolver uso de ${markers.name}`} onClick={()=>usage.onChange?.(title,-1)}>+</button>}
-          <span aria-label={`${remaining} de ${limit} restantes`}>{remaining}</span>
         {usage.onChange && (
           <button type="button" disabled={remaining === 0} aria-label={`Gastar uso de ${markers.name}`}
             onClick={() => usage.onChange?.(title, 1)}>−</button>
+        )}
+        <span aria-live="polite" aria-label={`${markers.name}, ${remaining} ${remaining === 1 ? "restante" : "restantes"}`}>{remaining}</span>
+        {usage.onChange && (
+          <button type="button" disabled={remaining === maxRemainingUses}
+            aria-label={`${remaining !== undefined && remaining < limit ? "Devolver" : "Adicionar"} uso de ${markers.name}`}
+            onClick={() => usage.onChange?.(title, -1)}>+</button>
         )}
       </span> : <>
         {markers.perRoom && <span className="ability-marker marker-room" role="img"
