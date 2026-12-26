@@ -85,7 +85,7 @@ export function ViewerProgressScreen({
                     <div className="roster-entry hero-entry" key={hero.id}>
                       <CharacterPortrait name={hero.name} />
                       <span>{hero.name}</span>
-                      <small>
+                      <small data-overheal={hero.hp > hero.maxHp || undefined}>
                         PV {hero.hp}/{hero.maxHp}
                       </small>
                     </div>

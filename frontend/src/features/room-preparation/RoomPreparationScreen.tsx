@@ -53,7 +53,7 @@ export function RoomPreparationScreen({
                   <div className="roster-entry hero-entry" key={hero.id}>
                     <CharacterPortrait name={hero.name} />
                     <span>{hero.name}</span>
-                    <small>
+                    <small data-overheal={(progress?.hp ?? hero.hp) > hero.maxHp || undefined}>
                       {hero.className} · PV {progress?.hp ?? hero.hp}/
                       {progress?.maxHp ?? hero.maxHp}
                     </small>

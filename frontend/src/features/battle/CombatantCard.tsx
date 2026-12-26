@@ -24,6 +24,7 @@ export function CombatantCard({
   onSelect,
   onViewCard,
 }: Props) {
+  const excess = combatant.hp - combatant.maxHp;
   const hpPercent = Math.max(0, Math.min(100, (combatant.hp / combatant.maxHp) * 100));
   const acClass =
     combatant.ac > combatant.baseAc
@@ -62,7 +63,7 @@ export function CombatantCard({
           )}
         </div>
       </div>
-      <div className="combatant-vitals">
+      <div className="combatant-vitals" data-overheal={excess > 0 || undefined}>
         <div className="hp-text">
           <span className="stat-label" title="Vida" aria-label="Vida">
             <HudIcon name="heart" /> Vida
@@ -78,7 +79,8 @@ export function CombatantCard({
           aria-label={`Vida de ${combatant.name}`}
           aria-valuenow={combatant.hp}
           aria-valuemin={0}
-          aria-valuemax={combatant.maxHp}
+          aria-valuemax={Math.max(combatant.hp, combatant.maxHp)}
+          aria-valuetext={excess > 0 ? `${combatant.hp} PV, ${excess} acima do máximo` : undefined}
         >
           <div
             className={`hp-fill ${hpPercent >= 70 ? "hp-high" : hpPercent >= 30 ? "hp-medium" : "hp-low"}`}

@@ -43,7 +43,7 @@ final class Arena {
     private boolean adjust(String id, JsonNode p) {
         var old=stats(id);
         int value=p.path("hp").asInt(-1), ac=p.path("ac").asInt(old.ac());
-        if (value<0 || value>hero(id).hp() || ac < -999 || ac>999) return false;
+        if (value<0 || value>999 || ac < -999 || ac>999) return false;
         var status=p.has("statuses")?conditions(p.get("statuses")):old.statuses();
         var timed=p.has("timedStatuses")?conditions(p.get("timedStatuses")):old.timed();
         if (!status.containsAll(timed)) return false;

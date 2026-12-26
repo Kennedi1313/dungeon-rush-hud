@@ -2115,3 +2115,15 @@ html:has(.hud-overlay) {
   .combat-marker-edit-row[data-kind="counter"] .combat-marker-preview { width: 26px; }
   .combat-marker-edit-row[data-kind="counter"] button { width: 32px; height: 36px; padding: 0; }
 }
+
+.battle-screen .combat-list [data-overheal] .hp-current,
+.combat-edit-stat[data-overheal] .stat-direct,
+.combat-edit-stat[data-overheal] small,
+.roster-entry small[data-overheal] {
+  color: #93f6b4;
+}
+.combat-edit-stat[data-overheal] { --stat: #93f6b4; }
+.battle-screen [data-overheal] .hp-fill,
+[data-overheal] .edit-health span {
+  background: linear-gradient(90deg, #439967, #93f6b4);
+}

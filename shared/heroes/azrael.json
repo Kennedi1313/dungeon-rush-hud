@@ -21,16 +21,16 @@
         },
         {
           "name": "Pacto de Sangue · ação bônus",
-          "text": "Sacrifique 5 PV. Seu próximo ataque causa +1d12 de dano.",
+          "text": "Sacrifique 1d6 PV. Seu próximo ataque causa +1d12 de dano.",
           "perRoom": 2
         },
         {
           "name": "Sede Insaciável · passiva",
-          "text": "Sempre que acertar um inimigo, recupere 1d6 PV."
+          "text": "Sempre que acertar um inimigo, recupere 1d6 PV. Essa cura pode ultrapassar seus PV máximos."
         },
         {
           "name": "Coagulação · reação",
-          "text": "Quando for sofrer dano, reduza o dano em 1d10.",
+          "text": "Quando for sofrer dano, reduza o dano em 1d8.",
           "perRoom": 1
         }
       ]
@@ -40,7 +40,7 @@
       "abilities": [
         {
           "name": "Hemorragia",
-          "text": "Causa 2d8 + bônus de dano. Você perde 3 PV.",
+          "text": "Causa 2d8 + bônus de dano. Você perde 1d6 PV.",
           "attackRoll": true,
           "perRoom": 2
         },

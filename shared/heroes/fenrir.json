@@ -1,0 +1,59 @@
+{
+  "id": "fenrir",
+  "name": "Fenrir",
+  "className": "Licantropo",
+  "race": "Humano",
+  "hp": 40,
+  "ac": 10,
+  "initiative": 3,
+  "bonus": "+2",
+  "order": 16,
+  "cardOrder": 16,
+  "art": "/art/characters/fenrir.webp",
+  "groups": [
+    {
+      "title": "Nível 1 · Instinto Animal",
+      "abilities": [
+        {
+          "name": "Garras",
+          "text": "Causa 1d8 + bônus de dano.",
+          "attackRoll": true
+        },
+        {
+          "name": "Frenesi · passiva",
+          "text": "Com metade dos PV máximos ou menos, seus ataques causam +1d6 de dano."
+        },
+        {
+          "name": "Uivo Aterrorizante · ação bônus",
+          "text": "Um inimigo recebe Desvantagem nos ataques até o fim do próximo turno dele.",
+          "perRoom": 2
+        },
+        {
+          "name": "Regeneração · ação bônus",
+          "text": "Recupere 1d8 PV.",
+          "perRoom": 2
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Lua Cheia",
+      "abilities": [
+        {
+          "name": "Predador Ferido · passiva",
+          "text": "Com metade dos PV máximos ou menos, seus ataques têm Vantagem."
+        },
+        {
+          "name": "Dilacerar",
+          "text": "Causa 2d8 + bônus de dano. O dano adicional de Frenesi também se aplica.",
+          "perRoom": 2,
+          "attackRoll": true
+        },
+        {
+          "name": "Sangue na Lua · ação bônus",
+          "text": "Até o fim deste turno, Frenesi e Predador Ferido ficam ativos independentemente dos seus PV atuais.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

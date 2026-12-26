@@ -123,8 +123,9 @@ function StatEditor({
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const cancelled = useRef(false);
+  const excess = max !== undefined ? value - max : 0;
   return (
-    <section className={`combat-edit-stat stat-${icon}`}>
+    <section className={`combat-edit-stat stat-${icon}`} data-overheal={excess > 0 || undefined}>
       <h3>
         <HudIcon name={icon} /> {label}
       </h3>
@@ -161,7 +162,7 @@ function StatEditor({
               setDraft(null);
             }}
           />
-          <small>{detail}</small>
+          <small>{detail}{excess > 0 && ` (+${excess})`}</small>
         </div>
         <button type="button" onClick={() => onAdjust(1)} aria-label={`Aumentar ${label} em 1`}>
           +
@@ -169,7 +170,7 @@ function StatEditor({
       </div>
       {max !== undefined && (
         <div className="edit-health" aria-hidden="true">
-          <span style={{ width: (100 * value) / max + "%" }} />
+          <span style={{ width: Math.min(100, (100 * value) / max) + "%" }} />
         </div>
       )}
       {max !== undefined && (

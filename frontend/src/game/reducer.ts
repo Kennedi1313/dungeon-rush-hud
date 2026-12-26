@@ -341,14 +341,14 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
     case "CLOSE_COMBATANT":
       return { ...state,ui:{...state.ui,selectedId:null,modalDraft:null} };
     case "ADJUST_HP":
-      return updateModalDraft(state, (draft, combatant) => ({
+      return updateModalDraft(state, (draft) => ({
         ...draft,
-        hp: clamp(draft.hp + action.delta, 0, combatant.maxHp),
+        hp: clamp(draft.hp + action.delta, 0, 999),
       }));
     case "SET_HP":
-      return updateModalDraft(state, (draft, combatant) => ({
+      return updateModalDraft(state, (draft) => ({
         ...draft,
-        hp: clamp(action.value, 0, combatant.maxHp),
+        hp: clamp(action.value, 0, 999),
       }));
     case "ADJUST_AC":
       return updateModalDraft(state, (draft) => ({ ...draft, ac: draft.ac + action.delta }));

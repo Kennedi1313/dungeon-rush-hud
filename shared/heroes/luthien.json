@@ -1,0 +1,52 @@
+{
+  "id": "luthien",
+  "name": "Luthien",
+  "className": "Necromante",
+  "race": "Elfa",
+  "hp": 25,
+  "ac": 10,
+  "initiative": 3,
+  "bonus": "+3",
+  "order": 15,
+  "cardOrder": 13,
+  "art": "/art/characters/luthien.webp",
+  "groups": [
+    {
+      "title": "Nível 1 · Ceifadora de Almas",
+      "abilities": [
+        {
+          "name": "Toque Espectral",
+          "text": "Causa 1d8 + bônus de dano.",
+          "attackRoll": true
+        },
+        {
+          "name": "Colheita de Almas · passiva",
+          "text": "Comece cada sala com 1 Alma. Ganhe 1 Alma a cada ataque básico que acertar e 1 a cada inimigo que morrer. Máximo de 5 Almas."
+        },
+        {
+          "name": "Armadura de Ossos · ação bônus",
+          "text": "Gaste 1 Alma. Um herói recebe +3 CA até o início do próximo turno de Luthien."
+        },
+        {
+          "name": "Lamento dos Mortos",
+          "text": "Gaste 2 Almas. Causa 2d8 + bônus de dano. O alvo recebe Desvantagem nos ataques até o fim do próximo turno dele.",
+          "attackRoll": true
+        }
+      ]
+    },
+    {
+      "title": "Nível 2 · Rainha dos Mortos",
+      "abilities": [
+        {
+          "name": "Devorar Alma · ação bônus",
+          "text": "Gaste 2 Almas. Um herói vivo recupera 1d10 + bônus de PV."
+        },
+        {
+          "name": "Legião dos Condenados",
+          "text": "Consuma todas as suas Almas, no mínimo 1. Cada inimigo sofre 1d6 de dano por Alma consumida. Não erra.",
+          "perRoom": 1
+        }
+      ]
+    }
+  ]
+}

@@ -21,7 +21,7 @@ export function applyPotion(
         return;
       const healing = dice.reduce((sum, die) => sum + die, 0);
       return units.map((unit) =>
-        living(unit) ? { ...unit, hp: Math.min(unit.maxHp, unit.hp + healing) } : unit,
+        living(unit) && unit.hp < unit.maxHp ? { ...unit, hp: Math.min(unit.maxHp, unit.hp + healing) } : unit,
       );
     }
     case "advantage":

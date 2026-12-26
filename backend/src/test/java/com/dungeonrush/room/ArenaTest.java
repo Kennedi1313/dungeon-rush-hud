@@ -66,6 +66,23 @@ class ArenaTest {
         assertEquals(10,arena.save().hp().get("seat-0"));
     }
 
+    @Test void manualExcessHpPersistsPerSeatForAnyHero() {
+        var picks = new String[]{"luthien", "azrael", "azrael", "fenrir"};
+        for (int i=0; i<4; i++) {
+            assertTrue(send(i, command("seat").put("slot",i)));
+            assertTrue(send(i, command("pick").put("target",picks[i])));
+            assertTrue(send(i, command("ready").put("ready",true)));
+        }
+        assertTrue(send(0, command("adjust").put("hp",26)));
+        assertTrue(send(3, command("adjust").put("hp",41)));
+        assertTrue(send(1, command("adjust").put("hp",41)));
+        assertFalse(send(1, command("adjust").put("hp",1000)));
+        arena = new Arena(arena.save());
+        assertEquals(41, arena.save().hp().get("seat-1"));
+        assertEquals(35, arena.save().hp().get("seat-2"));
+        assertTrue(send(1, command("adjust").put("hp",38)));
+    }
+
     @Test void manualMatch() throws Exception {
         var names = new String[]{"nyssa","cedric","eldrin","atlas"};
         for(int i=0;i<4;i++){
