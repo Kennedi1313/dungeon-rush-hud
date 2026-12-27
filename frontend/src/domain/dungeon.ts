@@ -9,11 +9,14 @@ export function isBossRoom(room: number) {
   return room === BOSS_ROOM;
 }
 
+export function scaleForParty(value: number, heroes: number) {
+  return Math.ceil((value * Math.max(1, Math.min(3, heroes))) / 3);
+}
+
 export function threatBudgets(room: number, heroes = 3): readonly [number, number, number] {
   const base: readonly [number, number, number] =
     roomLevel(room) === 1 ? [16, 12, 8] : [20, 16, 12];
-  const partySize = Math.max(1, Math.min(3, heroes));
-  const scale = (points: number) => Math.ceil((points * partySize) / 3);
+  const scale = (points: number) => scaleForParty(points, heroes);
   return [scale(base[0]), scale(base[1]), scale(base[2])];
 }
 

@@ -1,7 +1,7 @@
 import { isBossRoom as isFinalRoom, defaultThreatBudget } from "../../domain/dungeon";
 import type { AppState } from "../../domain/types";
 import { monsterCatalog } from "../../data";
-import { bossCatalog } from "../../data";
+import { bossesForParty } from "../../data/bosses";
 import { DungeonInventory } from "../../components/layout/DungeonInventory";
 import { ThreatBudgetSummary } from "../../components/layout/ThreatBudgetSummary";
 import { CharacterPortrait } from "../../components/ui/CharacterPortrait";
@@ -36,7 +36,7 @@ export function RoomPreparationScreen({
 }: Props) {
   const selectedCount = state.selectedMonsterIds.length;
   const isBossRoom = isFinalRoom(state.game?.currentRoom ?? 1);
-  const enemies = isBossRoom ? bossCatalog : monsterCatalog;
+  const enemies = isBossRoom ? bossesForParty(state.game?.heroes.length ?? state.selectedHeroIds.length) : monsterCatalog;
   const budget = state.threatBudget ?? defaultThreatBudget(state.game?.currentRoom ?? 1, state.selectedHeroIds.length);
   const spent = enemies.filter((enemy) => state.selectedMonsterIds.includes(enemy.id)).reduce((sum, enemy) => sum + (enemy.threat ?? 0), 0);
   return (

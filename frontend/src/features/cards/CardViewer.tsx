@@ -14,7 +14,9 @@ export function CardViewer({
   onClose,
   usage,
   room,
+  bossMaxHp,
 }: {
+  bossMaxHp?: number;
   room?: number;
   cardName: string;
   initialSide?: "front" | "back";
@@ -64,7 +66,7 @@ export function CardViewer({
           <div className="card-rotor" data-side={side}>
             {(["back", "front"] as const).map((face) => (
               <div key={face} className={`card-plane card-plane-${face}`} inert={face !== side}>
-                <GameCardFace name={cardName} side={face} usage={usage} room={room} />
+                <GameCardFace name={cardName} side={face} bossMaxHp={bossMaxHp} usage={usage} room={room} />
               </div>
             ))}
           </div>

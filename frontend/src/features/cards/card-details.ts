@@ -19,7 +19,7 @@ export type CardDetails = {
   groups: AbilityGroup[];
 };
 
-export function getCardDetails(name: string): CardDetails | undefined {
+export function getCardDetails(name: string, bossMaxHp?: number): CardDetails | undefined {
   const matches = (entry: { name: string }) => normalize(entry.name) === normalize(name);
   const hero = heroCatalog.find(matches);
   const enemy = [...monsterCatalog, ...bossCatalog].find(matches);
@@ -41,7 +41,7 @@ export function getCardDetails(name: string): CardDetails | undefined {
       subtitle: hero ? `${hero.race} · ${hero.className}` : undefined,
       type: unit.type,
       stats: [
-        { label: "PV", value: unit.maxHp, icon: "heart" },
+        { label: "PV", value: unit.type === "boss" ? (bossMaxHp ?? unit.maxHp) : unit.maxHp, icon: "heart" },
         { label: "CA", value: unit.ac, icon: "shield" },
         { label: "INI", value: unit.initiative, icon: "initiative" },
         ...(unit.bonus ? [{ label: "Bônus", value: unit.bonus, icon: "plus" as const }] : []),

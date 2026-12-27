@@ -40,7 +40,7 @@ export default function ManualPage() {
                   Antes das salas 1 a 4, um herói rola 1d20 diante da Porta da Sorte.
                   Com dados físicos, o mestre registra o resultado. Com dados digitais, vale a primeira rolagem do grupo. O Salão do Trono tem entrada própria e não exige rolagem.
                 </p>
-                <p>Os valores abaixo consideram 3 heróis. Para 1 ou 2 heróis, multiplique os pontos por 1/3 ou 2/3 e arredonde para cima. Use a quantidade de heróis escolhidos no início da dungeon. O orçamento permanece nessa escala mesmo após mortes.</p>
+                <p>Os valores abaixo consideram 3 heróis. Para 1 ou 2 heróis, multiplique os pontos por 1/3 ou 2/3 e arredonde para cima. Use a quantidade de heróis escolhidos no início da dungeon. Essa proporção também vale para os PV do chefe e permanece a mesma após mortes.</p>
                 <LuckTable
                   title="Salas 1 e 2 (Nível 1)"
                   values={[
@@ -176,12 +176,12 @@ export default function ManualPage() {
             <div className="variant-columns">
               <Variant title="Modo Duo (2 Heróis)">
                 <p>
-                  +5 PV Máximos e 1 {rewardCatalog.find(p => p.kind === "heal")?.name ?? "poção de cura"} adicional. Use 2/3 dos pontos de ameaça, arredondando para cima.
+                  +5 PV Máximos e 1 {rewardCatalog.find(p => p.kind === "heal")?.name ?? "poção de cura"} adicional. O jogo usa 2/3 dos pontos de ameaça e dos PV do chefe, arredondando para cima.
                 </p>
               </Variant>
               <Variant title="Modo Solo (1 Herói)">
                 <p>
-                  +15 PV Máximos, +1 em acerto/dano e 2 Ações Normais por turno. Use 1/3 dos pontos de ameaça, arredondando para cima.
+                  +15 PV Máximos, +1 em acerto/dano e 2 Ações Normais por turno. O jogo usa 1/3 dos pontos de ameaça e dos PV do chefe, arredondando para cima.
                 </p>
               </Variant>
             </div>

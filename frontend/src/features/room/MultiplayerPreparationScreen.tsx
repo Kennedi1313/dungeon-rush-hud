@@ -9,7 +9,8 @@ import { SectionHeading } from "../../components/ui/SectionHeading";
 import { CharacterSelectCard } from "../../components/ui/CharacterSelectCard";
 import { BossRoomBanner } from "../../components/layout/BossRoomBanner";
 import { RoomArtBanner } from "../../components/layout/RoomArtBanner";
-import { heroCatalog, monsterCatalog, bossCatalog } from "../../data";
+import { bossesForParty } from "../../data/bosses";
+import { heroCatalog, monsterCatalog } from "../../data";
 import { isBossRoom, defaultThreatBudget, threatBudgets } from "../../domain/dungeon";
 import { openRoomSocket, type RoomAccess, type RoomState } from "./room-client";
 
@@ -17,8 +18,8 @@ export function MultiplayerPreparationScreen({ state, onBack, onStart }: {
   state: RoomState; onBack: () => void; onStart: () => void;
 }) {
   const boss = isBossRoom(state.currentRoom);
-  const enemies = boss ? bossCatalog : monsterCatalog;
   const partySize = (state.players ?? []).filter((player) => player.heroId).length;
+  const enemies = boss ? bossesForParty(partySize) : monsterCatalog;
   const [roll, setRoll] = useState<number>();
   const [doorReady, setDoorReady] = useState(false);
   const [advancing, setAdvancing] = useState(false);

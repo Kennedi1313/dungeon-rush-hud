@@ -13,13 +13,15 @@ export function GameCardFace({
   side,
   usage,
   room,
+  bossMaxHp,
 }: {
+  bossMaxHp?: number;
   room?: number;
   name: string;
   side: "front" | "back";
   usage?: CardUsage;
 }) {
-  const card = getCardDetails(name);
+  const card = getCardDetails(name, bossMaxHp);
   if (!card) return <p>Carta indisponível.</p>;
   const art = characterArtPath(name) ?? itemArtPath(name);
 

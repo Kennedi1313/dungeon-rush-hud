@@ -163,7 +163,7 @@ export function ViewerBattleScreen({
         </div>
         {viewedCard && (
           <CardViewer
-            cardName={viewedCard.name} room={room}
+            cardName={viewedCard.name} bossMaxHp={combatants.find(unit => unit.id === viewedCard.id && unit.type === "boss")?.maxHp} room={room}
             usage={{ used: presentation?.abilityUses?.[viewedCard.id] ?? {} }}
             onClose={() => setViewedCard(null)}
           />

@@ -13,7 +13,7 @@ import { trapReady } from "../domain/room-traps";
 import { applyPotion } from "../domain/potions";
 import { heroCatalog } from "../data/heroes";
 import { monsterCatalog } from "../data/monsters";
-import { bossCatalog } from "../data/bosses";
+import { bossesForParty } from "../data/bosses";
 import { availableRewards, requiredRewardCount, rewardDrawCount } from "../domain/door-rewards";
 
 export const MAX_HEROES = 3;
@@ -263,7 +263,7 @@ export function gameReducer(state: AppState, action: GameAction): AppState {
       if (state.ui.screen === "battle" || !state.game) return state;
       const heroProgress = { ...(state.game?.heroProgress ?? {}) };
       const heroes = heroCatalog.filter((hero) => state.selectedHeroIds.includes(hero.id));
-      const enemies = (state.game?.currentRoom === BOSS_ROOM ? bossCatalog : monsterCatalog).filter(
+      const enemies = (state.game?.currentRoom === BOSS_ROOM ? bossesForParty(state.game.heroes.length) : monsterCatalog).filter(
         (enemy) => state.selectedMonsterIds.includes(enemy.id),
       );
       const combatants = [...heroes, ...enemies]
