@@ -4,7 +4,7 @@ Um mini projeto que mistura hobby e estudo: um HUD web para acompanhar uma parti
 
 ## Demo
 
-Confira a aplicação publicada no [GitHub Pages](https://kennedi1313.github.io/dungeon-rush-hud/).
+Confira a aplicação publicada no [Render](https://dungeon-rush-hud.onrender.com/).
 
 A ideia é transformar em interface digital parte das informações que normalmente ficam espalhadas pela mesa — heróis, monstros, salas, cartas, pontos de vida e estados de combate — sem tentar substituir o jogo físico.
 
@@ -42,7 +42,7 @@ Algumas decisões importantes:
 - **estrutura orientada a features** para agrupar componentes por fluxo do produto;
 - **componentes compartilhados** para elementos de interface recorrentes, como botões e cabeçalhos;
 - **persistência validada** no `localStorage`, evitando confiar diretamente em dados serializados;
-- **exportação estática** para publicar o frontend no GitHub Pages;
+- **exportação estática** do frontend servido pelo Spring Boot;
 - **Spring Boot + WebSocket** para sincronizar as partidas em tempo real;
 - **separação entre Mestre e Player** para proteger as ações administrativas.
 
@@ -106,7 +106,7 @@ A tabela `dungeon_rush_rooms` guarda um registro criptografado por sala, incluin
 
 ### Hospedagem independente do computador
 
-O `Dockerfile` da raiz empacota frontend e backend. Use um serviço de contêineres com uma única instância ativa, HTTPS e suporte a WebSocket em `/ws`. O serviço deve encaminhar o host e o protocolo originais, substituir cabeçalhos de encaminhamento recebidos do cliente e encaminhar o tráfego à porta `PORT` (8080 por padrão). A verificação de disponibilidade é `GET /health`. A exportação estática do GitHub Pages sozinha não executa o servidor de partidas.
+O `Dockerfile` da raiz empacota frontend e backend. Use um serviço de contêineres com uma única instância ativa, HTTPS e suporte a WebSocket em `/ws`. O serviço deve encaminhar o host e o protocolo originais, substituir cabeçalhos de encaminhamento recebidos do cliente e encaminhar o tráfego à porta `PORT` (8080 por padrão). A verificação de disponibilidade é `GET /health`.
 
 Para gerar o mesmo pacote sem Docker, execute `npm run build:online` e inicie `java -jar backend/build/libs/dungeon-rush-online.jar --spring.profiles.active=online` atrás de um proxy HTTPS. O processo deve permanecer ativo durante toda a partida.
 
@@ -168,9 +168,9 @@ node scripts/test-digital.cjs http://127.0.0.1:8097
 node scripts/test-digital.cjs http://127.0.0.1:8097 --potions
 ```
 
-## GitHub Pages
+## Publicação no Render
 
-O projeto usa `output: "export"` e gera uma versão estática em `frontend/out/`. O workflow em `.github/workflows/deploy-pages.yml` publica automaticamente essa versão no GitHub Pages.
+O serviço [Dungeon Rush](https://dungeon-rush-hud.onrender.com/) acompanha a branch `main`. O Render usa o `Dockerfile` da raiz para publicar o frontend, a API e o WebSocket no mesmo serviço. Verifique a disponibilidade em [GET /health](https://dungeon-rush-hud.onrender.com/health).
 
 ## Backend
 
