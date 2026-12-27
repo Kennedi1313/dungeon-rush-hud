@@ -12,13 +12,6 @@ const characters = [
   ...catalog.bosses,
   ...[...catalog.monsters].sort(byCardOrder),
 ];
-export function cardArtPosition(name: string) {
-  const sheet = characters.find(s => s.name === name);
-  return sheet && "cardFocusX" in sheet && typeof sheet.cardFocusX === "number"
-    ? `${sheet.cardFocusX}% 20%`
-    : undefined;
-}
-
 const items = [...catalog.potions, ...Object.values(catalog.traps)];
 export const cardNames = [
   ...characters,

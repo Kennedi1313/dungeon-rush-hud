@@ -3,7 +3,6 @@
 Cada arquivo em `heroes/` define um herói para a campanha, as cartas e a Arena. Para adicionar um personagem, copie uma ficha, use um identificador único em letras minúsculas com números ou hífens e dê ao arquivo o nome `<id>.json`. Adicione a arte WebP em `frontend/public/art/characters/` e use o caminho público em `art`. Use um nome descritivo, como `kai-tung.webp`. Não é necessário criar uma carta PNG. Guarde originais em `frontend/assets/cards/` e variantes fora de uso em `frontend/assets/unused/`.
 
 - `hp` determina os PV iniciais e máximos. `ac`, `initiative` e `bonus` são os valores básicos.
-- `cardFocusX` é opcional. Ajusta o recorte horizontal da frente da carta de 0 (esquerda) a 100 (direita), sem mudar a escala. O padrão é 50.
 - `order` e `cardOrder` são opcionais. Sem eles, o herói aparece no fim das listas.
 - Os dois grupos correspondem aos níveis 1 e 2. A ordem das habilidades na ficha é a ordem da carta.
 - Use `attackRoll: true` quando a habilidade pedir uma nova rolagem de acerto.

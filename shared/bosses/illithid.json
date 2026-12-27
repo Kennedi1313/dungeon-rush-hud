@@ -8,7 +8,6 @@
   "bonus": "+3",
   "threat": 20,
   "order": 1,
-  "cardFocusX": 28,
   "art": "/art/characters/illithid.webp",
   "groups": [
     {

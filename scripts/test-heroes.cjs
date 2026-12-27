@@ -57,8 +57,7 @@ const cards = categories.flatMap(category => {
       }
       const img = page.locator(".card-plane-front .game-card-art img");
       await img.evaluate(image => image.decode());
-      if (card.cardFocusX !== undefined)
-        assert.equal(await img.evaluate(el => getComputedStyle(el).objectPosition.split(" ")[0]), card.cardFocusX + "%", card.name);
+      assert.equal(await img.evaluate(el => getComputedStyle(el).objectPosition.split(" ")[0]), "50%", card.name);
       assert.equal(new URL(await img.getAttribute("src"), base).pathname, card.art);
       await page.getByLabel("Fechar carta").click();
     }
