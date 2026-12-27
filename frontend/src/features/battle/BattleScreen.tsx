@@ -14,6 +14,8 @@ import { isBossRoom } from "../../domain/dungeon";
 import type { AppState, StatusName } from "../../domain/types";
 import type { CombatMarker } from "../../domain/combat-markers";
 import { Button } from "../../components/ui/Button";
+import { BattleSignals } from "../battle/BattleSignals";
+import { BossIntro } from "../battle/BattleEffects";
 import { CombatantCard } from "./CombatantCard";
 import { CombatantModal } from "./CombatantModal";
 import { ConfirmationDialog } from "./ConfirmationDialog";
@@ -85,10 +87,12 @@ export function BattleScreen({
     );
   }
 
+  const boss = turn?.round === 1 && !battleLines(state.game).length && state.combatants.find(unit => unit.type === "boss" && unit.hp > 0);
   return (
     <main className="app-shell">
       <section className="screen battle-screen" data-boss-room={isBossRoom(state.game?.currentRoom ?? 1)}>
         {isBossRoom(state.game?.currentRoom ?? 1) ? <BossRoomBanner /> : <RoomArtBanner room={state.game?.currentRoom ?? 1} compact />}
+        {boss && <BossIntro name={boss.name} />}
         <DungeonMap
           currentRoom={state.game?.currentRoom ?? 1}
           completedRooms={state.game?.completedRooms ?? []}
@@ -109,6 +113,7 @@ export function BattleScreen({
         <BattleTurnBar turn={turn} activeName={state.combatants.find(unit=>unit.id===turn?.combatantId)?.name} onAdvance={onAdvanceTurn} />
         {!selected && (state.game?.pendingTrapNotice ? <TrapNoticeDialog trapId={state.game.pendingTrapNotice} onConfirm={onAckTrapNotice} /> :
           state.game?.turnNotice && <TurnNoticeDialog notice={state.game.turnNotice} onConfirm={onAckTurnNotice} />)}
+        <BattleSignals turn={turn} held={state.game?.heldRewardIds} />
         <div className="combat-list">
           {state.combatants.map((combatant, index) => (
             <CombatantCard

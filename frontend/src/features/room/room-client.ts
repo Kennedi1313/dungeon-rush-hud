@@ -96,7 +96,6 @@ export type RoomPresentation = {
   catalog?: Record<string, string>;
   screen: "lobby" | "door" | "preparation" | "battle" | "outcome";
   roll?: number;
-  budget?: number;
   trapId?: TrapId;
   spentTrapIds?: TrapId[];
   pendingTrapNotice?: TrapId;
@@ -109,7 +108,6 @@ export type RoomPresentation = {
   turn?: BattleTurn;
   turnNotice?: TurnNotice;
   sacrificeHeroId?: string;
-  monsterIds: string[];
   completedRooms: number[];
   roomOutcomes: Record<number, RoomOutcome>;
 };
@@ -185,7 +183,6 @@ export function publicRoomView(state: AppState, digital = false) {
       : {}),
     screen,
     roll: challenge?.roll,
-    budget: screen === "preparation" ? state.threatBudget : undefined,
     trapId:
       screen === "door" && challenge?.roll
         ? state.roomTrap?.id
@@ -200,7 +197,6 @@ export function publicRoomView(state: AppState, digital = false) {
     battleLog: battleLines(state.game),
     abilityUses: state.game?.abilityUses ?? {},
     sacrificeHeroId: challenge?.sacrificeHeroId,
-    monsterIds: screen === "preparation" ? state.selectedMonsterIds : [],
     turn: screen === "battle" ? currentBattleTurn(state.game?.turn, state.combatants) : undefined,
     turnNotice: screen === "battle" ? state.game?.turnNotice : undefined,
     combatMarkers:

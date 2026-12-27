@@ -42,12 +42,18 @@ it("dá ao aliado de Cedric um ataque básico no próprio turno", () => {
   expect(command.attackRoll).toBe(false);
 });
 
-it("mantém a cura por acerto de Azrael como passiva ilimitada", () => {
+it("restringe a cura passiva de Azrael aos acertos de Drenagem Rubra", () => {
   const [first, second] = getCardDetails("Azrael")!.groups;
   const thirst = first.abilities.find(a => a.name.startsWith("Sede Insaciável"))!;
   expect(abilityMarkers(thirst.name).timing).toEqual(["passive"]);
   expect(abilityMarkers(thirst.name).perRoom).toBeUndefined();
-  expect(thirst.text).toContain("acertar um inimigo, recupere 1d4 PV");
-  expect(first.abilities.filter(a => a.attackRoll).map(a => a.name)).toEqual(["Lança Carmesim"]);
+  expect(thirst.text).toContain("acertar um inimigo com Drenagem Rubra, recupere 1d4 PV");
+  expect(first.abilities.filter(a => a.attackRoll).map(a => a.name)).toEqual(["Drenagem Rubra"]);
   expect(second.abilities.map(a => a.attackRoll)).toEqual([true, false]);
+});
+
+it("cobra PV para impor desvantagem antes do ataque contra Azrael", () => {
+  const reaction = getCardDetails("Azrael")!.groups[0].abilities.find(a => a.name.startsWith("Coagulação"))!;
+  expect(abilityMarkers(reaction.name).perRoom).toBe(1);
+  expect(reaction.text).toContain("sacrifique 1d6 PV para impor desvantagem a esse ataque");
 });

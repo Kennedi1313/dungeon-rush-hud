@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { cue } from "../battle/immersion";
 import { Button } from "../../components/ui/Button";
 import { CharacterPortrait } from "../../components/ui/CharacterPortrait";
 import { useGame } from "../../game/GameProvider";
@@ -28,6 +30,7 @@ export function OutcomeScene({
   arena?: { winner: string; round: number; spectator: boolean };
   children: React.ReactNode;
 }) {
+  useEffect(() => cue(result), [result]);
   const victory = result === "victory";
   return (
     <main className="finale" data-result={result}>
@@ -37,8 +40,8 @@ export function OutcomeScene({
             key={i}
             style={{
               left: `${(i * 37) % 100}%`,
-              animationDelay: `-${(i * 7.43) % 12}s`,
-              animationDuration: `${8 + (i % 7)}s`,
+              animationDelay: `-${(i * 1.43) % 3}s`,
+              animationDuration: `${3 + (i % 5) * 0.25}s`,
             }}
           />
         ))}

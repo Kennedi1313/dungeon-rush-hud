@@ -12,6 +12,8 @@ import { BattleLog } from "../battle/BattleLog";
 import { gameReducer } from "../../game/reducer";
 import { createInitialState } from "../../domain/initial-state";
 import { CombatantModal } from "../battle/CombatantModal";
+import { ImmersionControls } from "../battle/ImmersionControls";
+import { BattleSignals } from "../battle/BattleSignals";
 import { CombatantCard } from "../battle/CombatantCard";
 import { BattleTurnBar } from "../battle/BattleTurnBar";
 import type { SharedCombatant } from "../room/room-client";
@@ -203,7 +205,9 @@ export function ArenaScreen({ leave }: { leave: () => void }) {
             <div>
               <h2>Ordem de iniciativa</h2>
             </div>
+            <ImmersionControls />
           </div>
+          <BattleSignals turn={turn} />
           <BattleTurnBar
             turn={turn}
             activeName={active ? hero(active.hero)?.name + " · " + team(active.slot) : undefined}

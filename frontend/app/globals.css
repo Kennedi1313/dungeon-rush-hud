@@ -913,10 +913,6 @@ body { zoom: 1; }
 .budget-meter span { display: block; height: 100%; border-radius: inherit; background: #d1a35a; transition: width 250ms ease; }
 
 /* Navigation and interaction transitions */
-@keyframes route-arrive {
-  from { opacity: .75; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 @keyframes value-pop {
   0% { transform: scale(1.16); color: #f4ce83; }
   100% { transform: scale(1); color: #fff0d7; }
@@ -925,7 +921,6 @@ body { zoom: 1; }
   from { background-position: 0 0; }
   to { background-position: 32px 0; }
 }
-.route-enter { animation: route-arrive 420ms cubic-bezier(.2,.75,.25,1) both; }
 .stat-value-change { display: inline-block; animation: value-pop 260ms ease-out; }
 .map-stop.is-current .map-marker { animation: hud-step-enter 900ms ease-out 2; }
 .map-stop.is-complete::after {
@@ -933,7 +928,7 @@ body { zoom: 1; }
   background-size: 32px 100%; animation: route-travel 1.2s linear 2;
 }
 @media (prefers-reduced-motion: reduce) {
-  .route-enter, .stat-value-change, .map-stop.is-current .map-marker, .map-stop.is-complete::after { animation: none; }
+  .stat-value-change, .map-stop.is-current .map-marker, .map-stop.is-complete::after { animation: none; }
 }
 
 /* Primary actions */

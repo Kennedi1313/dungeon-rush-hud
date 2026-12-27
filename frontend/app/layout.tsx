@@ -5,6 +5,8 @@ import "./adventure.css";
 import "./encounter.css";
 import "./dice.css";
 import "./arena.css";
+import "./immersion.css";
+import "./transitions.css";
 import { GameProvider } from "../src/game/GameProvider";
 
 export const metadata: Metadata = {

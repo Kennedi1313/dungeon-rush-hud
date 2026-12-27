@@ -125,6 +125,12 @@ async function run() {
   await visible(host, /Rato Gigante/);
   assert.equal(await host.locator(".dice-fab").count(), 0);
   await click(host, /Rato Gigante/);
+  for (const player of [a, b]) {
+    await visible(player, /Aguardando a abertura/);
+    assert.equal(await player.getByText(/Rato Gigante/).count(), 0);
+    assert.equal(frames.get(player).presentation.monsterIds, undefined);
+    assert(frames.get(player).combatants.every((unit) => unit.type === "hero"));
+  }
   await click(host, /Iniciar Combate/);
   await Promise.all(pages.map((p) => visible(p, /Armadilha ativada/i)));
   for (const p of pages) assert.equal(await p.locator(".dice-fab").count(), 0);

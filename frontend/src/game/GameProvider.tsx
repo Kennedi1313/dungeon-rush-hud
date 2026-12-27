@@ -1,4 +1,5 @@
 "use client";
+import { BattleEntrance } from "../features/battle/BattleEntrance";
 
 import {
   createContext,
@@ -41,6 +42,12 @@ function roomUpdate(state: AppState, digital?: boolean) {
 }
 
 export function GameProvider({ children }: PropsWithChildren) {
+  const path=usePathname();
+  if(process.env.NODE_ENV==="development" && path.replace(/\/$/,"")==="/imersao")return children;
+  return <CampaignProvider>{children}</CampaignProvider>;
+}
+
+function CampaignProvider({children}:PropsWithChildren){
   // Never persist the placeholder rendered before browser storage is read.
   const [placeholder] = useState(createInitialState);
   const [state, dispatch] = useReducer(gameReducer, placeholder);
@@ -175,6 +182,10 @@ export function GameProvider({ children }: PropsWithChildren) {
             </button>
           )}
         </div>
+      )}
+      {access?.role !== "VIEWER" && state.game && pathname.startsWith("/new-game/") && (
+        <BattleEntrance room={state.game.currentRoom}
+          phase={state.ui.screen === "room-preparation" ? "preparation" : state.ui.screen} />
       )}
       <TableProvider
         master

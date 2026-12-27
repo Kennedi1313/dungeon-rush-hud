@@ -94,8 +94,10 @@ async function run() {
   );
   await monsters.nth(2).click();
   await monsters.nth(1).click();
-  await visible(phone, /Rato Gigante/i);
+  await visible(phone, /Aguardando a abertura/i);
+  assert.equal(await phone.getByText(/Rato Gigante/i).count(), 0);
   await click(host, /Iniciar Combate/i);
+  await visible(phone, /Rato Gigante/i);
   const hp = (p, n) =>
     p
       .locator('[aria-label="Vida de Eldrin"][aria-valuenow="' + n + '"]')

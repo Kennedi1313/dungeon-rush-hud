@@ -16,7 +16,7 @@
       "title": "Nível 1 · Magia de Sangue",
       "abilities": [
         {
-          "name": "Lança Carmesim",
+          "name": "Drenagem Rubra",
           "text": "Causa 1d8 + bônus de dano.",
           "attackRoll": true
         },
@@ -27,11 +27,11 @@
         },
         {
           "name": "Sede Insaciável · passiva",
-          "text": "Sempre que acertar um inimigo, recupere 1d4 PV. Essa cura pode ultrapassar seus PV máximos."
+          "text": "Ao acertar um inimigo com Drenagem Rubra, recupere 1d4 PV. Essa cura pode ultrapassar seus PV máximos."
         },
         {
           "name": "Coagulação · reação",
-          "text": "Quando for sofrer dano, reduza o dano em 1d8.",
+          "text": "Quando um inimigo atacar você, antes da rolagem de acerto, sacrifique 1d6 PV para impor desvantagem a esse ataque.",
           "perRoom": 1
         }
       ]

@@ -1,22 +1,25 @@
 "use client";
 
 import Image from "../../components/ui/GameImage";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   BOSS_ROOM,
   roomLevel,
   threatBudgets,
   doorThreatTier,
+  doorEffect,
   hasFreeTrap,
 } from "../../domain/dungeon";
 import { roomDetails } from "../../domain/rooms";
 import { Button } from "../../components/ui/Button";
 import { HudIcon } from "../../components/ui/HudIcon";
+import { ImmersionControls } from "../battle/ImmersionControls";
+import { cue } from "../battle/immersion";
 import { DoorDeckCard } from "./DoorDeckCard";
 import { trapCatalog } from "../../data/traps";
 import { availableTraps } from "../../domain/room-traps";
 import type { TrapId } from "../../domain/types";
-import {DoorRoll,useTable} from "../dice/Table";
+import { DoorRoll, useTable } from "../dice/Table";
 import { availableRewards, requiredRewardCount, rewardDrawCount } from "../../domain/door-rewards";
 import { rewardCatalog } from "../../data/rewards";
 import { CharacterSelectCard } from "../../components/ui/CharacterSelectCard";
@@ -57,6 +60,7 @@ export function DoorChallengeScreen({
   heroes,
   roll,
   readOnly = false,
+  waiting = false,
   spentRewardIds = [],
   rewardIds = [],
   spentTrapIds = [],
@@ -74,6 +78,7 @@ export function DoorChallengeScreen({
   heroes: number;
   roll?: number;
   readOnly?: boolean;
+  waiting?: boolean;
   spentRewardIds?: string[];
   spentTrapIds?: TrapId[];
   selectedTrapId?: TrapId;
@@ -94,8 +99,31 @@ export function DoorChallengeScreen({
   onClear: () => void;
   onContinue: () => void;
 }) {
-  const table=useTable();
+  const table = useTable();
   const boss = room === BOSS_ROOM;
+  const effect = doorEffect(roll);
+  const previous = useRef({ room, roll });
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = { room, roll };
+    if (!effect || before.room !== room || before.roll === roll) return;
+    // The digital die already plays its own cue on a natural 20.
+    if (table && roll === 20) return;
+    cue(
+      (
+        {
+          pact: "fall",
+          trap: "hit",
+          high: "guard",
+          medium: "turn",
+          low: "turn",
+          chest: "heal",
+          blessing: "critical",
+        } as const
+      )[effect],
+    );
+  }, [room, roll, effect, table]);
+  const levelUp = room > 1 && roomLevel(room) > roomLevel(room - 1);
   const details = roomDetails(room);
   const [value, setValue] = useState(roll?.toString() ?? "");
   const number = Number(value);
@@ -122,9 +150,14 @@ export function DoorChallengeScreen({
   }
 
   return (
-    <main className="app-shell door-shell" data-boss-room={boss}>
-      <section className="door-screen">
+    <main
+      className="app-shell door-shell"
+      data-viewer={readOnly || undefined}
+      data-boss-room={boss}
+    >
+      <section className="door-screen" data-fate={effect}>
         <div className="door-art">
+          <ImmersionControls />
           <Image
             src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/assets/porta-da-sorte.webp`}
             alt="Porta de pedra e ferro com um selo de vinte faces iluminado por luz violeta"
@@ -133,24 +166,42 @@ export function DoorChallengeScreen({
             priority
             unoptimized
           />
-        </div>
-        <div className="door-content">
-          <p className="door-kicker">
-            {boss ? "Sala final · Chefe" : `Sala ${room} · Nível ${roomLevel(room)}`}
-          </p>
-          <h1 className={boss ? undefined : "door-pixel-title"}>
-            {boss ? details.name : "A Porta da Sorte"}
-          </h1>
-          {room === 3 && <div className="level-rise" role="status">✦ Nível 2 desbloqueado ✦</div>}
-          <p className="door-story">{boss ? details.description : details.threshold}</p>
-          {!boss && (
-            <div className="door-destination">
-              <span>Próximo local</span>
-              <strong>{details.name}</strong>
-              <p>{details.description}</p>
+          {effect && (
+            <div className="door-sigil" key={roll} aria-hidden="true">
+              <span>{roll}</span>
             </div>
           )}
-          {boss ? (
+        </div>
+        <div className="door-content">
+          <header className="door-heading">
+            <p className="door-kicker">
+              {boss ? "Sala final · Chefe" : `Sala ${room} · Nível ${roomLevel(room)}`}
+            </p>
+            <h1 className={boss ? undefined : "door-pixel-title"}>
+              {boss ? details.name : "A Porta da Sorte"}
+            </h1>
+            {levelUp && (
+              <div className="level-rise" role="status">
+                <span aria-hidden="true">II</span>
+                <div>
+                  <strong>Nível 2 desbloqueado</strong>
+                  <small>Novas habilidades disponíveis nas cartas dos heróis.</small>
+                </div>
+              </div>
+            )}
+            {!waiting && (
+              <details className="door-lore">
+                <summary>{boss ? "Sobre a sala" : details.name}</summary>
+                <p className="door-story">{boss ? details.description : details.threshold}</p>
+                {!boss && <p>{details.description}</p>}
+              </details>
+            )}
+          </header>
+          {waiting ? (
+            <p className="door-wait" role="status">
+              Aguardando a abertura da porta
+            </p>
+          ) : boss ? (
             readOnly ? (
               <p className="door-viewer-note">O mestre está preparando a batalha final.</p>
             ) : (
@@ -160,12 +211,20 @@ export function DoorChallengeScreen({
             )
           ) : result && roll ? (
             <>
-              <div className={`door-result ${result.tone}`} role="status">
+              <div key={roll} className={`door-result ${result.tone}`} role="status">
                 <div className="roll-medallion">{roll}</div>
-                <span>d20</span>
+                <span>
+                  {effect === "trap"
+                    ? "d20 · Armadilha"
+                    : effect === "chest"
+                      ? "d20 · Tesouro"
+                      : "d20"}
+                </span>
                 <h2>{result.title}</h2>
                 <p>{result.text}</p>
-                {table?.d.roller&&<small>{table.room.combatants.find(h=>h.id===table.d.roller)?.name}</small>}
+                {table?.d.roller && (
+                  <small>{table.room.combatants.find((h) => h.id === table.d.roller)?.name}</small>
+                )}
               </div>
               {readOnly && (
                 <div className="door-viewer-note" role="status">
@@ -267,9 +326,11 @@ export function DoorChallengeScreen({
               )}
               {!readOnly && (
                 <div className="door-actions">
-                  {!table&&<Button variant="secondary" onClick={onClear}>
-                    Corrigir resultado
-                  </Button>}
+                  {!table && (
+                    <Button variant="secondary" onClick={onClear}>
+                      Corrigir resultado
+                    </Button>
+                  )}
                   <Button disabled={!ready} onClick={onContinue}>
                     <HudIcon name="check" />{" "}
                     {managed && (roll === 1 || rewardDrawCount(roll) || needsTrap)
@@ -279,7 +340,9 @@ export function DoorChallengeScreen({
                 </div>
               )}
             </>
-          ) : table ? <DoorRoll/> : readOnly ? (
+          ) : table ? (
+            <DoorRoll />
+          ) : readOnly ? (
             <p className="door-viewer-note" role="status">
               Aguardando o mestre registrar o d20.
             </p>

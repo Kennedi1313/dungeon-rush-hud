@@ -1,4 +1,5 @@
 "use client";
+import { BattleEntrance } from "../../src/features/battle/BattleEntrance";
 
 import { ArenaScreen } from "../../src/features/arena/ArenaScreen";
 import { Party, TableProvider } from "../../src/features/dice/Table";
@@ -44,15 +45,22 @@ export function RoomLobbyContent() {
       router.replace("/new-game/heroes");
       return;
     }
-    channel.current = connectRoom(access, {
-      status: value => {
-        if (value === "Sala aberta em outra aba" && sessionStorage.getItem(ROOM_ACCESS_KEY) === rawAccess)
-          sessionStorage.removeItem(ROOM_ACCESS_KEY);
-        setConnection(value);
-      },
-      receive: setRoom,
-    });
-    return channel.current.stop;
+    // A discarded development mount must not authenticate a competing socket.
+    const start = window.setTimeout(() => {
+      channel.current = connectRoom(access, {
+        status: value => {
+          if (value === "Sala aberta em outra aba" && sessionStorage.getItem(ROOM_ACCESS_KEY) === rawAccess)
+            sessionStorage.removeItem(ROOM_ACCESS_KEY);
+          setConnection(value);
+        },
+        receive: setRoom,
+      });
+    }, 0);
+    return () => {
+      window.clearTimeout(start);
+      channel.current?.stop();
+      channel.current = null;
+    };
   }, [access, code, router, rawAccess]);
 
   useEffect(() => {
@@ -116,6 +124,7 @@ export function RoomLobbyContent() {
       connected={status === "Conectado"}
       send={(p) => channel.current?.play(p)}
     >
+      {!room.arena && <BattleEntrance room={room.currentRoom} phase={room.presentation?.screen} />}
       {status !== "Conectado" && (
         <aside className="room-warning" role="alert">
           {status} · Última atualização recebida

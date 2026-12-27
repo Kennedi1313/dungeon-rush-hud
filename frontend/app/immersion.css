@@ -1,0 +1,1128 @@
+.combatant-card .vital-changes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: inherit;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.vital-changes b {
+  color: #96ffc5;
+  background: #100d10f2;
+  border: 1px solid currentColor;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font: 800 clamp(16px, 2vw, 23px)/1.2 system-ui;
+  box-shadow: 0 3px 12px #0009;
+  opacity: 0;
+}
+.vital-changes :is(.damage, .break) {
+  color: #ff9080;
+}
+.vital-changes .guard {
+  color: #8fdcff;
+}
+
+.boss-intro {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse, #69291d, #120b10 65%, #050306);
+  color: #ffe2a5;
+  text-align: center;
+}
+.boss-intro::backdrop {
+  background: #080608;
+}
+.boss-intro .boss-reveal {
+  display: block;
+  position: absolute;
+  inset: 42% auto auto 50%;
+  translate: -50% -50%;
+  width: min(120vw, 102dvh);
+  height: min(120vw, 102dvh);
+  background: center / cover no-repeat;
+  border: none;
+  border-radius: 0;
+  mask-image: radial-gradient(circle closest-side, black 60%, transparent 100%);
+  animation: boss-approach 3.5s ease-out both;
+}
+@media (min-aspect-ratio: 4/5) {
+  .boss-intro:not([data-boss="Beholder"]) .boss-reveal {
+    top: 49%;
+    width: 88dvh;
+    height: 88dvh;
+  }
+}
+.boss-intro div {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12vh 12px 15vh;
+  background: linear-gradient(transparent, #080508ef 56%);
+  text-shadow: 0 3px 12px black;
+  animation: boss-title 0.55s 0.15s ease-out both;
+}
+.boss-intro small {
+  font: 700 13px system-ui;
+  letter-spacing: 0.27em;
+  text-transform: uppercase;
+  color: #efab75;
+}
+.boss-intro strong {
+  display: block;
+  font:
+    bold clamp(30px, 6vw, 82px)/1.1 Georgia,
+    serif;
+  margin-top: 10px;
+  text-wrap: balance;
+}
+.boss-intro button {
+  position: absolute;
+  bottom: 4vh;
+  left: 50%;
+  transform: translateX(-50%);
+  background: transparent;
+  color: #f4dcbc;
+  padding: 12px;
+  cursor: pointer;
+}
+.boss-intro[open] {
+  animation: boss-curtain 3.4s both;
+}
+.boss-intro[open][data-gated] {
+  z-index: 9999;
+  animation: boss-exit 5s both;
+}
+.boss-intro[open][data-gated]::backdrop {
+  background: transparent;
+  animation: none;
+}
+.boss-intro[data-gated] .boss-reveal {
+  animation-duration: 5s;
+}
+body:has(.battle-entrance[open]) .boss-intro button {
+  visibility: hidden;
+}
+.boss-intro[data-gated] div {
+  animation-delay: 2s;
+}
+@keyframes boss-exit {
+  0%, 90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes boss-curtain {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  88% {
+    opacity: 1;
+  }
+}
+@keyframes boss-approach {
+  from {
+    transform: scale(1);
+    filter: brightness(0.32);
+  }
+  to {
+    transform: scale(1.12);
+    filter: brightness(1.1);
+  }
+}
+@keyframes boss-title {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .battle-screen .combatant-card {
+    transition:
+      filter 0.45s,
+      opacity 0.45s,
+      border-color 0.25s;
+  }
+  .vital-changes b {
+    animation: vital-rise 0.94s ease-out;
+  }
+  .vital-changes:not(:empty) {
+    color: #55ffa580;
+    animation: vital-pulse 0.5s ease-out;
+  }
+  .vital-changes:has(.guard) {
+    color: #68caff99;
+  }
+  .vital-changes:has(.damage, .break) {
+    color: #ff432999;
+  }
+  .vital-changes:has(.revive) {
+    color: #ffd46cbb;
+  }
+  .combatant-card:not(.is-defeated) .combatant-indicators .status-pill {
+    animation: condition-light 0.7s ease-in-out 2 alternate;
+  }
+  .combatant-indicators .status-pill.atordoado svg {
+    animation: stun-spark 2s;
+  }
+  .combatant-indicators .status-pill.restrito svg {
+    animation: bind-tight 2.4s;
+  }
+  .combatant-indicators .status-pill.vantagem svg {
+    animation: advantage 1.8s ease-in-out;
+  }
+  .combatant-indicators .status-pill.desvantagem svg {
+    animation: disadvantage 1.8s ease-in-out;
+  }
+  .finale::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    background: radial-gradient(ellipse, #ffe5a8, #8d461a 55%, #130904);
+    animation: finale-veil 0.85s ease-out forwards;
+  }
+  .finale[data-result="defeat"]::after {
+    background: radial-gradient(ellipse, #270d10, #060308 70%);
+    animation-duration: 1.1s;
+  }
+}
+@keyframes vital-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+  16%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+@keyframes vital-pulse {
+  from {
+    box-shadow: inset 0 0 36px 5px currentColor;
+  }
+  to {
+    box-shadow: inset 0 0 0 transparent;
+  }
+}
+@keyframes condition-light {
+  to {
+    box-shadow: 0 0 7px currentColor;
+  }
+}
+@keyframes stun-spark {
+  10%,
+  20% {
+    transform: rotate(10deg);
+  }
+  15%,
+  25% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes bind-tight {
+  50% {
+    transform: scaleX(0.78);
+  }
+}
+@keyframes advantage {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes disadvantage {
+  50% {
+    transform: translateY(2px);
+  }
+}
+@keyframes finale-veil {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.room-art-banner {
+  --light: #ffb75b;
+}
+.room-art-banner[data-room="2"] {
+  --light: #7ecbff;
+}
+.room-art-banner[data-room="3"] {
+  --light: #dc8bff;
+}
+.room-art-banner[data-room="4"] {
+  --light: #96efd1;
+}
+.room-art-banner[data-room="5"] {
+  --light: #ff8254;
+}
+.room-air {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--light);
+  mask-image: linear-gradient(90deg, transparent 5%, black 48%);
+}
+.room-air::before,
+.room-air::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 95% at 72% 112%, currentColor, transparent);
+  opacity: 0.34;
+  mix-blend-mode: screen;
+}
+.room-air::after {
+  background: radial-gradient(ellipse 24% 80% at 42% 0%, currentColor, transparent);
+  opacity: 0.17;
+}
+.room-air i {
+  display: none;
+}
+.room-art-banner .boss-room-banner-label {
+  position: relative;
+}
+.room-art-banner .boss-room-banner-label span::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--light);
+  box-shadow: 0 0 9px var(--light);
+  margin: 0 10px 1px 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room-art-banner img {
+    animation: chamber-enter 1.35s ease-out;
+  }
+  .room-art-banner .boss-room-banner-label {
+    animation: boss-title 0.55s 0.08s ease-out backwards;
+  }
+  .room-air i {
+    display: block;
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px 1px currentColor;
+    opacity: 0;
+    animation: ash linear;
+  }
+  .room-air i:nth-child(even) {
+    width: 2px;
+    height: 2px;
+  }
+  [data-room="2"] .room-air i {
+    height: 12px;
+    width: 1px;
+    background: linear-gradient(transparent, currentColor);
+    animation-name: drip;
+    box-shadow: none;
+  }
+  [data-room="3"] .room-air i {
+    animation-name: wisp;
+    border-radius: 0;
+  }
+  [data-room="4"] .room-air i {
+    animation-name: wisp;
+    filter: blur(1px);
+  }
+  [data-room="4"] .room-air::before {
+    animation: mist 1.5s ease-in-out 2 alternate;
+  }
+  [data-room="5"] .room-air i {
+    height: 5px;
+  }
+  .room-air::after {
+    animation: torch 1.5s ease-in-out 2 alternate;
+  }
+}
+@keyframes chamber-enter {
+  from {
+    transform: scale(1.075);
+    filter: brightness(0.45);
+  }
+}
+@keyframes ash {
+  0% {
+    opacity: 0;
+    transform: translate(-15px, 70px);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(30px, -75px);
+  }
+}
+@keyframes drip {
+  0%,
+  68% {
+    opacity: 0;
+    transform: translateY(-110px);
+  }
+  81% {
+    opacity: 0.84;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(125px);
+  }
+}
+@keyframes wisp {
+  0%,
+  100% {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.4);
+  }
+  50% {
+    opacity: 0.96;
+    transform: translate(18px, -14px) rotate(135deg) scale(1.25);
+  }
+}
+@keyframes mist {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(12%) scaleX(1.3);
+  }
+}
+@keyframes torch {
+  from {
+    opacity: 0.17;
+  }
+  to {
+    opacity: 0.28;
+  }
+}
+.immersion-trigger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #cbad79aa;
+  background: #100d17df;
+  color: #ffdda5;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.immersion-trigger:hover {
+  box-shadow: 0 0 10px #fac87055;
+}
+.immersion-panel {
+  display: grid;
+  gap: 18px;
+  color: #ffedcf;
+  padding: 8px 2px;
+}
+.immersion-panel label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font: 600 15px system-ui;
+}
+.immersion-panel label span {
+  color: #ecc383;
+  font-variant-numeric: tabular-nums;
+}
+.immersion-panel input {
+  accent-color: #e5b566;
+  cursor: pointer;
+}
+.immersion-panel input[type="range"] {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 0;
+}
+.immersion-panel input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+}
+.immersion-panel button {
+  border-radius: 8px;
+  color: #ffdfa4;
+  background: #362822;
+  border: 1px solid #946d44;
+  padding: 10px;
+  cursor: pointer;
+}
+.immersion-panel button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+[data-still]
+  :is(
+    .room-air,
+    .room-air i,
+    .room-art-banner img,
+    .boss-room-banner-label,
+    .combatant-card,
+    .combatant-card *,
+    .finale *
+  ),
+[data-still] .room-air::before,
+[data-still] .room-air::after {
+  animation: none !important;
+  transition: none !important;
+}
+[data-still] .room-air i,
+[data-still] .finale::after {
+  display: none;
+}
+/* Brief accents stay inside the card and leave the controls clickable. */
+.vital-changes .fallen {
+  color: #ffbaa3;
+}
+.vital-changes[data-impact="fallen"] {
+  color: #ed593db0;
+}
+.impact-sparks {
+  position: absolute;
+  inset: 50%;
+  pointer-events: none;
+}
+.impact-sparks i {
+  position: absolute;
+  inset: 0;
+}
+.impact-sparks i::before {
+  content: "";
+  position: absolute;
+  opacity: 0;
+  width: 3px;
+  height: 10px;
+  border-radius: 90%;
+  background: currentColor;
+  box-shadow: 0 0 5px currentColor;
+}
+.vital-changes b {
+  position: relative;
+}
+.boss-intro {
+  --aura: #b571ff;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    color-mix(in srgb, var(--aura) 46%, black),
+    #100b15 68%,
+    #060507
+  );
+}
+.boss-intro[data-boss="Beholder"] {
+  --aura: #af79fa;
+}
+.boss-intro[data-boss="Nightwalker"] {
+  --aura: #68c5ff;
+}
+.boss-intro[data-boss="Balor"] {
+  --aura: #fa6128;
+}
+.boss-intro .boss-halo {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(92vw, 77dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--aura);
+  transform: translate(-50%, -50%);
+  opacity: 0.5;
+  box-shadow:
+    0 0 44px var(--aura),
+    inset 0 0 40px var(--aura);
+}
+.boss-halo::after {
+  position: absolute;
+  inset: 3%;
+  content: "";
+  border-radius: 50%;
+  border: 1px dashed var(--aura);
+}
+.boss-intro div {
+  padding: 10vh 12px 16dvh;
+}
+.boss-intro strong {
+  font-size: clamp(32px, min(10vw, 10vh), 80px);
+}
+.boss-intro em {
+  display: block;
+  margin-top: 6px;
+  color: #f5dec7;
+  font: italic clamp(16px, 3vh, 24px) Georgia;
+}
+.boss-intro small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #f6c78f;
+}
+.boss-intro small::before,
+.boss-intro small::after {
+  content: "";
+  height: 1px;
+  width: min(12vw, 96px);
+  background: linear-gradient(90deg, transparent, #ffd79b);
+}
+.boss-intro small::after {
+  transform: rotate(180deg);
+}
+.boss-intro button {
+  bottom: 2dvh;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.boss-intro button:focus:not(:focus-visible) {
+  outline: none;
+}
+.boss-intro[open]::backdrop {
+  animation: boss-curtain 3.4s both;
+}
+.boss-intro[open] .boss-halo {
+  animation: sigil-appear 2.9s ease-out both;
+}
+@keyframes sigil-appear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-16deg) scale(0.83);
+  }
+}
+.critical-burst,
+.potion-flare {
+  position: fixed;
+  pointer-events: none;
+  z-index: 55;
+  opacity: 0;
+}
+.critical-burst {
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 12deg,
+    #ffc852aa 0deg,
+    transparent 1.5deg,
+    transparent 17deg
+  );
+  mask-image: radial-gradient(ellipse, transparent 34%, #000 90%);
+}
+.potion-flare {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #c7ffdf;
+  background: #132724f5;
+  border: 1px solid #7ed8a9;
+  border-radius: 24px;
+  padding: 10px 18px;
+  white-space: nowrap;
+  font: 600 15px system-ui;
+  box-shadow: 0 0 22px #69e3b647;
+}
+.potion-flare svg {
+  width: 18px;
+  height: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) .critical-burst {
+    animation: burst 0.72s ease-out;
+  }
+  html:not([data-still]) .potion-flare {
+    animation: potion-rise 1.45s ease-out;
+  }
+  html:not([data-still]) .impact-sparks i::before {
+    animation: scatter 0.5s ease-out;
+  }
+  html:not([data-still]) .impact-sparks i:nth-child(even)::before {
+    animation-duration: 0.36s;
+  }
+  html:not([data-still]) .combatant-card.is-current-turn::after {
+    animation: active-gold 0.75s ease-out;
+  }
+}
+@keyframes scatter {
+  0% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(48px) scale(0.4);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  18% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@keyframes potion-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  18%,
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+@keyframes active-gold {
+  from {
+    box-shadow: inset 0 0 24px #ffdc8999;
+    border-color: #fff1cb;
+  }
+}
+.immersion-panel {
+  gap: 14px;
+}
+.immersion-panel input[role="switch"] {
+  appearance: none;
+  width: 44px;
+  height: 25px;
+  background: #413849;
+  border: 1px solid #73647b;
+  border-radius: 18px;
+  margin: 0;
+  padding: 3px;
+}
+.immersion-panel input[role="switch"]::before {
+  content: "";
+  display: block;
+  background: #e7ddea;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+}
+.immersion-panel input[role="switch"]:checked {
+  background: #e7bb74;
+  border-color: #f9dca9;
+}
+.immersion-panel input[role="switch"]:checked::before {
+  transform: translateX(19px);
+  background: #392536;
+}
+.immersion-panel input[type="range"] {
+  appearance: none;
+  height: 6px;
+  background: linear-gradient(90deg, #ac7546, #ffdc95) no-repeat #40374a;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+.immersion-panel input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  background: #f5cf90;
+  border: 2px solid #fff0d0;
+  border-radius: 50%;
+}
+.cue-samples {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.cue-samples button {
+  font-size: 13px;
+  padding: 9px 3px;
+}
+.cue-samples button:enabled:is(:active, :hover) {
+  background: #6c4827;
+}
+.immersion-trigger[data-sound="true"]::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  top: 4px;
+  right: 4px;
+  border-radius: 50%;
+  background: #90e1ba;
+}
+@media (max-width: 420px) {
+  .cue-samples {
+    grid-template-columns: 1fr 1fr;
+  }
+  .room-art-banner .boss-room-banner-label {
+    padding-right: 56px !important;
+  }
+}
+
+.room-art-banner .immersion-trigger {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+.arena-duel .battle-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+[data-still] .die-glint,
+[data-still] .combatant-card::after {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dice-fab[data-ready="true"] .die-glint {
+    animation-iteration-count: 1;
+  }
+}
+
+/* Portrait accents stay behind the condition icons. */
+.battle-screen .combat-list .status-aura {
+  grid-area: art;
+  position: relative;
+  align-self: stretch;
+  pointer-events: none;
+  z-index: 1;
+}
+@media (max-width: 704px) {
+  .battle-screen .combat-list .status-aura {
+    margin: -10px 0;
+  }
+}
+.combatant-card:has([data-condition="Atordoado"]) .combatant-art {
+  filter: saturate(0.45);
+}
+.status-aura[data-condition="Atordoado"] {
+  display: grid;
+  place-items: center;
+}
+:root {
+  --stun-color: #ff923e;
+  --chain-color: #d8baff;
+}
+.battle-screen .combat-list .combatant-indicators .status-pill.atordoado,
+.hud-icon.icon-stunned,
+.combat-status-option .hud-icon.icon-stunned {
+  color: var(--stun-color);
+  stroke-width: 2.4;
+}
+.status-aura .hud-icon.icon-stunned {
+  width: 88%;
+  height: auto;
+  aspect-ratio: 1;
+  stroke-width: 1.9;
+  filter: drop-shadow(0 1px 2px #230e09);
+  opacity: 0.94;
+}
+.combat-status-option[data-condition="Atordoado"] {
+  --accent-status: var(--stun-color);
+}
+.combat-status-option[data-condition="Restrito"] {
+  --accent-status: var(--chain-color);
+}
+.combat-status-option[data-condition="Vantagem"] {
+  --accent-status: #80e7a1;
+}
+.combat-status-option[data-condition="Desvantagem"] {
+  --accent-status: #ff816c;
+}
+.combat-edit-body .combat-status-option[data-condition] .hud-icon,
+.combat-edit-body .combat-status-option[data-condition] button[aria-pressed="true"]::after {
+  color: var(--accent-status);
+}
+.combat-edit-body .combat-status-option[data-condition].is-active {
+  border-color: var(--accent-status);
+  background: color-mix(in srgb, var(--accent-status) 14%, #18151f);
+}
+.status-aura[data-condition="Restrito"] {
+  overflow: hidden;
+}
+.status-aura[data-condition="Restrito"]::before {
+  content: "";
+  position: absolute;
+  inset: 59% -35% auto;
+  height: 16px;
+  transform: rotate(-27deg);
+  background: url("./chain-link.svg") repeat-x;
+  filter: drop-shadow(0 1px 2px #160d23);
+}
+.status-aura[data-condition="Vantagem"] {
+  color: #80e7a1;
+}
+.status-aura[data-condition="Desvantagem"] {
+  color: #ff816c;
+}
+.status-aura:is([data-condition="Vantagem"], [data-condition="Desvantagem"]) {
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, currentColor 55%, transparent),
+    transparent 46%
+  );
+  border-bottom: 3px solid currentColor;
+}
+.combatant-card:has([data-condition="Vantagem"]):has([data-condition="Desvantagem"])
+  .status-aura:is([data-condition="Vantagem"], [data-condition="Desvantagem"]) {
+  display: none;
+}
+.battle-screen .combat-list .combatant-indicators {
+  z-index: 3;
+}
+.vital-changes :is(.heal, .revive),
+.battle-screen .combat-list [data-overheal] .hp-current {
+  color: #83ffaf;
+}
+.extra-hp {
+  display: inline-block;
+  color: #91ffc0;
+  background: #164034;
+  border: 1px solid #4c996b;
+  border-radius: 5px;
+  font: 700 12px system-ui;
+  padding: 1px 4px;
+  margin-right: 5px;
+}
+.door-art .immersion-trigger {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 4;
+}
+.door-screen[data-fate="pact"] {
+  --fate: #ff514e;
+}
+.door-screen[data-fate="trap"] {
+  --fate: #ff863e;
+}
+.door-screen[data-fate="high"] {
+  --fate: #ff9e84;
+}
+.door-screen[data-fate="medium"] {
+  --fate: #eab770;
+}
+.door-screen[data-fate="low"] {
+  --fate: #95c5ee;
+}
+.door-screen[data-fate="chest"] {
+  --fate: #74efbf;
+}
+.door-screen[data-fate="blessing"] {
+  --fate: #ffe583;
+}
+.door-screen[data-fate] .door-result {
+  --tone: var(--fate);
+  border-color: color-mix(in srgb, var(--fate) 60%, #1a151f);
+  background: linear-gradient(112deg, color-mix(in srgb, var(--fate) 16%, #19131e), #19141f);
+}
+.door-shell .door-screen[data-fate]:has(.door-result) .door-art::before {
+  color: var(--fate);
+}
+.door-sigil {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(76px, 14vw, 126px);
+  aspect-ratio: 1;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--fate);
+  border: 1px solid;
+  border-radius: 50%;
+  background: #100b18dc;
+  box-shadow:
+    0 0 32px -4px currentColor,
+    inset 0 0 20px -6px currentColor;
+  font: 700 clamp(32px, 6vw, 60px) Georgia;
+}
+.door-sigil::before,
+.door-sigil::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border: 1px solid;
+  transform: rotate(45deg);
+}
+.door-sigil::after {
+  inset: -9%;
+  border-radius: 50%;
+  border-style: dashed;
+  opacity: 0.7;
+}
+.door-screen[data-fate="blessing"] .door-sigil::after {
+  border: 3px double;
+  box-shadow: 0 0 30px #ffe37d;
+}
+.door-screen[data-fate="pact"] .door-sigil::after {
+  border: 3px dotted;
+}
+.door-screen .level-rise {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #a88041;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #49351f, #221c29);
+}
+.level-rise > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px double #ffd682;
+  font: bold 22px Georgia;
+  background: #27202b;
+  box-shadow: 0 0 15px #fdb04b40;
+}
+.level-rise strong {
+  font: bold 20px Georgia;
+}
+.level-rise small {
+  display: block;
+  color: #ffeac4;
+  font: 500 13px/1.4 system-ui;
+  margin-top: 4px;
+  text-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) .status-aura:not([data-condition="Atordoado"]) {
+    animation: aura-enter 0.35s ease-out;
+  }
+  html:not([data-still]) .status-aura[data-condition="Atordoado"] {
+    animation: stun-pulse 0.46s ease-out;
+  }
+  html:not([data-still]) .level-rise::after,
+  html:not([data-still]) .door-result.reward::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, #fff4be4a, transparent 65%);
+    animation: gilded-pass 1.1s ease-in-out both;
+  }
+  .door-result.reward {
+    position: relative;
+    overflow: hidden;
+  }
+  html:not([data-still]) .level-rise > span {
+    animation: seal-arrive 0.8s ease-out;
+  }
+  html:not([data-still]) .door-sigil {
+    animation: seal-arrive 0.7s ease-out;
+  }
+  html:not([data-still]) .door-sigil::after {
+    animation: seal-turn 1.2s ease-out;
+  }
+  html:not([data-still]) .door-screen:is([data-fate="trap"], [data-fate="pact"]) .door-result {
+    animation: seal-strike 0.38s ease-out;
+  }
+}
+[data-still] .door-screen :is(.level-rise, .roll-medallion, .door-choice-grid > button),
+[data-still] .door-art::before {
+  animation: none !important;
+}
+[data-still] .door-art::before {
+  display: none;
+}
+@keyframes seal-strike {
+  20%,
+  60% {
+    translate: -4px;
+  }
+  40%,
+  80% {
+    translate: 4px;
+  }
+}
+@keyframes aura-enter {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes stun-pulse {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(-12deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(0.92);
+    filter: brightness(1.35);
+  }
+  65% {
+    transform: scale(1.05);
+  }
+}
+@keyframes gilded-pass {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes seal-arrive {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+  65% {
+    scale: 1.1;
+  }
+}
+@keyframes seal-turn {
+  from {
+    transform: rotate(-45deg);
+  }
+}
+
+/* Teste visual: remova apenas este bloco para reexibir os ícones de condição. */
+.battle-screen .combatant-card .combatant-indicators > .status-pill {
+  position: absolute;
+  clip-path: inset(50%);
+  pointer-events: none;
+  animation: none;
+}
+.battle-screen .combatant-card .combatant-indicators > .status-pill svg {
+  animation: none;
+}

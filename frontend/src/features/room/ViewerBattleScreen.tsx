@@ -13,6 +13,8 @@ import { DungeonMap } from "../../components/layout/DungeonMap";
 import { BossRoomBanner } from "../../components/layout/BossRoomBanner";
 import { RoomArtBanner } from "../../components/layout/RoomArtBanner";
 import { Button } from "../../components/ui/Button";
+import { BattleSignals } from "../battle/BattleSignals";
+import { BossIntro } from "../battle/BattleEffects";
 import { CombatantCard } from "../battle/CombatantCard";
 import { CardViewer, cardNames } from "../cards/CardViewer";
 import { normalizeStatuses } from "../../domain/statuses";
@@ -84,10 +86,12 @@ export function ViewerBattleScreen({
       markers: presentation?.combatMarkers?.[unit.id] ?? [],
     };
   });
+  const boss = phase === "BATTLE" && presentation?.turn?.round === 1 && !presentation.battleLog?.length && units.find(unit => unit.type === "boss" && unit.hp > 0);
   return (
     <main className="app-shell">
       <section className="screen battle-screen" data-boss-room={isBossRoom(room)}>
         {isBossRoom(room) ? <BossRoomBanner /> : <RoomArtBanner room={room} compact />}
+        {boss && <BossIntro name={boss.name} />}
         <DungeonMap
           currentRoom={room}
           completedRooms={
@@ -135,6 +139,7 @@ export function ViewerBattleScreen({
               onConfirm={() => setDismissedNotice(presentation.turnNotice!.id)}
             />
           )}
+        <BattleSignals turn={phase === "BATTLE" ? presentation?.turn : undefined} held={presentation?.heldRewardIds} />
         <div className="combat-list">
           {units.map((unit, index) => (
             <CombatantCard

@@ -24,7 +24,7 @@ describe("visão pública do multiplayer", () => {
     expect(view).not.toHaveProperty("modalDraft");
   });
 
-  it("sincroniza lobby, porta e preparação com as escolhas públicas", () => {
+  it("mantém os inimigos em segredo até o início do combate", () => {
     let state = createInitialState();
     state = gameReducer(state, { type: "TOGGLE_HERO", heroId: "eldrin" });
     expect(publicRoomView(state).presentation.screen).toBe("lobby");
@@ -34,9 +34,13 @@ describe("visão pública do multiplayer", () => {
     state = gameReducer(state, { type: "SELECT_TRAP", trapId: "blackout" });
     expect(publicRoomView(state).presentation).toMatchObject({ screen: "door", roll: 2, trapId: "blackout" });
     state = gameReducer(state, { type: "CONTINUE_DOOR" });
+    const waiting = publicRoomView(state);
+    expect(waiting.presentation.screen).toBe("preparation");
     state = gameReducer(state, { type: "TOGGLE_MONSTER", monsterId: "ogro" });
-    expect(publicRoomView(state).presentation).toMatchObject({ screen: "preparation", budget: 6, monsterIds: ["ogro"] });
+    expect(state.selectedMonsterIds).toContain("ogro");
+    expect(publicRoomView(state)).toEqual(waiting);
     state = gameReducer(state, { type: "START_COMBAT" });
     expect(publicRoomView(state).presentation.screen).toBe("battle");
+    expect(publicRoomView(state).combatants.map((unit) => unit.id)).toContain("ogro");
   });
 });

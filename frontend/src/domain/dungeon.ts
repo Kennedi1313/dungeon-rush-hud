@@ -10,9 +10,10 @@ export function isBossRoom(room: number) {
 }
 
 export function threatBudgets(room: number, heroes = 3): readonly [number, number, number] {
-  const base: readonly [number, number, number] = roomLevel(room) === 1 ? [16, 12, 8] : [20, 16, 12];
+  const base: readonly [number, number, number] =
+    roomLevel(room) === 1 ? [16, 12, 8] : [20, 16, 12];
   const partySize = Math.max(1, Math.min(3, heroes));
-  const scale = (points: number) => Math.ceil(points * partySize / 3);
+  const scale = (points: number) => Math.ceil((points * partySize) / 3);
   return [scale(base[0]), scale(base[1]), scale(base[2])];
 }
 
@@ -29,4 +30,13 @@ export function doorThreatTier(roll: number): 0 | 1 | 2 | null {
 
 export function hasFreeTrap(roll?: number) {
   return roll === 2 || roll === 3;
+}
+
+export function doorEffect(roll?: number) {
+  if (roll === 1) return "pact";
+  if (roll === 20) return "blessing";
+  if (roll === 18 || roll === 19) return "chest";
+  if (hasFreeTrap(roll)) return "trap";
+  const tier = doorThreatTier(roll ?? 0);
+  return tier === null ? undefined : (["high", "medium", "low"] as const)[tier];
 }

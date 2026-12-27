@@ -6,7 +6,12 @@ const paths: Record<IconName, React.ReactNode> = {
   users: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1" /></>,
   book: <><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13" /></>,
   threat: <path d="M12 2c1 5 6 6 6 12a6 6 0 0 1-12 0c0-4 3-6 5-9 0 3 1 4 2 5 1-3 0-5-1-8Z" />,
-  stunned: <><path d="m12 2 2.3 5.2L20 6l-3 4.8 4 4-5.7.4L13 21l-3-5.1-5.6 1.3 2.9-5.1L3 8l5.8-.3L12 2Z" /><path d="m11 9 3 4m0-4-3 4" /></>,
+  stunned: (
+    <>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M5.28 5.28 18.72 18.72" />
+    </>
+  ),
   restrained: <><path d="m9 8 3-3a4 4 0 0 1 6 6l-3 3m-6-4-3 3a4 4 0 0 0 6 6l3-3" /><path d="m9 15 6-6" /></>,
   frightened: <><path d="M4 12s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6Z" /><path d="M12 9v4m0 2h.01" /></>,
   dice: <><path d="m12 2 9 6-3 11-6 3-6-3L3 8l9-6Z" /><path d="m12 2-6 11 6 9 6-9-6-11ZM3 8l18 0M6 13h12" /></>,

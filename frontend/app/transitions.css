@@ -1,0 +1,299 @@
+[data-still]
+  :is(
+    .champion,
+    .battle-section-heading,
+    .room-screen,
+    .dungeon-map,
+    .multiplayer-entry,
+    .selection-screen,
+    .map-marker,
+    .initiative-number,
+    .turn-jump strong
+  ) {
+  animation: none !important;
+}
+
+/* Fade the incoming screen only; combat edits keep the same mounted screen. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still])
+    main:is(.app-shell, .arena-draft, .manual-page, .tavern):not(:has(> .battle-screen)) {
+    animation: screen-fade 220ms ease-out;
+  }
+}
+@keyframes screen-fade {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.battle-entrance {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: #ffe7bd;
+}
+.battle-entrance::backdrop {
+  background: transparent;
+}
+.battle-entrance[open] {
+  --time: 2.4s;
+  animation: gate-reveal var(--time) ease-out both;
+}
+.battle-entrance[open]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #ffe7a666, transparent 58%), #0a070d;
+  animation: gate-shadow var(--time) ease-out both;
+}
+.gate-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background: #170f0b;
+  box-shadow: 0 0 22px 6px #09050cc4;
+}
+.gate-leaf.left {
+  left: 0;
+  --slide: -104%;
+}
+.gate-leaf.right {
+  right: 0;
+  --slide: 104%;
+}
+.gate-leaf > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.gate-leaf.right > span {
+  left: -100%;
+}
+.gate-leaf > span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 28%, #08040aa3 95%);
+}
+.gate-leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2px;
+  background: #ffda8a;
+  box-shadow:
+    0 0 9px 2px #ffac39,
+    0 0 36px 7px #ff842d;
+}
+.gate-leaf.right::after {
+  left: 0;
+  right: auto;
+}
+.battle-entrance[open] .gate-leaf {
+  animation: gate-slide var(--time) both;
+}
+.battle-entrance[open] .gate-leaf::after {
+  animation: gate-seam var(--time) both;
+}
+.battle-entrance button {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  right: 20px;
+  border-radius: 8px;
+  background: #100a0dc9;
+  border: 1px solid #caa56d80;
+  color: #ffe3af;
+  font: 600 14px system-ui;
+  padding: 11px 18px;
+  cursor: pointer;
+}
+.battle-entrance button:focus:not(:focus-visible) {
+  outline: none;
+}
+@keyframes gate-reveal {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gate-shadow {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gate-seam {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  21% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gate-slide {
+  0%,
+  23% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.54, 0.02, 0.24, 1);
+  }
+  96%,
+  100% {
+    transform: translateX(var(--slide));
+  }
+}
+
+/* Keep the closed door aligned with the sliding halves of BattleEntrance. */
+.app-shell.door-shell {
+  max-width: none;
+  padding: 0;
+  min-height: 100dvh;
+}
+.app-shell.door-shell .door-screen {
+  display: block;
+  max-width: none;
+  min-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  animation: none;
+}
+.door-shell .door-screen .door-art {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+}
+.door-shell .door-screen .door-art img {
+  position: absolute;
+  inset: 0;
+  object-position: center;
+}
+.door-shell .door-screen .door-art::after {
+  inset: 0;
+  background: linear-gradient(#09060af5, transparent 35%, transparent 54%, #09060a 100%);
+}
+.door-shell .door-screen .door-content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  max-width: 620px;
+  margin: auto;
+  min-height: 100dvh;
+  padding: 26px 18px max(42px, env(safe-area-inset-bottom));
+  text-align: center;
+  gap: 12px;
+  text-shadow: 0 2px 6px #000;
+  pointer-events: none;
+}
+.door-shell .door-content > * {
+  pointer-events: auto;
+}
+.door-heading {
+  margin-bottom: auto;
+  padding-bottom: 22vh;
+}
+.door-shell .door-content > .door-heading {
+  pointer-events: none;
+}
+.door-lore {
+  pointer-events: auto;
+}
+.door-heading h1 {
+  text-wrap: balance;
+}
+.door-lore summary {
+  cursor: pointer;
+  color: #f3d9ab;
+  font:
+    italic 1.1rem Georgia,
+    serif;
+}
+.door-lore[open],
+.door-content .door-choice,
+.door-content .door-form {
+  border-radius: 12px;
+  background: #100c13ed;
+  padding: 16px;
+}
+.door-heading .door-lore p {
+  margin-top: 10px;
+  line-height: 1.4;
+}
+.door-shell .door-screen:has(.door-choice) .door-content {
+  max-width: 960px;
+}
+.door-content .dice-door,
+.door-content .door-actions {
+  justify-content: center;
+}
+.door-shell[data-viewer] .door-screen .door-content {
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+.door-wait {
+  color: #ffe1a9;
+  font:
+    italic clamp(1.15rem, 3vw, 1.55rem) Georgia,
+    serif;
+}
+.door-shell + .viewer-progress-footer {
+  position: absolute;
+  inset: auto 0 0;
+  justify-content: center;
+  padding: 10px 4px max(12px, env(safe-area-inset-bottom));
+}
+.door-shell + .viewer-progress-footer button {
+  width: auto;
+  min-height: 42px;
+  background: transparent;
+  border-color: #aa907755;
+}
+body:has(.master-room-indicator) .door-shell :is(.door-screen, .door-content) {
+  min-height: calc(100dvh - 52px);
+}
+body:has(.master-room-indicator) .door-shell {
+  min-height: 0;
+}
+body:has(.master-room-indicator) .door-art .immersion-trigger {
+  top: 62px;
+}
+.route-enter:has(.door-shell) {
+  position: relative;
+}
+@media (max-width: 540px) {
+  .door-heading {
+    padding-top: 16px;
+  }
+  .door-shell .door-screen .door-content {
+    padding-inline: 12px;
+  }
+}

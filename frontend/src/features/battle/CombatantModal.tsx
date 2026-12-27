@@ -76,7 +76,7 @@ export function CombatantModal({
               const active = combatant.statuses.includes(status);
               const immune = combatant.type === "boss" && status === "Atordoado" && !active;
               return (
-                <div className={`combat-status-option ${active ? "is-active" : ""}`} key={status}>
+                <div className={`combat-status-option ${active ? "is-active" : ""}`} data-condition={status} key={status}>
                   <button
                     type="button"
                     disabled={immune}

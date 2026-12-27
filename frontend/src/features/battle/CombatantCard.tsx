@@ -1,3 +1,4 @@
+import { VitalChanges } from "./BattleEffects";
 import { HudIcon } from "../../components/ui/HudIcon";
 import { CharacterPortrait } from "../../components/ui/CharacterPortrait";
 import { StatusIcon } from "../../components/ui/StatusIcon";
@@ -39,10 +40,16 @@ export function CombatantCard({
       aria-current={currentTurn ? "step" : undefined}
       aria-label={`${combatant.name}, posição ${position} na iniciativa`}
     >
+      <VitalChanges hp={combatant.hp} ac={combatant.ac} />
       <span aria-hidden="true" className="initiative-number">
         {position}
       </span>
       <CharacterPortrait name={combatant.name} className="combatant-art" />
+      {combatant.hp > 0 && combatant.statuses.map((status) => (
+        <span key={status} aria-hidden="true" className="status-aura" data-condition={status}>
+          {status === "Atordoado" && <StatusIcon status={status} />}
+        </span>
+      ))}
       <div className="combatant-header">
         <div className="combatant-identity">
           <h3 className="combatant-name">{combatant.name}</h3>
@@ -69,6 +76,7 @@ export function CombatantCard({
             <HudIcon name="heart" /> Vida
           </span>
           <span>
+            {excess>0&&<small aria-hidden="true" className="extra-hp">+{excess}</small>}
             <strong className="hp-current">{combatant.hp}</strong>
             <span className="hp-max"> / {combatant.maxHp}</span>
           </span>

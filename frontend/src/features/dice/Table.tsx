@@ -6,6 +6,7 @@ import { CampaignParty } from "../hero-selection/CampaignParty";
 import { Button } from "../../components/ui/Button";
 import { HudOverlay } from "../../components/ui/HudOverlay";
 import type { RoomState } from "../room/room-client";
+import { CriticalBurst } from "../battle/BattleSignals";
 import type { Digital, Roll } from "./rules";
 import { DieButtonIcon } from "./DieButtonIcon";
 import { Polyhedra } from "./Polyhedra";
@@ -78,6 +79,7 @@ function Animation({ roll, room }: { roll: Roll; room: RoomState }) {
         : (heroCatalog.findIndex((h) => h.id === roll.who) * 137 + 630) % 360;
   return createPortal(
     <div className="dice-flash" data-message={!roll.sides} data-natural={natural} role="status">
+      {natural === 20 && <CriticalBurst delay={1050} />}
       {roll.sides > 0 && <Polyhedra roll={roll} hue={hue} />}
       <div className="dice-score">
         {summary(room, roll)}

@@ -25,7 +25,6 @@ export function CombatMarkerEditor({
   const [value, setValue] = useState(1);
   const [unlimited, setUnlimited] = useState(false);
   const [counter, setCounter] = useState(false);
-  const [name, setName] = useState("");
   const [initial, setInitial] = useState("0");
   const [maximum, setMaximum] = useState("");
   const max = maximum ? Number(maximum) : 99;
@@ -56,7 +55,6 @@ export function CombatMarkerEditor({
         ...(counter
           ? {
               value: Number(initial),
-              ...(name.trim() ? { name: name.trim() } : {}),
               ...(maximum ? { max } : {}),
             }
           : unlimited
@@ -64,7 +62,6 @@ export function CombatMarkerEditor({
             : { value }),
       },
     ]);
-    setName("");
     setInitial("0");
     setMaximum("");
     setCounter(false);
@@ -82,12 +79,18 @@ export function CombatMarkerEditor({
         <div className="combat-marker-edit-list">
           {visible.map((marker) => (
             <div className="combat-marker-edit-row" data-kind={marker.kind} key={marker.id}>
-              <span className="combat-marker-preview" style={{ color: marker.color }}>
+              <span
+                className="combat-marker-preview"
+                title={markerIconLabels[marker.icon]}
+                style={{ color: marker.color }}
+              >
                 <CombatMarkerSymbol icon={marker.icon} />
               </span>
-              <span className="combat-marker-edit-name">
-                <strong>{marker.name || markerIconLabels[marker.icon]}</strong>
-              </span>
+              {marker.kind !== "counter" && (
+                <span className="combat-marker-edit-name">
+                  <strong>{marker.name || markerIconLabels[marker.icon]}</strong>
+                </span>
+              )}
               {marker.kind === "counter" ? (
                 <div className="combat-marker-stepper">
                   <button
@@ -179,15 +182,6 @@ export function CombatMarkerEditor({
           </fieldset>
           {counter ? (
             <div className="counter-fields">
-              <label>
-                Nome
-                <input
-                  value={name}
-                  maxLength={24}
-                  placeholder={markerIconLabels[icon]}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
               <label>
                 Inicial
                 <input
