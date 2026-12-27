@@ -41,9 +41,14 @@
       "title": "Nível 2 · Muralha Inabalável",
       "abilities": [
         {
-          "name": "Fique atrás de Atlas",
-          "text": "Até o início do próximo turno de Atlas, todos os inimigos devem atacá-lo. Nesse período, Atlas não pode atacar nem usar outras habilidades.",
-          "perRoom": 3
+          "name": "Fique Atrás de Mim · ação bônus",
+          "text": "Até o início do seu próximo turno, você ganha +3 CA e todos os inimigos devem atacar você.",
+          "perRoom": 2
+        },
+        {
+          "name": "Impacto Sísmico",
+          "text": "Cada inimigo sofre 1d6 + bônus de dano e tem Desvantagem nos ataques até o fim do próximo turno dele. Não erra.",
+          "perRoom": 1
         }
       ]
     }

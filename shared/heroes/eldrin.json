@@ -38,16 +38,20 @@
       ]
     },
     {
-      "title": "Nível 2 · Primor Arcano",
+      "title": "Nível 2 · Arquimago",
       "abilities": [
         {
-          "name": "Imobilizar criatura",
-          "text": "Um inimigo fica Atordoado até o fim do próximo turno do alvo.",
-          "perRoom": 1
+          "name": "Fluxo Arcano · passiva",
+          "text": "Comece cada sala com 1 carga arcana. Ganhe 1 carga ao conjurar uma magia com sua ação normal, exceto Raio de Fogo. Máximo de 2 cargas."
         },
         {
-          "name": "Borrão · reação",
-          "text": "Quando um inimigo declarar ataque contra você, ele ataca com Desvantagem.",
+          "name": "Conjuração Acelerada · ação bônus",
+          "text": "Gaste 2 cargas para conjurar Raio de Fogo, Amarras mágicas ou Mísseis Mágicos sem consumir um uso. Essa magia não gera cargas."
+        },
+        {
+          "name": "Bola de Fogo",
+          "text": "Role o acerto contra cada inimigo. Cada alvo atingido sofre 2d6 + bônus de dano.",
+          "attackRoll": true,
           "perRoom": 1
         }
       ]

@@ -22,7 +22,7 @@
         },
         {
           "name": "Colheita de Almas · passiva",
-          "text": "Comece cada sala com 1 Alma. Ganhe 1 Alma a cada ataque básico que acertar e 1 a cada inimigo que morrer. Máximo de 5 Almas."
+          "text": "Comece cada sala com 1 Alma. Ganhe 1 Alma a cada ataque básico que acertar e 1 a cada inimigo que morrer. Máximo de 4 Almas."
         },
         {
           "name": "Armadura de Ossos · ação bônus",
@@ -44,7 +44,7 @@
         },
         {
           "name": "Legião dos Condenados",
-          "text": "Consuma todas as suas Almas, no mínimo 1. Cada inimigo sofre 1d6 de dano por Alma consumida. Não erra.",
+          "text": "Consuma todas as suas Almas, no mínimo 1. Cada inimigo sofre 1d4 de dano por Alma consumida. Não erra.",
           "perRoom": 1
         }
       ]

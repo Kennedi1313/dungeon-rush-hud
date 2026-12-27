@@ -25,12 +25,8 @@
           "text": "+1d6 de dano se estiver em Vantagem."
         },
         {
-          "name": "Astúcia assassina · passiva",
-          "text": "Seus ataques contra inimigos com Desvantagem nos ataques têm Vantagem."
-        },
-        {
           "name": "Traiçoeira · reação",
-          "text": "Quando um inimigo causar dano a Nyssa com um ataque, cause 1d6 de dano a ele.",
+          "text": "Quando um inimigo errar um ataque contra você, cause 1d6 de dano a ele.",
           "perRoom": 2
         }
       ]
@@ -46,6 +42,11 @@
         {
           "name": "Golpe Fatal · passiva",
           "text": "Se rolar 18+ no ataque, cause dano crítico."
+        },
+        {
+          "name": "Execução · ação bônus",
+          "text": "Após acertar um inimigo com metade dos PV máximos ou menos, cause +1d6 de dano. Se esse dano extra derrotar o alvo, recupere o uso de Execução.",
+          "perRoom": 1
         }
       ]
     }

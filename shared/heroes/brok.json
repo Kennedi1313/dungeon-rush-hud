@@ -22,7 +22,7 @@
         },
         {
           "name": "Fúria · ação bônus",
-          "text": "+3 de dano durante 3 turnos.",
+          "text": "Durante 3 turnos, seus ataques causam +1d6 de dano.",
           "perRoom": 1
         },
         {

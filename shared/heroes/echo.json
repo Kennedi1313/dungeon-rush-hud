@@ -50,6 +50,11 @@
           "text": "Causa 1d12 + bônus de dano a um inimigo. O alvo fica Restrito até o fim do próximo turno do alvo.",
           "perRoom": 2,
           "attackRoll": true
+        },
+        {
+          "name": "Bis! · ação bônus",
+          "text": "Escolha outro herói. Ele recupera 1 uso gasto de uma habilidade de nível 1 ou 1 Ki gasto, sem ultrapassar o limite original.",
+          "perRoom": 1
         }
       ]
     }
